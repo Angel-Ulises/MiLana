@@ -19,6 +19,8 @@ import './calculator-result-journey.css';
 // ═══════════════════════════════════════════════════════════════
 // DATOS OFICIALES 2026 — SAT / CONASAMI / INEGI
 // ═══════════════════════════════════════════════════════════════
+import HomeV5, { SiteFooterV5 } from './home/HomeV5.jsx';
+import { syncAdSenseRoute } from './lib/adsenseGate.js';
 
 const SALARIO_MINIMO_GENERAL = 315.04;
 const SALARIO_MINIMO_FRONTERA = 440.87;
@@ -1579,11 +1581,13 @@ const LECTURAS = [
   { id: 'pension',    min: '6 min', tema: 'Retiro',  titulo: 'Qué revisar antes de confiar en una cifra de pensión' },
 ];
 
-export default function App() { if (typeof window !== 'undefined' && window.location.pathname.replace(/\/$/,'') === '/privacidad') { return (<div style={{maxWidth:680,margin:'40px auto',padding:'0 16px 60px',fontFamily:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',color:'#18283A',lineHeight:1.7}}><h1 style={{fontSize:26,color:'#17324D'}}>Política de Privacidad</h1><p>MiLana ("el Sitio", "nosotros") es un sitio informativo de calculadoras financieras y fiscales para México. Esta política explica qué datos se recopilan y cómo se usan.</p><h2 style={{fontSize:18,color:'#17324D'}}>Datos que recopilamos</h2><p>Las calculadoras del Sitio funcionan enteramente en tu navegador: los datos que ingresas (salarios, fechas, etc.) no se envían ni se almacenan en nuestros servidores.</p><h2 style={{fontSize:18,color:'#17324D'}}>Analítica y cookies</h2><p>Usamos Google Analytics para entender el uso general del Sitio (páginas vistas, país, dispositivo) de forma agregada y anónima. Puede usar cookies, que puedes bloquear desde la configuración de tu navegador.</p><h2 style={{fontSize:18,color:'#17324D'}}>Publicidad</h2><p>Este Sitio puede mostrar anuncios de Google AdSense. Google y sus socios publicitarios pueden usar cookies para mostrar anuncios relevantes según tus visitas a este y otros sitios. Puedes gestionar tus preferencias en la Configuración de anuncios de Google.</p><h2 style={{fontSize:18,color:'#17324D'}}>Contacto</h2><p>Para dudas sobre esta política, contáctanos a través de nuestras redes sociales.</p><p style={{fontSize:12,color:'#7A8794',marginTop:24}}>Última actualización: septiembre 2026.</p><a href="/" style={{color:'#2D6CAA'}}>← Volver a MiLana</a></div>); }
+export default function App() { // Las páginas institucionales (/privacidad, /sobre, /contacto, /metodo, /financiamiento)// se sirven como HTML estático desde public/*/index.html y quedan excluidas de AdSense.
   const [activa, _setActiva] = useState(calculadoraDeLaUrl);
 
   // Navegar cambia la URL de verdad: el usuario puede compartirla, recargarla
-  // y el boton de atras del navegador funciona.
+  // y el boton de atras del navegado
+  r funciona.
+    
   const setActiva = (id) => {
     _setActiva(id);
     _setSituacion(null);
@@ -1616,7 +1620,7 @@ export default function App() { if (typeof window !== 'undefined' && window.loca
   };
 
   useEffect(() => {
-    const alNavegar = () => { _setActiva(calculadoraDeLaUrl()); _setSituacion(situacionDeLaUrl()); };
+    const alNavegar = () => { _setActiva(calculadoraDeLaUrl()); _setSituacion(situacionDeLaUrl()); syncAdSenseRoute(window.location.pathname); };
     window.addEventListener('popstate', alNavegar);
     return () => window.removeEventListener('popstate', alNavegar);
   }, []);
@@ -1639,7 +1643,7 @@ export default function App() { if (typeof window !== 'undefined' && window.loca
   const calc = CALCULADORAS.find(c => c.id === activa);
 
   const [verTodas, setVerTodas] = useState(false);
-  const [filtro, setFiltro] = useState(null);
+  const [filtro, setFiltro] = useState(null); const calculadorasConSlug = CALCULADORAS.map((c) => { const pag = catalogoPaginas.paginas.find((p) => p.id === c.id); return { ...c, slug: pag ? pag.slug : c.id }; });
 
   const porId = Object.fromEntries(CALCULADORAS.map(c => [c.id, c]));
   const idsVisibles = filtro ? filtro : (verTodas ? ORDEN_INICIO : ORDEN_INICIO.slice(0, 5));
@@ -1710,182 +1714,10 @@ export default function App() { if (typeof window !== 'undefined' && window.loca
           </main>
         </div>
       ) : (
-        <main>
-          <section className="hero">
-            <div className="shell hero-grid">
-              <div className="hero-copy">
-                <p className="eyebrow orb-home-kicker">Gratis · sin registro · datos 2026</p>
-                <h1>Entiende tu <span className="orb-home-accent">lana</span> en un minuto</h1>
-                <p className="hero-lede">Elige lo que estás viviendo y te decimos qué hacer, paso a paso.</p>
-                <div className="hero-actions" hidden>
-                  <a className="btn btn-primary" href="/#situaciones">Explorar mi situación</a>
-                  <a className="btn btn-secondary" href="/#calculadoras">Ver calculadoras</a>
-                </div>
-                <div className="hero-proof" aria-label="Señales de confianza" hidden>
-                  <span>Datos 2026</span>
-                  <span>Fuentes oficiales</span>
-                  <span>Sin registro</span>
-                </div>
-                <HomeRoutes />
-              </div>
-
-              <div className="hero-media-wrap">
-                <div className="hero-orbit hero-orbit-one" aria-hidden="true"></div>
-                <div className="hero-orbit hero-orbit-two" aria-hidden="true"></div>
-                <figure className="hero-media">
-                  <Foto name="inicio" sizes="(max-width: 1023px) 102vw, (max-width: 1279px) 88vw, (max-width: 1599px) 83vw, 1230px" eager />
-                  <figcaption className="orb-home-photo-caption">Calculadoras y guías con fuentes oficiales.</figcaption>
-                </figure>
-                <aside className="hero-note" aria-label="Qué ofrece MiLana" hidden>
-                  <span className="hero-note-kicker">Primero entiende</span>
-                  <strong>Luego compara escenarios.</strong>
-                  <span className="hero-note-copy">Y decide con números que sí puedes explicar.</span>
-                </aside>
-              </div>
-            </div>
-          </section>
-          <SituationCard />
-
-          {/* La lista "¿Qué estás viviendo?" del hero ya cubre las situaciones: aquí solo queda un acceso plegado
-              a las rutas por tema (mismo contenido y enlaces, sin repetir otra sección completa). */}
-          <section id="situaciones" className="section situations orb-situations-compact" aria-label="Rutas por tema">
-            <div className="shell">
-              <Detalle titulo="Más rutas guiadas por tema" resumen="Sueldo, prestaciones o fin de una relación laboral: herramientas y explicaciones para ese momento." cta="Ver rutas">
-                <div className="situation-grid">
-                  {SITUACIONES.map((s, i) => (
-                    <a key={s.titulo} className="situation-card" href={`/situaciones/${s.slug}`}
-                       onClick={(e) => { e.preventDefault(); irASituacion(s.slug); }}>
-                      <span className="situation-icon">{String(i + 1).padStart(2, '0')}</span>
-                      <h3>{s.titulo}</h3>
-                      <p>{s.desc}</p>
-                      <span className="text-link">Ver ruta <span>→</span></span>
-                    </a>
-                  ))}
-                </div>
-              </Detalle>
-            </div>
-          </section>
-
-          <section className="section path-section">
-            <div className="shell">
-              <details className="ml-how-it-works">
-                <summary>
-                  <span><strong>¿Cómo funciona MiLana?</strong><small>Entender · Comparar · Decidir</small></span>
-                  <b aria-hidden="true">+</b>
-                </summary>
-                <div className="ml-how-it-works-body">
-                  <h2 className="path-title">De “no entiendo” a “sé por qué elegir esto”.</h2>
-                  <div className="path-grid">
-                    <div className="path-step">
-                      <span className="path-number">1</span>
-                      <div><h3>Entender</h3><p>Traducimos conceptos y reglas a lenguaje normal.</p></div>
-                    </div>
-                    <div className="path-step">
-                      <span className="path-number">2</span>
-                      <div><h3>Comparar</h3><p>Prueba números y escenarios sin perder el contexto.</p></div>
-                    </div>
-                    <div className="path-step">
-                      <span className="path-number">3</span>
-                      <div><h3>Decidir</h3><p>Qué cambia, qué revisar y qué conviene preguntar antes de actuar.</p></div>
-                    </div>
-                  </div>
-                </div>
-              </details>
-            </div>
-          </section>
-
-          <section id="calculadoras" className="section calculators">
-            <div className="shell">
-              <div className="section-head calculators-head">
-                <div>
-                  <p className="eyebrow">Herramientas</p>
-                  <h2>Calculadoras que explican el resultado.</h2>
-                </div>
-                <button className="text-link standalone" onClick={() => { setFiltro(null); setVerTodas(true); }}
-                        style={{background:'none',border:0,cursor:'pointer',fontFamily:'inherit',padding:0}}>
-                  Ver las 10 calculadoras <span>→</span>
-                </button>
-              </div>
-              <div className="calculator-grid">
-                {visibles.map((c, i) => (
-                  <article key={c.id} className={`calculator-card${i === 0 && !verTodas && !filtro ? ' feature-card' : ''}`}>
-                    <span className="card-tag">{c.tag}</span>
-                    <h3>{c.nombre}</h3>
-                    <p>{c.largo}</p>
-                    <a className="text-link" href={rutaDe(c.id)}
-                       onClick={(e) => { e.preventDefault(); setActiva(c.id); }}>
-                      Calcular <span>→</span>
-                    </a>
-                  </article>
-                ))}
-                {!verTodas && !filtro && (
-                  <article className="calculator-card quiet-card">
-                    <span className="card-tag">Más herramientas</span>
-                    <h3>Vacaciones, PTU, Infonavit y pensión</h3>
-                    <p>Accede al resto de herramientas cuando tu situación lo necesite.</p>
-                    <button className="text-link" onClick={() => setVerTodas(true)}
-                            style={{background:'none',border:0,cursor:'pointer',fontFamily:'inherit',padding:0}}>
-                      Ver todas <span>→</span>
-                    </button>
-                  </article>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <AdReserve size="970x90" />
-          <section id="aprende" className="section learn-section">
-            <div className="shell learn-grid">
-              <div className="learn-copy">
-                <p className="eyebrow">Aprende antes de decidir</p>
-                <h2>La cifra importa. Entender qué significa importa más.</h2>
-                <p>Los mini-artículos responden la pregunta que aparece justo después del cálculo: “¿y ahora qué hago con esto?”</p>
-                <button className="btn btn-secondary" onClick={() => { setFiltro(null); setVerTodas(true); document.getElementById('calculadoras')?.scrollIntoView({behavior:'smooth'}); }}
-                        style={{cursor:'pointer',fontFamily:'inherit'}}>
-                  Explorar explicaciones
-                </button>
-              </div>
-              <div className="article-stack">
-                {LECTURAS.map(l => (
-                  <a key={l.id} className="article-row" href={rutaDe(l.id)}
-                     onClick={(e) => { e.preventDefault(); setActiva(l.id); }}>
-                    <span>{l.min}</span>
-                    <div><h3>{l.titulo}</h3><p>{l.tema}</p></div>
-                    <b>→</b>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section id="fuentes" className="trust-band">
-            <div className="shell trust-grid">
-              <div>
-                <p className="eyebrow">Confianza visible</p>
-                <h2>Cada número debe decir de dónde salió.</h2>
-              </div>
-              <div className="trust-points">
-                <div><span>01</span><p>Fuente oficial y fundamento por calculadora.</p></div>
-                <div><span>02</span><p>Fecha de revisión visible, no escondida en el pie.</p></div>
-                <div><span>03</span><p>Estado de verificación claro cuando un dato requiere revisión.</p></div>
-              </div>
-            </div>
-          </section>
-        </main>
+        <HomeV5 calculadoras={calculadorasConSlug} calcMeta={CALC_META} situaciones={SITUACIONES} lecturas={LECTURAS} onSelectCalculadora={(id) => setActiva(id)} onSelectSituacion={(slug) => irASituacion(slug)} />
       )}
 
-      <>{activa !== 'pension' && <AdReserve size="970x90" />}<footer className="site-footer">
-        <div className="shell footer-inner">
-          <div>
-            <span className="brand-name">MiLana</span>
-            <p>Dinero claro para decidir mejor.</p>
-            <p>Datos basados en: Anexo 8 RMF 2026 (DOF 28/12/2025) · Ley Federal del Trabajo · CONASAMI · INEGI UMA 2026</p>
-            <p>Salario mínimo general: ${SALARIO_MINIMO_GENERAL}/día · Frontera: ${SALARIO_MINIMO_FRONTERA}/día · UMA: ${UMA_DIARIA}/día</p>
-            <p>Los cálculos son estimaciones informativas. Para montos exactos consulta con un especialista fiscal o laboral.</p>
-          </div>
-          <p>MiLana © 2026 · Hecho en México · <a href="/privacidad" style={{textDecoration:'underline'}}>Privacidad</a></p>
-        </div>
-      </footer></>
+      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 /> : null}</>
     </>
   );
 }

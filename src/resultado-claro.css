@@ -123,3 +123,23 @@ body:has(> .rc-flotante){padding-bottom:calc(76px + var(--rc-teclado,0px))}
   .calculator-main::after{content:"Calculado con MiLana · www.milanaaqui.mx · Es una estimación informativa; tu recibo o la autoridad pueden dar otra cifra.";display:block;margin-top:18px;padding-top:8px;border-top:1px solid #999;font-size:12px;color:#333}
 }
 
+/* Validación no destructiva (2026-12): el error va en rojo accesible justo debajo de su campo; el último
+   resultado válido se conserva atenuado con un aviso ámbar. Los selectores con html.ml-orbita-enabled
+   ganan a «html.ml-orbita-enabled :is(p,li,small,figcaption){color:#53616D}» (orbita-v3-hybrid.css),
+   que dejaba grises los mensajes de error en todo el sitio. */
+.cc-error,.calc-error,.cc-campo-error p,
+html.ml-orbita-enabled .cc-error,html.ml-orbita-enabled .calc-error,html.ml-orbita-enabled .cc-campo-error p{color:#B91C1C}
+.cc-campo-error{display:grid;gap:8px;justify-items:start;margin-top:2px}
+.cc-campo-error p{margin:0;font-size:14px;font-weight:600;line-height:1.4}
+.cc-campo input[aria-invalid="true"]{border-color:#B91C1C}
+.cc-campo input[aria-invalid="true"]:focus{border-color:#B91C1C;box-shadow:0 0 0 3px rgba(185,28,28,.2)}
+.cc-boton-ley{min-height:44px;padding:8px 14px;border:2px solid var(--ml-blue-700,#1d4ed8);border-radius:10px;background:#fff;color:var(--ml-blue-700,#1d4ed8);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cc-aviso-desactualizado{display:grid;gap:8px;justify-items:start;margin:16px 0 -6px;padding:12px 14px;border:1px solid #F59E0B;border-radius:12px;background:#FFFBEB}
+.cc-aviso-desactualizado p,html.ml-orbita-enabled .cc-aviso-desactualizado p{margin:0;font-size:14px;line-height:1.4;color:#78350F}
+.cc-resultado-atenuado{opacity:.65}
+.cc-boton-ver{width:100%;padding:0 16px}
+/* M4: mientras la barra del resultado está a la vista, el contenido gana su altura + 28 px abajo
+   y los controles se desplazan por encima de ella. */
+:root{--rc-flotante-alto:64px}
+html.rc-con-flotante body{padding-bottom:calc(var(--rc-flotante-alto) + 28px)}
+[data-calc-directo] :is(input,select,button,label){scroll-margin-bottom:calc(var(--rc-flotante-alto) + 28px)}

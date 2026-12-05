@@ -811,3 +811,14 @@ html body .ml-home-v5 .ml-ticker-detail a { color: #93C5FD !important; }
 .ml-grid-3 > *,
 .ml-trust-grid > *,
 .ml-footer-top > * { min-width: 0; }
+
+/* M3 (2026-12): nota visible cuando la casilla de salario mínimo fija o suelta el sueldo. */
+.ml-home-v5 .ml-min-nota {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4B5A69;
+}
+
+/* A2 (2026-12): con el hub visible, solo se ve la pestaña activa aunque su rejilla tenga display propio. */
+.ml-home-v5 [role="tabpanel"][hidden] { display: none !important; }

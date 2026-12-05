@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { calcularAguinaldoNeto, EXENCION_AGUINALDO_2026, AGUINALDO_ACTUALIZADO } from './lib/calculos-revisados.mjs';
 import ResultadoClaro, { fmtMx, fmtFecha } from './resultadoClaro.jsx';
 import { registrarResultado, olvidarResultado } from './lib/medicion.js';
-import { CampoSueldo, useSueldo, conMiles } from './calcComun.jsx';
+import { CampoSueldo, useSueldo, conMiles, ErrorCampo, intentarCalculo, useResultadoEstable, ResultadoEstable, BotonVerResultado } from './calcComun.jsx';
 import { compararDeposito } from './lib/calculos-directos.mjs';
 import { registrarEvento } from './lib/medicion.js';
 
@@ -16,23 +16,27 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
   const [verDias, setVerDias] = useState(false);
   const [dias, setDias] = useState('15');
   const [gobierno, setGobierno] = useState(false);
-  const ids = { fecha: useId(), dias: useId(), error: useId() };
+  const ids = { fecha: useId(), dias: useId() };
 
-  const { r, error } = useMemo(() => {
+  const c = useResultadoEstable(useMemo(() => {
     const limpio = sueldo.mensual;
     if (!limpio) return { r: null, error: '' };
     if (!todoElAnio && !fecha) return { r: null, error: '' };
-    try {
-      return { r: calcularAguinaldoNeto({ sueldoMensual: limpio, fechaIngreso: todoElAnio ? '' : fecha, dias: dias || '15' }), error: '' };
-    } catch (e) {
-      return { r: null, error: e.message };
-    }
-  }, [sueldo.mensual, todoElAnio, fecha, dias]);
+    return intentarCalculo(() => calcularAguinaldoNeto({ sueldoMensual: limpio, fechaIngreso: todoElAnio ? '' : fecha, dias: dias || '15' }));
+  }, [sueldo.mensual, todoElAnio, fecha, dias]));
+  const { r } = c;
+  // Validación no destructiva (2026-12): el error se marca junto a su campo y el último resultado se conserva.
+  const textoDias = String(dias).trim();
+  const diasInvalidos = textoDias !== '' && !(/^\d+(\.\d{1,2})?$/.test(textoDias) && Number(textoDias) >= 15);
+  const errorDias = c.error && (diasInvalidos || /15 días/.test(c.error)) ? 'Escribe 15 días o más. La ley pide al menos 15.' : '';
+  const errorFecha = c.error && !errorDias && /fecha/i.test(c.error) ? c.error : '';
+  const errorSueldo = c.error && !errorDias && !errorFecha ? 'Escribe tu sueldo con números, por ejemplo 12,000.' : '';
+  const hayResultado = Boolean(c.fresco);
 
   useEffect(() => {
-    if (r) registrarResultado('aguinaldo', todoElAnio ? 'anio_completo' : 'parte_del_anio');
+    if (hayResultado) registrarResultado('aguinaldo', todoElAnio ? 'anio_completo' : 'parte_del_anio');
     else olvidarResultado('aguinaldo');
-  }, [r, todoElAnio]);
+  }, [hayResultado, todoElAnio]);
 
   if (gobierno && ModoGobierno) {
     return <div data-calc-directo>
@@ -44,7 +48,7 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
   return (
     <div data-calc-directo>
       <form className="cc-form" noValidate onSubmit={(e) => e.preventDefault()}>
-        <CampoSueldo sueldo={sueldo} placeholder="12,000" />
+        <CampoSueldo sueldo={sueldo} placeholder="12,000" error={errorSueldo} />
         <fieldset className="cc-opciones">
           <legend className="cc-legend">¿Trabajaste todo 2026 en esa empresa?</legend>
           <label className="cc-opcion"><input type="radio" name="periodo" checked={todoElAnio} onChange={() => setTodoElAnio(true)} /><span>Sí, todo el año</span></label>
@@ -53,24 +57,28 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
         {!todoElAnio && (
           <div className="cc-campo">
             <label htmlFor={ids.fecha}>¿Qué día entraste?</label>
-            <input id={ids.fecha} type="date" min="2026-01-01" max="2026-12-31" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            <input id={ids.fecha} type="date" min="2026-01-01" max="2026-12-31" value={fecha} onChange={(e) => setFecha(e.target.value)}
+              aria-invalid={errorFecha ? 'true' : undefined} aria-describedby={errorFecha ? `${ids.fecha}-e` : undefined} />
+            <ErrorCampo id={`${ids.fecha}-e`} error={errorFecha} />
           </div>
         )}
         {verDias && (
           <div className="cc-campo">
             <label htmlFor={ids.dias}>Días de aguinaldo que te da tu empresa</label>
-            <input id={ids.dias} inputMode="decimal" value={dias} onChange={(e) => setDias(e.target.value)} />
+            <input id={ids.dias} inputMode="decimal" value={dias} onChange={(e) => setDias(e.target.value)}
+              aria-invalid={errorDias ? 'true' : undefined} aria-describedby={errorDias ? `${ids.dias}-e` : undefined} />
             <p className="cc-ayuda">La ley pide al menos 15. Revisa tu contrato si te dan más.</p>
+            <ErrorCampo id={`${ids.dias}-e`} error={errorDias} accion={{ texto: 'Usar 15 días (ley)', onClick: () => setDias('15') }} />
           </div>
         )}
-        <p id={ids.error} className="cc-error" role="alert">{error}</p>
         <p className="cc-mas">
           {!verDias && <button type="button" className="cc-enlace" onClick={() => setVerDias(true)}>¿Te dan más de 15 días?</button>}
           {ModoGobierno && <button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button>}
         </p>
+        <BotonVerResultado />
       </form>
 
-      <div aria-live="polite">
+      <ResultadoEstable desactualizado={c.desactualizado}>
         {r && (
           <ResultadoClaro
             calculadora="aguinaldo"
@@ -103,7 +111,7 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
             <MePagaronBien neto={r.neto} bruto={r.bruto} />
           </ResultadoClaro>
         )}
-      </div>
+      </ResultadoEstable>
     </div>
   );
 }

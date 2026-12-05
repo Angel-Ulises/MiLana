@@ -1,15 +1,52 @@
 import { useMemo, useState } from 'react';
 import { calcularISR } from './lib/calculos-revisados.mjs';
-import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, SALARIOS_MINIMOS_2026 } from './lib/calculos-laborales-2026.mjs';
+import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, minimoVacacionesLey } from './lib/calculos-laborales-2026.mjs';
 import { calcularRESICO, calcularPTUTotal, calcularVacaciones, calcularCredito, revisarPension, semanasMinimasPension, sbcEstimado, FACTOR_INTEGRACION_MINIMO } from './lib/calculos-directos.mjs';
 import ResultadoClaro, { fmtMx, fmtFecha } from './resultadoClaro.jsx';
 import {
   CampoDinero, CampoSueldo, useSueldo, CampoNumero, CampoFecha, Opciones, Casilla, MasOpciones, Formulario, MensajeError,
   useEventoResultado, hoyDesde2026, finDeAnioEnCurso, Contenedor, limpiarNumero, ACTUALIZADO_2026,
+  intentarCalculo, useResultadoEstable, ResultadoEstable, BotonVerResultado, RestablecerLey,
 } from './calcComun.jsx';
 
 const ACT = fmtFecha(ACTUALIZADO_2026);
-const intentar = (fn) => { try { return { r: fn(), error: '' }; } catch (e) { return { r: null, error: e.message }; } };
+const intentar = intentarCalculo;
+
+// Validación no destructiva (2026-12): cada error de captura se marca junto a su campo, con el rango
+// esperado y, si aplica, el valor de ley a un toque. Lo que no es de un campo va al mensaje general.
+function marcador(c, mapa) {
+  const campos = {};
+  let general = c.error || '';
+  if (c.error) {
+    const clave = Object.keys(mapa).find((k) => mapa[k].coincide(c));
+    if (clave) { campos[clave] = mapa[clave].armar(c); general = ''; }
+  }
+  return { campo: (k) => campos[k] || {}, general };
+}
+const es = (...nombres) => (c) => nombres.includes(c.campo);
+
+// Finiquito y liquidación comparten los campos de prestaciones.
+function camposPrestaciones({ minimoLey, setPendientes, setVacPend, setDiasAg, setPrima, setVacAnuales }) {
+  return {
+    sueldo: { coincide: es('Salario mensual'), armar: () => ({ error: 'Escribe tu sueldo con números, por ejemplo 15,120.' }) },
+    ingreso: { coincide: es('Fecha de ingreso'), armar: () => ({ error: 'Escribe una fecha válida de ingreso.' }) },
+    salida: { coincide: (c) => c.campo === 'Fecha de salida' || /fecha de salida|salidas desde/i.test(c.error), armar: (c) => ({ error: c.campo === 'Fecha de salida' ? 'Escribe una fecha válida de salida.' : c.error }) },
+    pendientes: { coincide: es('Días trabajados no pagados'), armar: () => ({ error: 'Escribe 0 o los días que no te han pagado, de 0 a 31.', accion: { texto: 'Usar 0 días', onClick: () => setPendientes('0') } }) },
+    vacPend: { coincide: es('Vacaciones pendientes'), armar: () => ({ error: 'Escribe 0 o los días de vacaciones que te deben, de 0 a 365.', accion: { texto: 'Usar 0 días', onClick: () => setVacPend('0') } }) },
+    diasAg: { coincide: es('Días de aguinaldo'), armar: () => ({ error: 'Escribe de 15 a 365 días. La ley pide al menos 15.', accion: { texto: 'Usar 15 días (ley)', onClick: () => setDiasAg('15') } }) },
+    prima: { coincide: es('Prima vacacional'), armar: () => ({ error: 'Escribe de 25% a 500%. La ley pide al menos 25%.', accion: { texto: 'Usar 25% (ley)', onClick: () => setPrima('25') } }) },
+    vacAnuales: { coincide: es('Días anuales de vacaciones'), armar: (c) => {
+      const min = c.min ?? minimoLey ?? 12;
+      return { error: `Escribe de ${min} a 365 días. Tu mínimo por ley es ${min}; si te dan lo de ley, deja el campo vacío.`, accion: { texto: `Usar ${min} días (ley)`, onClick: () => setVacAnuales(String(min)) } };
+    } },
+  };
+}
+
+function ayudaVacacionesContrato(minimoLey) {
+  return minimoLey
+    ? `Tu mínimo por ley es ${minimoLey} días. Déjalo vacío si te dan lo de ley; cámbialo solo si tu contrato da más.`
+    : 'Tu mínimo por ley depende de tu antigüedad (12 días el primer año). Déjalo vacío si te dan lo de ley; cámbialo solo si tu contrato da más.';
+}
 const dias = (n) => `${Number(n.toFixed(2))} ${Math.abs(n - 1) < 1e-9 ? 'día' : 'días'}`;
 
 function AvisoGobierno({ children, onVolver }) {
@@ -33,36 +70,42 @@ export function CalcFiniquitoDirecta() {
   const [vacAnuales, setVacAnuales] = useState('');
   const [frontera, setFrontera] = useState(false);
   const [gobierno, setGobierno] = useState(false);
-  const { r, error } = useMemo(() => {
+  const minimoLey = useMemo(() => minimoVacacionesLey({ fechaIngreso: ingreso, fechaSalida: salida }), [ingreso, salida]);
+  const c = useResultadoEstable(useMemo(() => {
     if (!sueldo.mensual || !ingreso || !salida) return { r: null, error: '' };
     return intentar(() => calcularFiniquito2026({
       salarioMensual: sueldo.mensual, fechaIngreso: ingreso, fechaSalida: salida,
       diasTrabajadosNoPagados: pendientes || '0', vacacionesPendientes: vacPend || '0', causa,
       zona: frontera ? 'frontera' : 'general', diasAguinaldo: diasAg || '15', primaVacacionalPct: prima || '25', diasVacacionesAnuales: vacAnuales,
     }));
-  }, [sueldo.mensual, ingreso, salida, causa, pendientes, vacPend, diasAg, prima, vacAnuales, frontera]);
-  useEventoResultado('finiquito', Boolean(r), causa === 'renuncia' ? 'renuncia' : 'despido');
+  }, [sueldo.mensual, ingreso, salida, causa, pendientes, vacPend, diasAg, prima, vacAnuales, frontera]));
+  const { r } = c;
+  const m = marcador(c, camposPrestaciones({ minimoLey, setPendientes, setVacPend, setDiasAg, setPrima, setVacAnuales }));
+  const restablecer = () => { setDiasAg('15'); setPrima('25'); setVacAnuales(''); };
+  useEventoResultado('finiquito', Boolean(c.fresco), causa === 'renuncia' ? 'renuncia' : 'despido');
   if (gobierno) return <Contenedor><AvisoGobierno onVolver={() => setGobierno(false)}>
     Esta calculadora usa la Ley Federal del Trabajo. En una plaza de gobierno federal o de la SEP (Ley Federal de los Trabajadores al Servicio del Estado), la baja depende de tu nombramiento y de las reglas de tu dependencia, así que no te daremos una cifra que podría estar mal. Pide tu cálculo a Recursos Humanos de tu dependencia.
   </AvisoGobierno></Contenedor>;
   return <Contenedor>
     <Formulario>
-      <CampoSueldo sueldo={sueldo} placeholder="18,000" />
-      <CampoFecha name="ingreso" label="¿Qué día entraste a trabajar?" value={ingreso} onChange={setIngreso} max={finDeAnioEnCurso()} />
-      <CampoFecha name="salida" label="Tu último día de trabajo" value={salida} onChange={setSalida} min="2026-01-01" max={finDeAnioEnCurso()} />
+      <CampoSueldo sueldo={sueldo} placeholder="18,000" error={m.campo('sueldo').error} />
+      <CampoFecha name="ingreso" label="¿Qué día entraste a trabajar?" value={ingreso} onChange={setIngreso} max={finDeAnioEnCurso()} error={m.campo('ingreso').error} />
+      <CampoFecha name="salida" label="Tu último día de trabajo" value={salida} onChange={setSalida} min="2026-01-01" max={finDeAnioEnCurso()} error={m.campo('salida').error} />
       <Opciones name="causa" legend="¿Cómo terminó?" value={causa} onChange={setCausa} opciones={[['renuncia', 'Renuncié'], ['separacion-patron', 'Me despidieron']]} />
-      <MensajeError error={error} />
+      <MensajeError error={m.general} />
       <MasOpciones texto="¿Te deben días de sueldo o vacaciones? Más opciones">
-        <CampoNumero label="Días trabajados que no te han pagado" value={pendientes} onChange={setPendientes} />
-        <CampoNumero label="Vacaciones de años anteriores que no tomaste" sufijo="días" value={vacPend} onChange={setVacPend} ayuda="Las vacaciones de este año se calculan solas con tus fechas." />
-        <CampoNumero label="Días de aguinaldo que te da tu empresa" value={diasAg} onChange={setDiasAg} ayuda="La ley pide al menos 15." />
-        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} ayuda="La ley pide al menos 25%." />
-        <CampoNumero label="Días de vacaciones al año, si tu contrato da más que la ley" value={vacAnuales} onChange={setVacAnuales} placeholder="Déjalo vacío si no sabes" />
+        <CampoNumero label="Días trabajados que no te han pagado" value={pendientes} onChange={setPendientes} {...m.campo('pendientes')} />
+        <CampoNumero label="Días de vacaciones que te deben (pendientes)" value={vacPend} onChange={setVacPend} ayuda="Las de años anteriores que no tomaste: 0 o cualquier número de días. Las de este año se calculan solas con tus fechas." {...m.campo('vacPend')} />
+        <CampoNumero label="Días de aguinaldo que te da tu empresa" value={diasAg} onChange={setDiasAg} ayuda="La ley pide al menos 15." {...m.campo('diasAg')} />
+        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} ayuda="La ley pide al menos 25%." {...m.campo('prima')} />
+        <CampoNumero label="Días de vacaciones al año por contrato" value={vacAnuales} onChange={setVacAnuales} placeholder={minimoLey ? `Ley: ${minimoLey} días` : 'Déjalo vacío si no sabes'} ayuda={ayudaVacacionesContrato(minimoLey)} {...m.campo('vacAnuales')} />
         <Casilla checked={frontera} onChange={setFrontera}>Trabajo en la zona libre de la frontera norte</Casilla>
+        <RestablecerLey onClick={restablecer} />
       </MasOpciones>
       <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button></p>
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="finiquito"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="finiquito"
       etiqueta="Te deben aproximadamente"
       monto={fmtMx(r.totalBruto)}
       linea="Es el total antes de impuestos. Tu empresa puede retener ISR de una parte."
@@ -85,7 +128,7 @@ export function CalcFiniquitoDirecta() {
         : { texto: 'Si te despidieron sin causa, calcula tu liquidación', href: '/calculadoras/liquidacion' }}
       compartir={`Según MiLana, mi finiquito sale en unos ${fmtMx(r.totalBruto)} antes de impuestos.`}
       reclamo={causa === 'renuncia' ? 'general' : 'despido'}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
@@ -103,7 +146,8 @@ export function CalcLiquidacionDirecta() {
   const [vacAnuales, setVacAnuales] = useState('');
   const [frontera, setFrontera] = useState(false);
   const [gobierno, setGobierno] = useState(false);
-  const { r, error } = useMemo(() => {
+  const minimoLey = useMemo(() => minimoVacacionesLey({ fechaIngreso: ingreso, fechaSalida: salida }), [ingreso, salida]);
+  const c = useResultadoEstable(useMemo(() => {
     if (!sueldo.mensual || !ingreso || !salida) return { r: null, error: '' };
     return intentar(() => calcularLiquidacion2026({
       salarioMensual: sueldo.mensual, fechaIngreso: ingreso, fechaSalida: salida,
@@ -111,30 +155,35 @@ export function CalcLiquidacionDirecta() {
       zona: frontera ? 'frontera' : 'general', diasAguinaldo: diasAg || '15', primaVacacionalPct: prima || '25', diasVacacionesAnuales: vacAnuales,
       relacionIndeterminada: indeterminada, incluirVeinteDias: veinte,
     }));
-  }, [sueldo.mensual, ingreso, salida, indeterminada, veinte, pendientes, vacPend, diasAg, prima, vacAnuales, frontera]);
-  useEventoResultado('liquidacion', Boolean(r), veinte ? 'con_20_dias' : 'tres_meses');
+  }, [sueldo.mensual, ingreso, salida, indeterminada, veinte, pendientes, vacPend, diasAg, prima, vacAnuales, frontera]));
+  const { r } = c;
+  const m = marcador(c, camposPrestaciones({ minimoLey, setPendientes, setVacPend, setDiasAg, setPrima, setVacAnuales }));
+  const restablecer = () => { setDiasAg('15'); setPrima('25'); setVacAnuales(''); };
+  useEventoResultado('liquidacion', Boolean(c.fresco), veinte ? 'con_20_dias' : 'tres_meses');
   if (gobierno) return <Contenedor><AvisoGobierno onVolver={() => setGobierno(false)}>
     La indemnización de 3 meses es de la Ley Federal del Trabajo. En gobierno federal o la SEP la terminación depende de tu nombramiento y de la Ley Federal de los Trabajadores al Servicio del Estado; no la calculamos para no darte una cifra equivocada.
   </AvisoGobierno></Contenedor>;
   return <Contenedor>
     <Formulario>
-      <CampoSueldo sueldo={sueldo} placeholder="18,000" />
-      <CampoFecha name="ingreso" label="¿Qué día entraste a trabajar?" value={ingreso} onChange={setIngreso} max={finDeAnioEnCurso()} />
-      <CampoFecha name="salida" label="¿Qué día te despidieron?" value={salida} onChange={setSalida} min="2026-01-01" max={finDeAnioEnCurso()} />
-      <MensajeError error={error} />
+      <CampoSueldo sueldo={sueldo} placeholder="18,000" error={m.campo('sueldo').error} />
+      <CampoFecha name="ingreso" label="¿Qué día entraste a trabajar?" value={ingreso} onChange={setIngreso} max={finDeAnioEnCurso()} error={m.campo('ingreso').error} />
+      <CampoFecha name="salida" label="¿Qué día te despidieron?" value={salida} onChange={setSalida} min="2026-01-01" max={finDeAnioEnCurso()} error={m.campo('salida').error} />
+      <MensajeError error={m.general} />
       <MasOpciones texto="¿Contrato temporal, 20 días por año o días pendientes? Más opciones">
         <Casilla checked={!indeterminada} onChange={(v) => setIndeterminada(!v)}>Mi contrato era temporal o por obra (no indefinido)</Casilla>
         <Casilla checked={veinte} onChange={setVeinte}>Sumar 20 días por año trabajado (solo procede en algunos casos; pregunta a un abogado)</Casilla>
-        <CampoNumero label="Días trabajados que no te han pagado" value={pendientes} onChange={setPendientes} />
-        <CampoNumero label="Vacaciones de años anteriores que no tomaste" sufijo="días" value={vacPend} onChange={setVacPend} />
-        <CampoNumero label="Días de aguinaldo que te da tu empresa" value={diasAg} onChange={setDiasAg} />
-        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} />
-        <CampoNumero label="Días de vacaciones al año, si tu contrato da más que la ley" value={vacAnuales} onChange={setVacAnuales} placeholder="Déjalo vacío si no sabes" />
+        <CampoNumero label="Días trabajados que no te han pagado" value={pendientes} onChange={setPendientes} {...m.campo('pendientes')} />
+        <CampoNumero label="Días de vacaciones que te deben (pendientes)" value={vacPend} onChange={setVacPend} ayuda="Las de años anteriores que no tomaste: 0 o cualquier número de días. Las de este año se calculan solas con tus fechas." {...m.campo('vacPend')} />
+        <CampoNumero label="Días de aguinaldo que te da tu empresa" value={diasAg} onChange={setDiasAg} ayuda="La ley pide al menos 15." {...m.campo('diasAg')} />
+        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} ayuda="La ley pide al menos 25%." {...m.campo('prima')} />
+        <CampoNumero label="Días de vacaciones al año por contrato" value={vacAnuales} onChange={setVacAnuales} placeholder={minimoLey ? `Ley: ${minimoLey} días` : 'Déjalo vacío si no sabes'} ayuda={ayudaVacacionesContrato(minimoLey)} {...m.campo('vacAnuales')} />
         <Casilla checked={frontera} onChange={setFrontera}>Trabajo en la zona libre de la frontera norte</Casilla>
+        <RestablecerLey onClick={restablecer} />
       </MasOpciones>
       <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button></p>
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="liquidacion"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="liquidacion"
       etiqueta="Te tocaría aproximadamente"
       monto={fmtMx(r.totalBruto)}
       linea="Si el despido fue sin causa justificada. Es el total antes de impuestos."
@@ -153,7 +202,7 @@ export function CalcLiquidacionDirecta() {
       siguiente={{ texto: 'Calcula cuántos meses te alcanza este dinero', href: '/finanzas/fondo-emergencia' }}
       compartir={`Según MiLana, mi liquidación sale en unos ${fmtMx(r.totalBruto)} antes de impuestos.`}
       reclamo="despido"
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
@@ -162,20 +211,22 @@ export function CalcISRDirecta() {
   const sueldo = useSueldo();
   const [minimo, setMinimo] = useState(false);
   const mes = `2026-${String(Math.min(Math.max(new Date().getMonth() + 1, 2), 12)).padStart(2, '0')}`;
-  const { r, error } = useMemo(() => {
+  const c = useResultadoEstable(useMemo(() => {
     if (!sueldo.mensual) return { r: null, error: '' };
     return intentar(() => calcularISR({ ingreso: sueldo.mensual, soloMinimo: minimo, periodo: new Date().getFullYear() === 2026 ? mes : '2026-11' }));
-  }, [sueldo.mensual, minimo, mes]);
-  useEventoResultado('isr', Boolean(r), minimo ? 'salario_minimo' : 'mensual');
+  }, [sueldo.mensual, minimo, mes]));
+  const { r } = c;
+  const errorSueldo = c.error ? 'Escribe tu sueldo con números, por ejemplo 20,000.' : '';
+  useEventoResultado('isr', Boolean(c.fresco), minimo ? 'salario_minimo' : 'mensual');
   return <Contenedor>
     <Formulario>
-      <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" ayuda="Si parte de tu sueldo no paga impuesto (vales, por ejemplo), escribe solo la parte que sí paga." />
-      <MensajeError error={error} />
+      <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" ayuda="Si parte de tu sueldo no paga impuesto (vales, por ejemplo), escribe solo la parte que sí paga." error={errorSueldo} />
       <MasOpciones texto="¿Ganas el salario mínimo? Más opciones">
         <Casilla checked={minimo} onChange={setMinimo}>Solo gano el salario mínimo (${SALARIOS_MINIMOS_2026.general.toFixed(2)} diarios; ${SALARIOS_MINIMOS_2026.frontera.toFixed(2)} en la frontera norte)</Casilla>
       </MasOpciones>
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="isr" valoresDe={2026}
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="isr" valoresDe={2026}
       etiqueta="Te retienen de ISR al mes"
       monto={fmtMx(r.retenido)}
       linea={`Te quedan ${fmtMx(r.despuesISR)} antes de IMSS y otros descuentos.`}
@@ -188,7 +239,7 @@ export function CalcISRDirecta() {
       </ul>}
       siguiente={{ texto: 'Ve tu sueldo neto con IMSS incluido', href: '/calculadoras/bruto-a-neto' }}
       compartir={`Según MiLana, me retienen unos ${fmtMx(r.retenido)} de ISR al mes.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
@@ -198,32 +249,40 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
   const [sbc, setSbc] = useState('');
   const [minimo, setMinimo] = useState(false);
   const [detallado, setDetallado] = useState(false);
-  const { r, error, sbcUsado } = useMemo(() => {
+  const c = useResultadoEstable(useMemo(() => {
     const bruto = sueldo.mensual;
     if (!bruto) return { r: null, error: '' };
-    let sbcUsado = '';
-    try { sbcUsado = limpiarNumero(sbc) || String(sbcEstimado(bruto)); } catch (e) { return { r: null, error: e.message }; }
-    return { ...intentar(() => calcularBrutoNeto2026({
-      brutoMensual: bruto, ingresoGravableISR: bruto, seguridadSocial: 'imss', sbcDiario: sbcUsado, diasCotizados: '30',
-      soloMinimo: minimo, periodo: '2026-11', empleadorUnico: true,
-    })), sbcUsado };
-  }, [sueldo.mensual, sbc, minimo]);
-  useEventoResultado('bruto_neto', Boolean(r), limpiarNumero(sbc) ? 'sbc_propio' : 'sbc_estimado');
+    return intentar(() => {
+      const sbcUsado = limpiarNumero(sbc) || String(sbcEstimado(bruto));
+      return { ...calcularBrutoNeto2026({
+        brutoMensual: bruto, ingresoGravableISR: bruto, seguridadSocial: 'imss', sbcDiario: sbcUsado, diasCotizados: '30',
+        soloMinimo: minimo, periodo: '2026-11', empleadorUnico: true,
+      }), sbcUsado };
+    });
+  }, [sueldo.mensual, sbc, minimo]));
+  const { r } = c;
+  const sbcUsado = r?.sbcUsado || '';
+  const m = marcador(c, {
+    sbc: { coincide: es('SBC diario'), armar: () => ({ error: 'Escribe tu SBC diario con números (por ejemplo 700.50) o déjalo vacío para estimarlo.', accion: { texto: 'Estimarlo por mí', onClick: () => setSbc('') } }) },
+    sueldo: { coincide: es('Percepciones brutas del mes', 'Ingreso gravable para ISR', 'Sueldo'), armar: () => ({ error: 'Escribe tu sueldo con números, por ejemplo 20,000.' }) },
+  });
+  useEventoResultado('bruto_neto', Boolean(c.fresco), limpiarNumero(sbc) ? 'sbc_propio' : 'sbc_estimado');
   if (detallado && ModoDetallado) return <Contenedor>
     <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setDetallado(false)}>← Volver al cálculo rápido</button></p>
     <ModoDetallado />
   </Contenedor>;
   return <Contenedor>
     <Formulario>
-      <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" />
-      <MensajeError error={error} />
+      <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" error={m.campo('sueldo').error} />
+      <MensajeError error={m.general} />
       <MasOpciones texto="¿Conoces tu salario base de cotización (SBC)? Más opciones">
-        <CampoDinero label="Salario base de cotización diario (viene en tu recibo o en tu alta del IMSS)" placeholder={sueldo.mensual ? String(sbcEstimadoSeguro(sueldo.mensual)) : '700'} value={sbc} onChange={setSbc} ayuda="Si lo dejas vacío, lo estimamos con las prestaciones mínimas de ley." />
+        <CampoDinero label="Salario base de cotización diario (viene en tu recibo o en tu alta del IMSS)" placeholder={sueldo.mensual ? String(sbcEstimadoSeguro(sueldo.mensual)) : '700'} value={sbc} onChange={setSbc} ayuda="Si lo dejas vacío, lo estimamos con las prestaciones mínimas de ley." {...m.campo('sbc')} />
         <Casilla checked={minimo} onChange={setMinimo}>Solo gano el salario mínimo</Casilla>
       </MasOpciones>
       {ModoDetallado && <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setDetallado(true)}>¿Trabajas en gobierno o SEP (ISSSTE)?</button></p>}
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="bruto-neto" valoresDe={2026}
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="bruto-neto" valoresDe={2026}
       etiqueta="Te llegan al mes aproximadamente"
       monto={fmtMx(r.netoDespuesISRSeguridadSocial)}
       linea={`De ${fmtMx(r.bruto)} se descuentan ${fmtMx(r.retenido)} de ISR y ${fmtMx(r.cuotaObrera)} de IMSS.`}
@@ -236,7 +295,7 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
       </ul>}
       siguiente={{ texto: 'Haz tu presupuesto con este sueldo neto', href: '/finanzas/presupuesto' }}
       compartir={`Según MiLana, de mi sueldo me llegan unos ${fmtMx(r.netoDespuesISRSeguridadSocial)} al mes después de ISR e IMSS.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 function sbcEstimadoSeguro(sueldo) { try { return sbcEstimado(sueldo.mensual); } catch { return ''; } }
@@ -244,14 +303,16 @@ function sbcEstimadoSeguro(sueldo) { try { return sbcEstimado(sueldo.mensual); }
 // ─── RESICO ──────────────────────────────────────────────────────────────────
 export function CalcRESICODirecta() {
   const [ingreso, setIngreso] = useState('');
-  const { r, error } = useMemo(() => limpiarNumero(ingreso) ? intentar(() => calcularRESICO({ ingresoMensual: limpiarNumero(ingreso) })) : { r: null, error: '' }, [ingreso]);
-  useEventoResultado('resico', Boolean(r), 'mensual');
+  const c = useResultadoEstable(useMemo(() => limpiarNumero(ingreso) ? intentar(() => calcularRESICO({ ingresoMensual: limpiarNumero(ingreso) })) : { r: null, error: '' }, [ingreso]));
+  const { r } = c;
+  useEventoResultado('resico', Boolean(c.fresco), 'mensual');
   return <Contenedor>
     <Formulario>
-      <CampoDinero name="ingreso" label="Lo que cobraste este mes, sin IVA" placeholder="40,000" value={ingreso} onChange={setIngreso} ayuda="Solo lo que ya te pagaron y facturaste." />
-      <MensajeError error={error} />
+      <CampoDinero name="ingreso" label="Lo que cobraste este mes, sin IVA" placeholder="40,000" value={ingreso} onChange={setIngreso} ayuda="Solo lo que ya te pagaron y facturaste."
+        error={c.error ? 'Escribe lo que cobraste con números, por ejemplo 40,000.' : ''} />
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="resico"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="resico"
       etiqueta="Pagas de ISR este mes"
       monto={fmtMx(r.isr)}
       linea={`Es el ${r.tasa.toFixed(2)}% de lo que cobraste. Te quedan ${fmtMx(r.neto)} antes de IVA y retenciones.`}
@@ -262,21 +323,23 @@ export function CalcRESICODirecta() {
       </ul>}
       siguiente={{ texto: 'Aparta cada mes para tus impuestos y tu presupuesto', href: '/finanzas/presupuesto' }}
       compartir={`Según MiLana, en RESICO pago unos ${fmtMx(r.isr)} de ISR este mes.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
 // ─── PTU ─────────────────────────────────────────────────────────────────────
 export function CalcPTUDirecta() {
   const [renta, setRenta] = useState('');
-  const { r, error } = useMemo(() => limpiarNumero(renta) ? intentar(() => calcularPTUTotal({ rentaGravable: limpiarNumero(renta) })) : { r: null, error: '' }, [renta]);
-  useEventoResultado('ptu', Boolean(r), 'total_empresa');
+  const c = useResultadoEstable(useMemo(() => limpiarNumero(renta) ? intentar(() => calcularPTUTotal({ rentaGravable: limpiarNumero(renta) })) : { r: null, error: '' }, [renta]));
+  const { r } = c;
+  useEventoResultado('ptu', Boolean(c.fresco), 'total_empresa');
   return <Contenedor>
     <Formulario>
-      <CampoDinero name="renta" label="Utilidad de la empresa para PTU (renta gravable del año)" placeholder="5,000,000" value={renta} onChange={setRenta} ayuda="Viene en la declaración anual de la empresa. Tu área de nómina te la puede dar." />
-      <MensajeError error={error} />
+      <CampoDinero name="renta" label="Utilidad de la empresa para PTU (renta gravable del año)" placeholder="5,000,000" value={renta} onChange={setRenta} ayuda="Viene en la declaración anual de la empresa. Tu área de nómina te la puede dar."
+        error={c.error ? 'Escribe la utilidad con números, por ejemplo 5,000,000.' : ''} />
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="ptu"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="ptu"
       etiqueta="La empresa reparte entre todos"
       monto={fmtMx(r.repartoTotal)}
       linea="Es el 10% de la utilidad. Tu parte depende de tus días trabajados y tu sueldo, comparados con los de toda la plantilla."
@@ -287,7 +350,7 @@ export function CalcPTUDirecta() {
       </ul>}
       siguiente={{ texto: 'Decide qué harás con tu PTU antes de recibirla', href: '/finanzas/ahorro' }}
       compartir={`Según MiLana, la PTU total a repartir en mi empresa sería de ${fmtMx(r.repartoTotal)}.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
@@ -297,25 +360,33 @@ export function CalcVacacionesDirecta({ modoGobierno: ModoGobierno }) {
   const sueldo = useSueldo();
   const [prima, setPrima] = useState('25');
   const [gobierno, setGobierno] = useState(false);
-  const { r, error } = useMemo(() => String(anios).trim()
+  const c = useResultadoEstable(useMemo(() => String(anios).trim()
     ? intentar(() => calcularVacaciones({ anios: limpiarNumero(anios), sueldoMensual: sueldo.mensual, primaPct: prima || '25' }))
-    : { r: null, error: '' }, [anios, sueldo, prima]);
-  useEventoResultado('vacaciones', Boolean(r), r?.dias === 0 ? 'menos_de_un_anio' : r?.total > 0 ? 'con_sueldo' : 'solo_dias');
+    : { r: null, error: '' }, [anios, sueldo, prima]));
+  const { r } = c;
+  const m = marcador(c, {
+    anios: { coincide: es('Años cumplidos'), armar: () => ({ error: 'Escribe tus años cumplidos con números. Si llevas menos de un año, escribe 0.' }) },
+    prima: { coincide: es('Prima vacacional'), armar: () => ({ error: 'Escribe 25% o más. La ley pide al menos 25%.', accion: { texto: 'Usar 25% (ley)', onClick: () => setPrima('25') } }) },
+    sueldo: { coincide: es('Sueldo mensual'), armar: () => ({ error: 'Escribe tu sueldo con números, por ejemplo 18,000, o déjalo vacío.' }) },
+  });
+  useEventoResultado('vacaciones', Boolean(c.fresco), c.fresco?.dias === 0 ? 'menos_de_un_anio' : c.fresco?.total > 0 ? 'con_sueldo' : 'solo_dias');
   if (gobierno && ModoGobierno) return <Contenedor>
     <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setGobierno(false)}>← Volver al cálculo para empresa privada</button></p>
     <ModoGobierno />
   </Contenedor>;
   return <Contenedor>
     <Formulario>
-      <CampoNumero name="anios" label="¿Cuántos años cumplidos llevas en tu trabajo?" placeholder="3" value={anios} onChange={setAnios} ayuda="Si llevas menos de un año, escribe 0." />
-      <CampoSueldo sueldo={sueldo} label="Lo que te pagan (opcional, para saber cuánto te toca)" placeholder="18,000" />
-      <MensajeError error={error} />
+      <CampoNumero name="anios" label="¿Cuántos años cumplidos llevas en tu trabajo?" placeholder="3" value={anios} onChange={setAnios} ayuda="Si llevas menos de un año, escribe 0." {...m.campo('anios')} />
+      <CampoSueldo sueldo={sueldo} label="Lo que te pagan (opcional, para saber cuánto te toca)" placeholder="18,000" error={m.campo('sueldo').error} />
+      <MensajeError error={m.general} />
       <MasOpciones texto="¿Tu prima vacacional es mayor a 25%?">
-        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} ayuda="La ley pide al menos 25%." />
+        <CampoNumero label="Prima vacacional" sufijo="%" value={prima} onChange={setPrima} ayuda="La ley pide al menos 25%." {...m.campo('prima')} />
+        <RestablecerLey onClick={() => setPrima('25')} />
       </MasOpciones>
       {ModoGobierno && <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button></p>}
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && (r.dias === 0
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && (r.dias === 0
       ? <div className="rc-veredicto rc-veredicto-bien" data-menos-de-un-anio>
         <p><strong>Todavía no te tocan vacaciones.</strong> Se ganan al cumplir el primer año de trabajo: ese día te tocan 12 días de descanso pagados, más la prima vacacional de por lo menos 25% (artículos 76 y 80 de la Ley Federal del Trabajo).</p>
         <p>Si dejas el trabajo antes de cumplir el año, tienes derecho a una parte proporcional por el tiempo que trabajaste (artículo 79). <a href="/calculadoras/finiquito">Calcúlala en Finiquito</a>.</p>
@@ -332,27 +403,38 @@ export function CalcVacacionesDirecta({ modoGobierno: ModoGobierno }) {
         siguiente={{ texto: 'Si vas a dejar tu trabajo, calcula tu finiquito', href: '/calculadoras/finiquito' }}
         compartir={`Según MiLana, me tocan ${r.dias} días de vacaciones al año.`}
         reclamo="general"
-        actualizado={ACT} />)}</div>
+        actualizado={ACT} />)}</ResultadoEstable>
   </Contenedor>;
 }
 
 // ─── Crédito Infonavit ───────────────────────────────────────────────────────
+const TASA_REFERENCIA_INFONAVIT = '10.45';
 export function CalcInfonavitDirecta() {
   const [monto, setMonto] = useState('');
-  const [tasa, setTasa] = useState('10.45');
+  const [tasa, setTasa] = useState(TASA_REFERENCIA_INFONAVIT);
   const [plazo, setPlazo] = useState('20');
-  const { r, error } = useMemo(() => limpiarNumero(monto) ? intentar(() => calcularCredito({ monto: limpiarNumero(monto), tasaAnual: tasa, plazoAnios: plazo })) : { r: null, error: '' }, [monto, tasa, plazo]);
-  useEventoResultado('infonavit', Boolean(r), `plazo_${Math.floor(Number(plazo) || 0)}`);
+  const c = useResultadoEstable(useMemo(() => limpiarNumero(monto) ? intentar(() => calcularCredito({ monto: limpiarNumero(monto), tasaAnual: tasa, plazoAnios: plazo })) : { r: null, error: '' }, [monto, tasa, plazo]));
+  const { r } = c;
+  const m = marcador(c, {
+    monto: { coincide: es('Monto del crédito'), armar: () => ({ error: 'Escribe cuánto te prestan con números, por ejemplo 800,000.' }) },
+    tasa: { coincide: es('Tasa anual'), armar: () => ({
+      error: String(tasa).trim() ? 'Escribe una tasa anual de 0% a 100%, por ejemplo 10.45.' : 'Ingresa la tasa anual de interés (ej. 10.45%).',
+      accion: { texto: `Usar ${TASA_REFERENCIA_INFONAVIT}% (referencia)`, onClick: () => setTasa(TASA_REFERENCIA_INFONAVIT) },
+    }) },
+    plazo: { coincide: es('Plazo'), armar: () => ({ error: 'Escribe el plazo en años, por ejemplo 20.', accion: { texto: 'Usar 20 años', onClick: () => setPlazo('20') } }) },
+  });
+  useEventoResultado('infonavit', Boolean(c.fresco), `plazo_${Math.floor(Number(plazo) || 0)}`);
   return <Contenedor>
     <Formulario>
-      <CampoDinero name="monto" label="¿Cuánto te prestan?" placeholder="800,000" value={monto} onChange={setMonto} />
-      <MensajeError error={error} />
+      <CampoDinero name="monto" label="¿Cuánto te prestan?" placeholder="800,000" value={monto} onChange={setMonto} {...m.campo('monto')} />
+      <MensajeError error={m.general} />
       <MasOpciones texto="Cambiar tasa (10.45%) o plazo (20 años)">
-        <CampoNumero label="Tasa de interés anual" sufijo="%" value={tasa} onChange={setTasa} ayuda="Revisa la tuya en tu contrato o en Mi Cuenta Infonavit." />
-        <CampoNumero label="Plazo" sufijo="años" value={plazo} onChange={setPlazo} />
+        <CampoNumero label="Tasa de interés anual" sufijo="%" value={tasa} onChange={setTasa} ayuda="Revisa la tuya en tu contrato o en Mi Cuenta Infonavit." {...m.campo('tasa')} />
+        <CampoNumero label="Plazo" sufijo="años" value={plazo} onChange={setPlazo} {...m.campo('plazo')} />
       </MasOpciones>
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="infonavit"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="infonavit"
       etiqueta="Pagarías al mes aproximadamente"
       monto={fmtMx(r.pagoMensual)}
       linea={`En ${r.plazo} años pagarías ${fmtMx(r.totalPagado)}: ${fmtMx(r.totalIntereses)} son intereses.`}
@@ -363,7 +445,7 @@ export function CalcInfonavitDirecta() {
       </>}
       siguiente={{ texto: 'Revisa si esta mensualidad cabe en tu presupuesto', href: '/finanzas/presupuesto' }}
       compartir={`Según MiLana, un crédito de ${fmtMx(r.monto)} me saldría en unos ${fmtMx(r.pagoMensual)} al mes.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }
 
@@ -371,15 +453,21 @@ export function CalcInfonavitDirecta() {
 export function CalcPensionDirecta() {
   const [edad, setEdad] = useState('');
   const [semanas, setSemanas] = useState('');
-  const { r, error } = useMemo(() => String(edad).trim() ? intentar(() => revisarPension({ edad: limpiarNumero(edad), semanas: limpiarNumero(semanas) })) : { r: null, error: '' }, [edad, semanas]);
-  useEventoResultado('pension', Boolean(r), r ? (r.cumpleSemanas ? 'cumple_semanas' : 'faltan_semanas') : 'sin_resultado');
+  const c = useResultadoEstable(useMemo(() => String(edad).trim() ? intentar(() => revisarPension({ edad: limpiarNumero(edad), semanas: limpiarNumero(semanas) })) : { r: null, error: '' }, [edad, semanas]));
+  const { r } = c;
+  const m = marcador(c, {
+    edad: { coincide: es('Edad'), armar: () => ({ error: 'Escribe tu edad en años con números, por ejemplo 45.' }) },
+    semanas: { coincide: es('Semanas cotizadas'), armar: () => ({ error: 'Escribe tus semanas cotizadas con números, por ejemplo 520, o déjalo vacío.' }) },
+  });
+  useEventoResultado('pension', Boolean(c.fresco), c.fresco ? (c.fresco.cumpleSemanas ? 'cumple_semanas' : 'faltan_semanas') : 'sin_resultado');
   return <Contenedor>
     <Formulario>
-      <CampoNumero name="edad" label="¿Cuántos años tienes?" placeholder="45" value={edad} onChange={setEdad} />
-      <CampoNumero name="semanas" label="Semanas cotizadas en el IMSS" placeholder="520" value={semanas} onChange={setSemanas} ayuda="Vienen en tu constancia de semanas cotizadas (se descarga gratis en el sitio del IMSS)." />
-      <MensajeError error={error} />
+      <CampoNumero name="edad" label="¿Cuántos años tienes?" placeholder="45" value={edad} onChange={setEdad} {...m.campo('edad')} />
+      <CampoNumero name="semanas" label="Semanas cotizadas en el IMSS" placeholder="520" value={semanas} onChange={setSemanas} ayuda="Vienen en tu constancia de semanas cotizadas (se descarga gratis en el sitio del IMSS)." {...m.campo('semanas')} />
+      <MensajeError error={m.general} />
+      <BotonVerResultado />
     </Formulario>
-    <div aria-live="polite">{r && <ResultadoClaro calculadora="pension"
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="pension"
       etiqueta={r.cumpleSemanas ? 'Semanas cotizadas' : 'Te faltan'}
       monto={r.cumpleSemanas ? 'Ya cumples' : `${r.faltan.toLocaleString('es-MX')} semanas`}
       linea={r.tipo === 'vejez' ? `Por edad ya puedes pedir pensión por vejez (65 años o más). En ${r.anio} se piden ${r.minimo.toLocaleString('es-MX')} semanas.`
@@ -394,6 +482,6 @@ export function CalcPensionDirecta() {
       </ul>}
       siguiente={{ texto: 'Mira cómo ahorrar más para tu retiro', href: '/finanzas/ahorro' }}
       compartir={r.cumpleSemanas ? 'Según MiLana, ya cumplo las semanas para pensionarme en el IMSS.' : `Según MiLana, me faltan ${r.faltan} semanas para pensionarme en el IMSS.`}
-      actualizado={ACT} />}</div>
+      actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }

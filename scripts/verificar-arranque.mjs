@@ -46,6 +46,11 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 
+// Inicio V5: los accesos rápidos sustituyen a las once rutas de Órbita.
+const QUICK_CARD_SELECTOR = '.ml-quick-grid > a.ml-quick-card';
+const EXPECTED_QUICK_COUNT = 6;
+const EXPECTED_FIRST_HREF = '/calculadoras/aguinaldo';
+
 const monitor = `(() => {
   window.__startup = { loadingSeen:false, blankAfterTitle:false, firstTitleMs:null, shifts:0, pageShows:[] };
   addEventListener('pageshow', e => window.__startup.pageShows.push(e.persisted));
@@ -60,12 +65,13 @@ const monitor = `(() => {
   }
   requestAnimationFrame(frame);
 })()`;
-const readVisible = `(() => { const title=document.querySelector('#root h1'), link=document.querySelector('.orb-home-route'); return {
+const readVisible = `(() => { const title=document.querySelector('#root h1'), cards=[...document.querySelectorAll(${JSON.stringify(QUICK_CARD_SELECTOR)})], link=cards[0]; return {
  title:title?.textContent, titleVisible:!!title && getComputedStyle(title).visibility!=='hidden' && !!title.getClientRects().length,
  titleTop:title?.getBoundingClientRect().top, linkTop:link?.getBoundingClientRect().top,
  static:!!document.querySelector('[data-startup-home]'), loading:!!document.querySelector('.ml-route-loading'),
  overflow:document.documentElement.scrollWidth>innerWidth+2, width:innerWidth,
- routeCount:document.querySelectorAll('.orb-home-route').length, monitor:window.__startup
+ routeCount:cards.length, hiddenRoutes:cards.filter(card=>!(card.getBoundingClientRect().height>0) || getComputedStyle(card).visibility==='hidden').length,
+ firstHref:link?.getAttribute('href'), monitor:window.__startup
 }; })()`;
 try {
   for (const testCase of [
@@ -121,12 +127,13 @@ try {
             assert.equal(result.before.titleVisible,true);
             assert.equal(result.before.static,true);
             assert.equal(result.before.loading,false);
-            assert.equal(result.before.routeCount,11);
+            assert.equal(result.before.routeCount,EXPECTED_QUICK_COUNT,'Los seis accesos rápidos existen antes de React');
+            assert.equal(result.before.hiddenRoutes,0,'Los seis accesos rápidos están pintados antes de React');
+            assert.equal(result.before.firstHref,EXPECTED_FIRST_HREF);
             assert.equal(result.before.overflow,false);
-            assert.equal(await evaluate("!!document.querySelector('.orb-home-extra')"),false,'Las once opciones no dependen de un desplegable');
-            await evaluate("document.querySelector('.orb-home-route').focus()");
+            await evaluate(`document.querySelector(${JSON.stringify(QUICK_CARD_SELECTOR)}).focus()`);
             result.focusHref = await evaluate("document.activeElement.getAttribute('href')");
-            assert.ok(result.focusHref.startsWith('/calculadoras/'),'Enlace real utilizable sin App');
+            assert.equal(result.focusHref,EXPECTED_FIRST_HREF,'Enlace real utilizable sin App');
           }
         })().catch(e=>{ earlyError=e; }).finally(()=>release());
       },
@@ -154,10 +161,12 @@ try {
           assert.equal(result.after.monitor.blankAfterTitle,false,'El título no puede desaparecer tras el primer pintado');
         }
         if(result.before && !testCase.legacy) {
-          assert.equal(result.after.routeCount,11);
+          assert.equal(result.after.routeCount,EXPECTED_QUICK_COUNT);
+          assert.equal(result.after.hiddenRoutes,0,'Los seis accesos rápidos siguen pintados tras montar React');
+          assert.equal(result.after.firstHref,EXPECTED_FIRST_HREF);
           assert.equal(await evaluate("document.activeElement.getAttribute('href')"),result.focusHref,'Conservar foco de la opción elegida antes de React');
           assert.ok(Math.abs(result.before.titleTop-result.after.titleTop)<=2,'El H1 no debe saltar al montar React');
-          assert.ok(Math.abs(result.before.linkTop-result.after.linkTop)<=2,'Las opciones no deben saltar al montar React');
+          assert.ok(Math.abs(result.before.linkTop-result.after.linkTop)<=2,'Los accesos rápidos no deben saltar al montar React');
         }
         await capture('ready');
         if(testCase.history) {

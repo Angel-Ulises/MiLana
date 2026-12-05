@@ -90,10 +90,13 @@ test('Al montar React conserva el desplegable y el foco usados durante la descar
 });
 
 
-test('Al montar conserva el foco en el enlace de situación elegido antes de React', async () => {
-  const root = fixture(); let focused = false;
-  root.ownerDocument.activeElement = { closest: selector => selector === '.orb-home-route' ? { getAttribute: () => '/calculadoras/aguinaldo' } : null };
-  root.querySelectorAll = () => [{ getAttribute: () => '/calculadoras/aguinaldo', focus: () => { focused = true; } }];
-  await startHomeWhenReady({ root, load: async () => ({default: () => null}), mount: (_page, ready) => ready() });
-  assert.equal(focused,true);
-});
+const enLista = (selector, buscado) => selector.split(',').map(parte => parte.trim()).includes(buscado);
+for (const [nombre, selectorAcceso] of [['enlace de situación', '.orb-home-route'], ['acceso rápido del Inicio V5', '.ml-quick-grid > a.ml-quick-card']]) {
+  test(`Al montar conserva el foco en el ${nombre} elegido antes de React`, async () => {
+    const root = fixture(); let focused = false;
+    root.ownerDocument.activeElement = { closest: selector => enLista(selector, selectorAcceso) ? { getAttribute: () => '/calculadoras/aguinaldo' } : null };
+    root.querySelectorAll = selector => enLista(selector, selectorAcceso) ? [{ getAttribute: () => '/calculadoras/aguinaldo', focus: () => { focused = true; } }] : [];
+    await startHomeWhenReady({ root, load: async () => ({default: () => null}), mount: (_page, ready) => ready() });
+    assert.equal(focused,true);
+  });
+}

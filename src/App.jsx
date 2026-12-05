@@ -22,6 +22,8 @@ import './calculator-result-journey.css';
 // ═══════════════════════════════════════════════════════════════
 // DATOS OFICIALES 2026 — SAT / CONASAMI / INEGI
 // ═══════════════════════════════════════════════════════════════
+import HomeV5, { SiteFooterV5 } from './home/HomeV5.jsx';
+import { syncAdSenseRoute } from './lib/adsenseGate.js';
 
 const SALARIO_MINIMO_GENERAL = 315.04;
 const SALARIO_MINIMO_FRONTERA = 440.87;
@@ -1178,7 +1180,7 @@ const LECTURAS = [
   { id: 'pension',    href: '/aprende/pension-imss-ley-97',       min: '6 min', tema: 'Retiro',  titulo: 'Qué revisar antes de confiar en una cifra de pensión' },
 ];
 
-export default function App({ rutaSSR } = {}) { if (typeof window !== 'undefined' && window.location.pathname.replace(/\/$/,'') === '/privacidad') { return (<div style={{maxWidth:680,margin:'40px auto',padding:'0 16px 60px',fontFamily:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',color:'#18283A',lineHeight:1.7}}><h1 style={{fontSize:26,color:'#17324D'}}>Política de Privacidad</h1><p>MiLana ("el Sitio", "nosotros") es un sitio informativo de calculadoras financieras y fiscales para México. Esta política explica qué datos se recopilan y cómo se usan.</p><h2 style={{fontSize:18,color:'#17324D'}}>Datos que recopilamos</h2><p>Las calculadoras del Sitio funcionan enteramente en tu navegador: los datos que ingresas (salarios, fechas, etc.) no se envían ni se almacenan en nuestros servidores.</p><h2 style={{fontSize:18,color:'#17324D'}}>Analítica y cookies</h2><p>Usamos Google Analytics para entender el uso general del Sitio (páginas vistas, país, dispositivo) de forma agregada y anónima. Puede usar cookies, que puedes bloquear desde la configuración de tu navegador.</p><h2 style={{fontSize:18,color:'#17324D'}}>Publicidad</h2><p>Este Sitio puede mostrar anuncios de Google AdSense. Google y sus socios publicitarios pueden usar cookies para mostrar anuncios relevantes según tus visitas a este y otros sitios. Puedes gestionar tus preferencias en la Configuración de anuncios de Google.</p><h2 style={{fontSize:18,color:'#17324D'}}>Contacto</h2><p>Para dudas sobre esta política escribe a contacto.milanaaqui@gmail.com.</p><p style={{fontSize:12,color:'#7A8794',marginTop:24}}>Última actualización: septiembre 2026.</p><a href="/" style={{color:'#2D6CAA'}}>← Volver a MiLana</a></div>); }
+export default function App({ rutaSSR } = {}) { // Las páginas institucionales (/privacidad, /sobre, /contacto, /metodo, /financiamiento) se sirven como HTML estático desde public/*/index.html y quedan excluidas de AdSense.
   // rutaSSR: solo al compilar (scripts/prerender-calculadoras.mjs) para emitir la calculadora real en el HTML inicial.
   const [activa, _setActiva] = useState(() => (rutaSSR ? (ID_POR_SLUG[rutaSSR] || null) : calculadoraDeLaUrl()));
 
@@ -1216,7 +1218,7 @@ export default function App({ rutaSSR } = {}) { if (typeof window !== 'undefined
   };
 
   useEffect(() => {
-    const alNavegar = () => { _setActiva(calculadoraDeLaUrl()); _setSituacion(situacionDeLaUrl()); };
+    const alNavegar = () => { _setActiva(calculadoraDeLaUrl()); _setSituacion(situacionDeLaUrl()); syncAdSenseRoute(window.location.pathname); };
     window.addEventListener('popstate', alNavegar);
     return () => window.removeEventListener('popstate', alNavegar);
   }, []);
@@ -1239,7 +1241,7 @@ export default function App({ rutaSSR } = {}) { if (typeof window !== 'undefined
   const calc = CALCULADORAS.find(c => c.id === activa);
 
   const [verTodas, setVerTodas] = useState(false);
-  const [filtro, setFiltro] = useState(null);
+  const [filtro, setFiltro] = useState(null); const calculadorasConSlug = CALCULADORAS.map((c) => { const pag = catalogoPaginas.paginas.find((p) => p.id === c.id); return { ...c, slug: pag ? pag.slug : c.id }; });
 
   const porId = Object.fromEntries(CALCULADORAS.map(c => [c.id, c]));
   const idsVisibles = filtro ? filtro : (verTodas ? ORDEN_INICIO : ORDEN_INICIO.slice(0, 5));
@@ -1317,125 +1319,10 @@ export default function App({ rutaSSR } = {}) { if (typeof window !== 'undefined
           </main>
         </div>
       ) : (
-        <main>
-          <section className="hero">
-            <div className="shell hero-grid">
-              <div className="hero-copy">
-                <p className="eyebrow orb-home-kicker">Gratis · sin registro · datos 2026</p>
-                <h1>Calcula cuánta <span className="orb-home-accent">lana</span> te toca</h1>
-                <p className="hero-lede">Toca tu caso y lo calculas en un minuto.</p>
-                <HomeRoutes />
-              </div>
-            </div>
-          </section>
-          <SituationCard />
-
-          {/* La lista "¿Qué estás viviendo?" del hero ya cubre las situaciones: aquí solo queda un acceso plegado
-              a las rutas por tema (mismo contenido y enlaces, sin repetir otra sección completa). */}
-          <section id="situaciones" className="section situations orb-situations-compact" aria-label="Rutas por tema">
-            <div className="shell">
-              <Detalle titulo="Más rutas guiadas por tema" resumen="Sueldo, prestaciones o fin de una relación laboral: herramientas y explicaciones para ese momento." cta="Ver rutas">
-                <div className="situation-grid">
-                  {SITUACIONES.map((s, i) => (
-                    <a key={s.titulo} className="situation-card" href={`/situaciones/${s.slug}`}
-                       onClick={(e) => { e.preventDefault(); irASituacion(s.slug); }}>
-                      <span className="situation-icon">{String(i + 1).padStart(2, '0')}</span>
-                      <h3>{s.titulo}</h3>
-                      <p>{s.desc}</p>
-                      <span className="text-link">Ver ruta <span>→</span></span>
-                    </a>
-                  ))}
-                </div>
-              </Detalle>
-            </div>
-          </section>
-
-          <section id="calculadoras" className="section calculators">
-            <div className="shell">
-              <div className="section-head calculators-head">
-                <div>
-                  <p className="eyebrow">Herramientas</p>
-                  <h2>Calculadoras que explican el resultado.</h2>
-                </div>
-                <a className="text-link standalone" href="/calculadoras">
-                  Ver las 10 calculadoras <span>→</span>
-                </a>
-              </div>
-              <div className="calculator-grid">
-                {visibles.map((c, i) => (
-                  <article key={c.id} className={`calculator-card${i === 0 && !verTodas && !filtro ? ' feature-card' : ''}`}>
-                    <span className="card-tag">{c.tag}</span>
-                    <h3>{c.nombre}</h3>
-                    <p>{c.largo}</p>
-                    <a className="text-link" href={rutaDe(c.id)}
-                       onClick={(e) => { e.preventDefault(); setActiva(c.id); }}>
-                      Calcular <span>→</span>
-                    </a>
-                  </article>
-                ))}
-                {!verTodas && !filtro && (
-                  <article className="calculator-card quiet-card">
-                    <span className="card-tag">Más herramientas</span>
-                    <h3>Vacaciones, PTU, Infonavit y pensión</h3>
-                    <p>Accede al resto de herramientas cuando tu situación lo necesite.</p>
-                    <a className="text-link" href="/calculadoras">
-                      Ver todas <span>→</span>
-                    </a>
-                  </article>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <AdReserve size="970x90" />
-          <section id="aprende" className="section learn-section">
-            <div className="shell learn-grid">
-              <div className="learn-copy">
-                <p className="eyebrow">Aprende antes de decidir</p>
-                <h2>La cifra importa. Entender qué significa importa más.</h2>
-                <p>Los mini-artículos responden la pregunta que aparece justo después del cálculo: “¿y ahora qué hago con esto?”</p>
-                <a className="btn btn-secondary" href="/aprende">
-                  Explorar explicaciones
-                </a>
-              </div>
-              <div className="article-stack">
-                {LECTURAS.map(l => (
-                  <a key={l.id} className="article-row" href={l.href}>
-                    <span>{l.min}</span>
-                    <div><h3>{l.titulo}</h3><p>{l.tema}</p></div>
-                    <b>→</b>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section id="fuentes" className="trust-band">
-            <div className="shell trust-grid">
-              <div>
-                <p className="eyebrow">Confianza visible</p>
-                <h2>Cada número debe decir de dónde salió.</h2>
-              </div>
-              <div className="trust-points">
-                <div><span>01</span><p>Fuente oficial y fundamento por calculadora.</p></div>
-                <div><span>02</span><p>Fecha de revisión visible, no escondida en el pie.</p></div>
-                <div><span>03</span><p>Estado de verificación claro cuando un dato requiere revisión.</p></div>
-              </div>
-            </div>
-          </section>
-        </main>
+        <HomeV5 calculadoras={calculadorasConSlug} calcMeta={CALC_META} situaciones={SITUACIONES} lecturas={LECTURAS} onSelectCalculadora={(id) => setActiva(id)} onSelectSituacion={(slug) => irASituacion(slug)} />
       )}
 
-      <>{activa !== 'pension' && <AdReserve size="970x90" />}<footer className="site-footer">
-        <div className="shell footer-inner">
-          <div>
-            <span className="brand-name">MiLana</span>
-            <p>Dinero claro para decidir mejor.</p>
-            <p>Los cálculos son estimaciones informativas. Para montos exactos consulta con un especialista fiscal o laboral.</p>
-          </div>
-          <p>MiLana © 2026 · Hecho en México · <a href="/privacidad" style={{textDecoration:'underline'}}>Privacidad</a> · <a href="/terminos" style={{textDecoration:'underline'}}>Términos</a></p>
-        </div>
-      </footer></>
+      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 /> : null}</>
     </>
   );
 }

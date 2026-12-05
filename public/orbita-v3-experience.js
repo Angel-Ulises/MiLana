@@ -115,6 +115,7 @@
 
   const enhanceHome = () => {
     if ((location.pathname.replace(/\/$/, '') || '/') !== '/') return;
+    if (document.querySelector('[data-home-v5="1"]')) return;
     const hero = document.querySelector('.hero');
     const copy = hero?.querySelector('.hero-copy');
     if (!hero || !copy || hero.dataset.orbitaHybridReady === '1') return;

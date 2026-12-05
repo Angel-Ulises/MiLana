@@ -141,6 +141,7 @@
 
   function setupFooter() {
     const footer = qs('.site-footer .footer-inner');
+    if (footer && footer.querySelector('[data-footer-links="1"]')) return;
     if (!footer || qs('.astra-footer-links', footer)) return;
     const links = document.createElement('nav');
     links.className = 'astra-footer-links';

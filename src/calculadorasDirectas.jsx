@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { calcularISR } from './lib/calculos-revisados.mjs';
-import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, minimoVacacionesLey } from './lib/calculos-laborales-2026.mjs';
+import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, minimoVacacionesLey, errorDeCampo } from './lib/calculos-laborales-2026.mjs';
 import { calcularRESICO, calcularPTUTotal, calcularVacaciones, calcularCredito, revisarPension, semanasMinimasPension, sbcEstimado, FACTOR_INTEGRACION_MINIMO } from './lib/calculos-directos.mjs';
 import ResultadoClaro, { fmtMx, fmtFecha } from './resultadoClaro.jsx';
 import {
@@ -248,21 +248,29 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
   const sueldo = useSueldo();
   const [sbc, setSbc] = useState('');
   const [minimo, setMinimo] = useState(false);
+  const [fronteraSbc, setFronteraSbc] = useState(false);
   const [detallado, setDetallado] = useState(false);
+  // Bloque 2 (B4): el SBC no puede ser menor al salario mínimo diario de la zona.
+  const minimoDiario = fronteraSbc ? SALARIOS_MINIMOS_2026.frontera : SALARIOS_MINIMOS_2026.general;
   const c = useResultadoEstable(useMemo(() => {
     const bruto = sueldo.mensual;
     if (!bruto) return { r: null, error: '' };
     return intentar(() => {
-      const sbcUsado = limpiarNumero(sbc) || String(sbcEstimado(bruto));
+      const sbcEscrito = limpiarNumero(sbc);
+      if (sbcEscrito && !minimo && Number.isFinite(Number(sbcEscrito)) && Number(sbcEscrito) > 0 && Number(sbcEscrito) < minimoDiario) {
+        throw errorDeCampo(`SBC diario: es menor al salario mínimo diario (${fmtMx(minimoDiario)}).`, 'SBC bajo el mínimo', { min: minimoDiario });
+      }
+      const sbcUsado = sbcEscrito || String(sbcEstimado(bruto));
       return { ...calcularBrutoNeto2026({
         brutoMensual: bruto, ingresoGravableISR: bruto, seguridadSocial: 'imss', sbcDiario: sbcUsado, diasCotizados: '30',
         soloMinimo: minimo, periodo: '2026-11', empleadorUnico: true,
       }), sbcUsado };
     });
-  }, [sueldo.mensual, sbc, minimo]));
+  }, [sueldo.mensual, sbc, minimo, minimoDiario]));
   const { r } = c;
   const sbcUsado = r?.sbcUsado || '';
   const m = marcador(c, {
+    sbcMinimo: { coincide: es('SBC bajo el mínimo'), armar: () => ({ error: `Tu SBC no puede ser menor al salario mínimo diario: ${fmtMx(minimoDiario)}${fronteraSbc ? ' en la frontera norte' : ` (${fmtMx(SALARIOS_MINIMOS_2026.frontera)} en la frontera norte)`}. Revisa tu recibo.`, accion: { texto: 'Ajustar al mínimo legal', onClick: () => setSbc(minimoDiario.toFixed(2)) } }) },
     sbc: { coincide: es('SBC diario'), armar: () => ({ error: 'Escribe tu SBC diario con números (por ejemplo 700.50) o déjalo vacío para estimarlo.', accion: { texto: 'Estimarlo por mí', onClick: () => setSbc('') } }) },
     sueldo: { coincide: es('Percepciones brutas del mes', 'Ingreso gravable para ISR', 'Sueldo'), armar: () => ({ error: 'Escribe tu sueldo con números, por ejemplo 20,000.' }) },
   });
@@ -276,7 +284,8 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
       <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" error={m.campo('sueldo').error} />
       <MensajeError error={m.general} />
       <MasOpciones texto="¿Conoces tu salario base de cotización (SBC)? Más opciones">
-        <CampoDinero label="Salario base de cotización diario (viene en tu recibo o en tu alta del IMSS)" placeholder={sueldo.mensual ? String(sbcEstimadoSeguro(sueldo.mensual)) : '700'} value={sbc} onChange={setSbc} ayuda="Si lo dejas vacío, lo estimamos con las prestaciones mínimas de ley." {...m.campo('sbc')} />
+        <CampoDinero label="Salario base de cotización diario (viene en tu recibo o en tu alta del IMSS)" placeholder={sueldo.mensual ? String(sbcEstimadoSeguro(sueldo.mensual)) : '700'} value={sbc} onChange={setSbc} ayuda="Si lo dejas vacío, lo estimamos con las prestaciones mínimas de ley." {...(m.campo('sbcMinimo').error ? m.campo('sbcMinimo') : m.campo('sbc'))} />
+        <Casilla checked={fronteraSbc} onChange={setFronteraSbc}>Trabajo en la zona libre de la frontera norte</Casilla>
         <Casilla checked={minimo} onChange={setMinimo}>Solo gano el salario mínimo</Casilla>
       </MasOpciones>
       {ModoDetallado && <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setDetallado(true)}>¿Trabajas en gobierno o SEP (ISSSTE)?</button></p>}

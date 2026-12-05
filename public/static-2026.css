@@ -124,3 +124,26 @@
   .sources a[href^="http"]::after{content:" (" attr(href) ")";font-size:11px;word-break:break-all}
 }
 
+/* Ejemplos con números en las guías de Aprende: ficha compacta visible y supuestos en un <details> nativo. */
+.guide-example{margin:28px 0;padding:20px;border:1px solid var(--border);border-radius:16px;background:#fff}
+.guide-example .guide-example-title{margin:0 0 14px;font-size:21px;line-height:1.25}
+.guide-example-ficha{margin:0;display:grid;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.guide-example-ficha>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;border-top:1px solid var(--border);background:var(--sky)}
+.guide-example-ficha>div:first-child{border-top:0}
+.guide-example-ficha dt{margin:0;color:var(--muted);font-size:14px}
+.guide-example-ficha dd{margin:0;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.guide-example-ficha .guide-example-total{background:#fff}
+.guide-example-ficha .guide-example-total dt{color:var(--ink);font-weight:700}
+.guide-example-ficha .guide-example-total dd{font-size:19px;font-weight:800}
+.guide-example-lectura{margin:14px 0 0;font-size:15px}
+.guide-example-accion{margin:6px 0 0}
+.guide-example .button{background:var(--ink);color:#fff}
+/* Órbita pinta los enlaces de artículos y de Aprende (hasta 0,5,3); el botón oscuro necesita texto blanco (0,5,4). */
+html.ml-orbita-enabled[data-orbita-section="aprende"] main article .guide-example .guide-example-accion a.button{color:#fff}
+.guide-example-mas{margin-top:16px;border-top:1px solid var(--border)}
+.guide-example-mas>summary{display:block;min-height:44px;padding:12px 0 0;cursor:pointer;color:var(--blue);font-weight:700;font-size:15px;list-style:revert;border-bottom:0}
+.guide-example-mas>summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.guide-example-mas-cuerpo{font-size:15px}
+.guide-example-mas-cuerpo ul{margin:8px 0;padding-left:20px}
+@media(max-width:580px){.guide-example{padding:16px}.guide-example-ficha>div{padding:9px 12px}}
+@media print{.guide-example-mas>.guide-example-mas-cuerpo{display:block}}

@@ -26,13 +26,23 @@ const diasDelAnio = (y) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 36
 
 const DIA = 86_400_000;
 
+// Los errores de captura llevan el campo y su rango para que la pantalla los marque junto al campo
+// (sin borrar el último resultado válido) y diga qué valores se esperan.
+export function errorDeCampo(mensaje, campo, rango = {}) {
+  const error = new Error(mensaje);
+  error.campo = campo;
+  if (rango.min !== undefined) error.min = rango.min;
+  if (rango.max !== undefined) error.max = rango.max;
+  return error;
+}
+
 function numero(value, nombre, { min = 0, max = Number.MAX_SAFE_INTEGER, decimales = 2, permiteCero = false } = {}) {
   const texto = String(value ?? '').trim();
   const re = decimales === 0 ? /^\d+$/ : new RegExp(`^\\d+(?:\\.\\d{1,${decimales}})?$`);
-  if (!re.test(texto)) throw new Error(`${nombre}: captura un número válido.`);
+  if (!re.test(texto)) throw errorDeCampo(`${nombre}: captura un número válido.`, nombre, { min, max });
   const n = Number(texto);
   if (!Number.isFinite(n) || n < min || n > max || (!permiteCero && n === 0)) {
-    throw new Error(`${nombre}: revisa el valor capturado.`);
+    throw errorDeCampo(`${nombre}: revisa el valor capturado.`, nombre, { min, max });
   }
   return n;
 }
@@ -105,6 +115,17 @@ export function diasVacacionesLFT(anioPrestacion) {
   const a = Math.max(1, Math.floor(Number(anioPrestacion) || 1));
   if (a <= 5) return 10 + (2 * a);
   return 22 + (2 * Math.floor((a - 6) / 5));
+}
+
+// Mínimo de vacaciones de ley para el año de servicio en curso (LFT art. 76), según las fechas capturadas.
+// Devuelve null mientras las fechas no estén completas o no sean válidas.
+export function minimoVacacionesLey({ fechaIngreso, fechaSalida }) {
+  try {
+    const datos = datosServicio(fechaIngreso, fechaSalida);
+    return diasVacacionesLFT(datos.aniosCompletos + 1);
+  } catch {
+    return null;
+  }
 }
 
 function parametrosPrestaciones({ datos, diasAguinaldo = '15', primaVacacionalPct = '25', diasVacacionesAnuales = '' }) {

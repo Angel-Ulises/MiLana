@@ -110,9 +110,11 @@ html[data-orbita-section="inicio"] .orb-home-route-temporada{border:2px solid #c
    - Inicio: fuera lo que repite las situaciones de arriba (rejilla de calculadoras, «¿No sabes por dónde
      empezar?», rutas por tema) y la banda de confianza; quedan situaciones, buscador, seis temas y guías. */
 .orb-glossary:not([data-mas-info-cuerpo] .orb-glossary),.orb-glossary-reserve{display:none!important;min-height:0!important}
-html[data-orbita-section="inicio"] #calculadoras,
-html[data-orbita-section="inicio"] #fuentes,
-html[data-orbita-section="inicio"] #situaciones,
+/* Inicio V5 (2026-12): su hub (#calculadoras, #situaciones) y su banda de confianza (#fuentes) sí se muestran;
+   la regla solo sigue ocultando esos bloques fuera del Inicio V5 ([data-home-v5]). */
+html[data-orbita-section="inicio"] #calculadoras:not([data-home-v5] *),
+html[data-orbita-section="inicio"] #fuentes:not([data-home-v5] *),
+html[data-orbita-section="inicio"] #situaciones:not([data-home-v5] *),
 html[data-orbita-section="inicio"] .ml-start-strip{display:none!important}
 html[data-orbita-section="inicio"] #aprende .learn-copy>p:not(.eyebrow){display:none!important}
 /* Página limpia (2026-11-15): secciones secundarias plegadas bajo su título (public/pagina-limpia.js). */

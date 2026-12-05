@@ -1,6 +1,6 @@
 // Fórmulas que antes vivían dentro de los componentes de App.jsx, movidas sin cambios a funciones puras
 // para poder probarlas (mejora 2026-11). Valores verificados el 2026-11-09 (docs/mejora-2026-11/00-auditoria.md).
-import { UMA_DIARIA_2026 } from './calculos-laborales-2026.mjs';
+import { UMA_DIARIA_2026, errorDeCampo } from './calculos-laborales-2026.mjs';
 
 // LISR art. 113-E, tabla mensual RESICO (Cámara de Diputados, última reforma DOF 01-04-2024).
 export const RESICO_TASAS_2026 = [
@@ -13,7 +13,7 @@ export const RESICO_TASAS_2026 = [
 
 function positivo(texto, nombre) {
   const n = Number(String(texto ?? '').replace(/[$,\s]/g, ''));
-  if (!Number.isFinite(n) || n <= 0) throw new Error(`${nombre}: escribe una cantidad mayor que cero.`);
+  if (!Number.isFinite(n) || n <= 0) throw errorDeCampo(`${nombre}: escribe una cantidad mayor que cero.`, nombre);
   return n;
 }
 
@@ -42,11 +42,11 @@ export function calcularVacaciones({ anios, sueldoMensual = '', primaPct = '25' 
   // 0 es una respuesta válida: quien lleva menos de un año todavía no gana vacaciones (LFT art. 76).
   const texto = String(anios ?? '').replace(/[$,\s]/g, '');
   const n = Number(texto);
-  if (!texto || !Number.isFinite(n) || n < 0) throw new Error('Años cumplidos: escribe un número. Si llevas menos de un año, escribe 0.');
+  if (!texto || !Number.isFinite(n) || n < 0) throw errorDeCampo('Años cumplidos: escribe un número. Si llevas menos de un año, escribe 0.', 'Años cumplidos');
   const a = Math.floor(n);
   const dias = diasVacacionesLFT2026(a);
   const prima = Number(primaPct) / 100;
-  if (!(prima >= 0.25)) throw new Error('La prima vacacional es de al menos 25%.');
+  if (!(prima >= 0.25)) throw errorDeCampo('La prima vacacional es de al menos 25%.', 'Prima vacacional', { min: 25 });
   const sueldo = String(sueldoMensual).trim() ? positivo(sueldoMensual, 'Sueldo mensual') : 0;
   const diario = sueldo / 30;
   const pagoDias = diario * dias;
@@ -57,8 +57,11 @@ export function calcularVacaciones({ anios, sueldoMensual = '', primaPct = '25' 
 // Amortización francesa: pago fijo de capital e intereses. No es un cálculo oficial de Infonavit.
 export function calcularCredito({ monto, tasaAnual, plazoAnios }) {
   const m = positivo(monto, 'Monto del crédito');
-  const tasa = Number(String(tasaAnual).replace(',', '.'));
-  if (!Number.isFinite(tasa) || tasa < 0 || tasa > 100) throw new Error('Tasa anual: revisa el porcentaje.');
+  // Una tasa vacía no es 0%: sin tasa no hay mensualidad que calcular.
+  const textoTasa = String(tasaAnual ?? '').trim();
+  if (!textoTasa) throw errorDeCampo('Tasa anual: ingresa la tasa anual de interés (ej. 10.45%).', 'Tasa anual', { min: 0, max: 100 });
+  const tasa = Number(textoTasa.replace(',', '.'));
+  if (!Number.isFinite(tasa) || tasa < 0 || tasa > 100) throw errorDeCampo('Tasa anual: revisa el porcentaje.', 'Tasa anual', { min: 0, max: 100 });
   const plazo = Math.floor(positivo(plazoAnios, 'Plazo'));
   const i = tasa / 100 / 12;
   const n = plazo * 12;
@@ -99,7 +102,7 @@ const SEMANAS_POR_ANIO = 52;
 export function revisarPension({ edad, semanas, anio = new Date().getFullYear() }) {
   const e = Math.floor(positivo(edad, 'Edad'));
   const s = String(semanas ?? '').trim() === '' ? 0 : Math.floor(Number(semanas));
-  if (!Number.isFinite(s) || s < 0) throw new Error('Semanas cotizadas: revisa el número.');
+  if (!Number.isFinite(s) || s < 0) throw errorDeCampo('Semanas cotizadas: revisa el número.', 'Semanas cotizadas');
   const hoy = Math.max(Math.floor(Number(anio)), 2021);
   const anioReclamo = hoy + Math.max(60 - e, 0);
   const minimo = semanasMinimasPension(anioReclamo);

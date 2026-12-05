@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { registrarEvento } from './lib/medicion.js';
 import './resultado-claro.css';
 
 const SITIO = 'https://www.milanaaqui.mx';
+
+// true mientras el resultado mostrado es el último válido y un campo tiene un dato por corregir.
+export const ContextoDesactualizado = createContext(false);
 
 // Resultado común de todas las calculadoras (mejora 2026-11):
 // Página limpia (2026-11-14): solo la cifra grande, una línea y compartir. El desglose, los pasos y la
@@ -38,6 +41,17 @@ export default function ResultadoClaro({
   // una barra fija con el monto en una línea se pega al borde de la parte visible; al tocarla, lleva al resultado.
   const tarjeta = useRef(null);
   const [abajo, setAbajo] = useState(false);
+  const desactualizado = useContext(ContextoDesactualizado);
+  // La barra no se oculta mientras un campo está enfocado: H-4 (tests/resultado-a-la-vista-browser.test.mjs)
+  // exige que con el teclado abierto muestre el monto. Ese punto de M4 queda pendiente de decisión.
+  const verBarra = abajo && !desactualizado;
+  // Mientras la barra está a la vista, el contenido gana espacio abajo (su altura + 28 px)
+  // para que ningún control quede debajo de ella.
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    document.documentElement.classList.toggle('rc-con-flotante', verBarra);
+    return () => document.documentElement.classList.remove('rc-con-flotante');
+  }, [verBarra]);
   useEffect(() => {
     const cifra = tarjeta.current?.querySelector('.rc-monto');
     if (!cifra || typeof IntersectionObserver === 'undefined') return undefined;
@@ -66,7 +80,7 @@ export default function ResultadoClaro({
     <section className="rc" aria-label="Tu resultado" data-resultado-claro ref={tarjeta}>
       {/* Va directo al <body>: algunos contenedores de la página tienen animaciones con «transform», y dentro de
           ellos «position: fixed» se mediría contra el contenedor y no contra la pantalla. */}
-      {abajo && typeof document !== 'undefined' && createPortal(
+      {verBarra && typeof document !== 'undefined' && createPortal(
         <button type="button" className="rc-flotante" onClick={irAlResultado} aria-label={`Ver tu resultado: ${etiqueta} ${monto}`}>
           <span className="rc-flotante-etiqueta">{etiqueta}</span>
           <strong>{monto}</strong>

@@ -24,9 +24,14 @@ export function profundizarGuia(html, puntos) {
   const cuerpo = art.slice(despuesMeta, finCuerpo);
   const partes = cuerpo.split(/(?=<h2>)/);
   const [primera, ...resto] = partes[0].startsWith('<h2>') ? partes : [partes[0] + (partes[1] || ''), ...partes.slice(2)];
+  // Un «Ejemplo con números» (<section class="guide-example">) cierra su sección y queda siempre a la vista:
+  // se saca del pliegue y va justo después de él.
   const plegadas = resto.map((sec) => {
-    const m = sec.match(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/);
-    return m ? `<details class="guide-more"><summary><h2>${m[1]}</h2></summary><div class="guide-more-body">${m[2]}</div></details>` : sec;
+    const corteEjemplo = sec.indexOf('<section class="guide-example"');
+    const dentro = corteEjemplo >= 0 ? sec.slice(0, corteEjemplo) : sec;
+    const fuera = corteEjemplo >= 0 ? sec.slice(corteEjemplo) : '';
+    const m = dentro.match(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/);
+    return (m ? `<details class="guide-more"><summary><h2>${m[1]}</h2></summary><div class="guide-more-body">${m[2]}</div></details>` : dentro) + fuera;
   }).join('');
   art = art.slice(0, despuesMeta) + resumen + primera + plegadas + art.slice(finCuerpo);
   return html.slice(0, ini) + art + html.slice(fin);

@@ -120,17 +120,33 @@
 
   const normalizeSearch = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-MX').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
   const commonWords = new Set(['quiero','saber','necesito','como','cuanto','cuanta','me','mi','el','la','los','las','que','de','del','en','por','para','un','una','estoy','hacer','puedo','tengo']);
+  // Bloque 2 (B1): tolera errores frecuentes y una letra de diferencia. Igual que src/lib/searchIntent.js.
+  const searchTypos = { aginaldo:'aguinaldo', aguinaldos:'aguinaldo', finikito:'finiquito', finiquto:'finiquito', finikitos:'finiquito', infonabit:'infonavit', imfonavit:'infonavit', infonavi:'infonavit', likidacion:'liquidacion', liquidasion:'liquidacion', nomnia:'nomina', inss:'imss', ims:'imss', imms:'imss' };
+  const fixTypos = (q) => q.split(' ').map((w) => searchTypos[w] || w).join(' ');
+  const withinOneEdit = (a, b) => {
+    if (a === b) return true;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (la > lb) i++; else if (lb > la) j++; else { i++; j++; }
+    }
+    return edits + (la - i) + (lb - j) <= 1;
+  };
+  const tokenMatches = (token, text) => text.includes(token) || (token.length >= 5 && text.split(' ').some((w) => w.length >= 4 && withinOneEdit(token, w)));
   const searchCount = search?.querySelector('[data-orbita-search-count]');
   const filterSearch = () => {
     if (!search || !searchInput) return [];
-    const q = normalizeSearch(searchInput.value);
+    const q = fixTypos(normalizeSearch(searchInput.value));
     const tokens = q.split(' ').filter((word) => word.length > 2 && !commonWords.has(word));
     const visible=[];
     search.querySelectorAll('[data-orbita-search-item]').forEach((item) => {
       const text = normalizeSearch(item.textContent + ' ' + (item.dataset.searchAliases || ''));
       const match = !q
         ? item.dataset.searchFeatured === 'true'
-        : text.includes(q) || (tokens.length > 0 && tokens.every((word) => text.includes(word)));
+        : text.includes(q) || (tokens.length > 0 && tokens.every((word) => tokenMatches(word, text)));
       const show = match && visible.length < 10;
       item.hidden = !show;
       if (show) visible.push(item);

@@ -42,15 +42,54 @@ export default function ResultadoClaro({
   const tarjeta = useRef(null);
   const [abajo, setAbajo] = useState(false);
   const desactualizado = useContext(ContextoDesactualizado);
-  // La barra no se oculta mientras un campo está enfocado: H-4 (tests/resultado-a-la-vista-browser.test.mjs)
-  // exige que con el teclado abierto muestre el monto. Ese punto de M4 queda pendiente de decisión.
+  // La barra no se oculta mientras un campo está enfocado: manda H-4 (tests/resultado-a-la-vista-browser.test.mjs),
+  // que exige que con el teclado abierto muestre el monto. Bloque 2: con el teclado abierto se compacta a una fila.
   const verBarra = abajo && !desactualizado;
+  const [compacta, setCompacta] = useState(false);
   // Mientras la barra está a la vista, el contenido gana espacio abajo (su altura + 28 px)
   // para que ningún control quede debajo de ella.
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     document.documentElement.classList.toggle('rc-con-flotante', verBarra);
     return () => document.documentElement.classList.remove('rc-con-flotante');
+  }, [verBarra]);
+  // Bloque 2: con el teclado abierto (un campo enfocado y la parte visible reducida) la barra se compacta a una
+  // franja de una fila, y el campo enfocado nunca queda debajo de su borde superior.
+  useEffect(() => {
+    if (!verBarra || typeof window === 'undefined') { setCompacta(false); return undefined; }
+    const editable = (e) => e instanceof HTMLElement && (e.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select') || e.isContentEditable);
+    let cuadro = 0;
+    const revisar = () => {
+      cancelAnimationFrame(cuadro);
+      cuadro = requestAnimationFrame(() => {
+        const activo = document.activeElement;
+        const altoVisible = window.visualViewport?.height ?? window.innerHeight;
+        const conTeclado = editable(activo) && altoVisible < 560;
+        setCompacta(conTeclado);
+        document.documentElement.classList.toggle('rc-flotante-compacta', conTeclado);
+        if (!editable(activo)) return;
+        requestAnimationFrame(() => {
+          const barra = document.querySelector('.rc-flotante');
+          if (!barra) return;
+          const borde = barra.getBoundingClientRect().top;
+          const abajoDelCampo = activo.getBoundingClientRect().bottom;
+          if (abajoDelCampo > borde - 8) window.scrollBy({ top: abajoDelCampo - borde + 16, behavior: 'auto' });
+        });
+      });
+    };
+    revisar();
+    document.addEventListener('focusin', revisar);
+    document.addEventListener('focusout', revisar);
+    window.visualViewport?.addEventListener('resize', revisar);
+    window.addEventListener('resize', revisar);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      document.removeEventListener('focusin', revisar);
+      document.removeEventListener('focusout', revisar);
+      window.visualViewport?.removeEventListener('resize', revisar);
+      window.removeEventListener('resize', revisar);
+      document.documentElement.classList.remove('rc-flotante-compacta');
+    };
   }, [verBarra]);
   useEffect(() => {
     const cifra = tarjeta.current?.querySelector('.rc-monto');
@@ -81,8 +120,8 @@ export default function ResultadoClaro({
       {/* Va directo al <body>: algunos contenedores de la página tienen animaciones con «transform», y dentro de
           ellos «position: fixed» se mediría contra el contenedor y no contra la pantalla. */}
       {verBarra && typeof document !== 'undefined' && createPortal(
-        <button type="button" className="rc-flotante" onClick={irAlResultado} aria-label={`Ver tu resultado: ${etiqueta} ${monto}`}>
-          <span className="rc-flotante-etiqueta">{etiqueta}</span>
+        <button type="button" className={compacta ? 'rc-flotante rc-flotante--compacta' : 'rc-flotante'} onClick={irAlResultado} onMouseDown={(e) => e.preventDefault()} aria-label={`Ver tu resultado: ${etiqueta} ${monto}`}>
+          <span className="rc-flotante-etiqueta">{compacta ? 'Estimado:' : etiqueta}</span>
           <strong>{monto}</strong>
           <span className="rc-flotante-ver" aria-hidden="true">Ver ↓</span>
         </button>,

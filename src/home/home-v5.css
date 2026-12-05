@@ -822,3 +822,7 @@ html body .ml-home-v5 .ml-ticker-detail a { color: #93C5FD !important; }
 
 /* A2 (2026-12): con el hub visible, solo se ve la pestaña activa aunque su rejilla tenga display propio. */
 .ml-home-v5 [role="tabpanel"][hidden] { display: none !important; }
+
+/* Bloque 2 (B3): el Inicio de Órbita daba a .hero un padding superior de hasta 68 px que en V5 quedaba como
+   franja vacía entre el encabezado y «Tu dinero hoy». La franja del ticker va pegada al encabezado. */
+html.ml-orbita-enabled[data-orbita-section="inicio"] .ml-home-v5 section.hero{padding-top:0!important}

@@ -1,5 +1,5 @@
 {
-  "_nota": "Búsquedas que la gente escribe y la página a la que deben llevar. El buscador muestra las primeras 10 coincidencias en el orden del índice; la página esperada debe estar entre ellas. Para sumar una: agrega [búsqueda, ruta]. Búsquedas sin página (todavía no hay contenido): incapacidad, maternidad, embarazo, días festivos (solo como día de descanso), prima de antigüedad, declaración anual, devolución de impuestos, buró de crédito, factura, SAT, RFC, salario mínimo.",
+  "_nota": "Búsquedas que la gente escribe y la página a la que deben llevar. El buscador muestra las primeras 10 coincidencias en el orden del índice; la página esperada debe estar entre ellas. Para sumar una: agrega [búsqueda, ruta]. Búsquedas sin página (todavía no hay contenido): incapacidad, maternidad, embarazo, días festivos (solo como día de descanso), prima de antigüedad, declaración anual, devolución de impuestos, buró de crédito, factura, SAT, RFC.",
   "busquedas": [
     [
       "renuncia",
@@ -332,6 +332,50 @@
     [
       "prima dominical",
       "/aprende/jornada-2027"
+    ],
+    [
+      "aginaldo",
+      "/calculadoras/aguinaldo"
+    ],
+    [
+      "finikito",
+      "/calculadoras/finiquito"
+    ],
+    [
+      "infonabit",
+      "/calculadoras/infonavit"
+    ],
+    [
+      "salario minimo",
+      "/metodo"
+    ],
+    [
+      "smg",
+      "/metodo"
+    ],
+    [
+      "uma",
+      "/metodo"
+    ],
+    [
+      "dolar",
+      "/economia"
+    ],
+    [
+      "tipo de cambio",
+      "/economia"
+    ],
+    [
+      "NÓMINA",
+      "/calculadoras/bruto-a-neto"
+    ],
+    [
+      "liquidasion",
+      "/calculadoras/liquidacion"
+    ],
+    [
+      "vacasiones",
+      "/calculadoras/vacaciones"
     ]
   ]
 }

@@ -143,3 +143,11 @@ html.ml-orbita-enabled .cc-error,html.ml-orbita-enabled .calc-error,html.ml-orbi
 :root{--rc-flotante-alto:64px}
 html.rc-con-flotante body{padding-bottom:calc(var(--rc-flotante-alto) + 28px)}
 [data-calc-directo] :is(input,select,button,label){scroll-margin-bottom:calc(var(--rc-flotante-alto) + 28px)}
+
+/* Bloque 2: con el teclado abierto la barra se compacta a una franja de una fila (44–48 px): «Estimado: $XX,XXX» y
+   «Ver ↓». Sigue completa y tocable (H-4); el espacio inferior y el scroll-margin siguen su nueva altura. */
+html.rc-flotante-compacta{--rc-flotante-alto:46px}
+.rc-flotante.rc-flotante--compacta{min-height:44px;height:46px;padding:0 14px;gap:8px;bottom:calc(6px + var(--rc-teclado,0px));border-radius:12px;flex-wrap:nowrap}
+.rc-flotante--compacta .rc-flotante-etiqueta{flex:0 0 auto;font-size:14px;opacity:.9;white-space:nowrap}
+.rc-flotante--compacta strong{flex:1;min-width:0;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.rc-flotante--compacta .rc-flotante-ver{font-size:14px}

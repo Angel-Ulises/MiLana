@@ -20,7 +20,7 @@ function meta(html, clave, valor, propiedad=false){
 
 const url = `${origen}/calculadoras`;
 const titulo = 'Calculadoras laborales y de sueldo 2026 en México | MiLana';
-const descripcion = 'Finiquito, liquidación, aguinaldo, ISR, RESICO, PTU, bruto a neto, vacaciones, Infonavit y pensión IMSS: elige la calculadora según tu situación, gratis y con fuentes oficiales.';
+const descripcion = 'Calculadoras gratis de finiquito, liquidación, aguinaldo, ISR, RESICO, PTU, bruto a neto, vacaciones, Infonavit y pensión IMSS, con fuentes oficiales.';
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'CollectionPage',name:'Calculadoras de MiLana',url,description:descripcion,inLanguage:'es-MX',publisher:{'@type':'Organization',name:'MiLana',url:origen},
     hasPart:Object.values(CALCULADORAS_HUB).map((c)=>({'@type':'WebApplication',name:c.nombre,url:`${origen}${c.href}`,applicationCategory:'FinanceApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'MXN'}}))},

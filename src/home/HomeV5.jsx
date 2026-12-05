@@ -247,7 +247,11 @@ export default function HomeV5({
     const saldo = Number(deudaSaldo);
     const tasaAnual = Number(deudaTasa);
     const pago = Number(deudaPago);
-    if (!saldo || saldo <= 0 || !pago || pago <= 0 || tasaAnual < 0) return null;
+    // Bloque 2 (B5): con algún campo vacío o inválido se muestra un estado guía, nunca un hueco.
+    const vacio = [deudaSaldo, deudaTasa, deudaPago].some((v) => String(v ?? '').trim() === '');
+    if (vacio || !(saldo > 0) || !(pago > 0) || !(tasaAnual >= 0)) {
+      return { guia: 'Completa saldo, tasa anual y pago mensual para ver tu tiempo real de pago.' };
+    }
     const r = tasaAnual / 100 / 12;
     const interesMes1 = saldo * r;
     // Pago que liquida la deuda en 30 años (360 meses): el mínimo que se le pide a la persona.
@@ -710,7 +714,9 @@ export default function HomeV5({
 
               {resultadoDeuda && (
                 <div className="ml-debt-out ml-v5-num">
-                  {resultadoDeuda.alerta ? (
+                  {resultadoDeuda.guia ? (
+                    <p className="ml-debt-guia" role="status" style={{ margin: 0, color: '#13263B', fontWeight: 600 }}>{resultadoDeuda.guia}</p>
+                  ) : resultadoDeuda.alerta ? (
                     <p style={{ margin: 0, color: '#991B1B', fontWeight: 600 }}>{resultadoDeuda.alerta}</p>
                   ) : (
                     <>

@@ -7,6 +7,7 @@ import {
   esRutaCompararInstrumentos, esRutaInversionEducativa, esRutaAsesor,
   esRutaFinanzas, esRutaMatch, esRutaEconomia, esRutaInvertir, rutaConExtras,
 } from './lib/routeMatcher.js'
+import { initAdSenseGate } from './lib/adsenseGate.js';
 
 // Cada página carga únicamente la sección que el visitante pidió.
 // La detección de rutas permanece síncrona para conservar todas las prioridades.
@@ -202,6 +203,7 @@ const mount = (HomeApp, onInitialReady) => ReactDOM.createRoot(root).render(
     <RouteExperience HomeApp={HomeApp} onInitialReady={onInitialReady} />
   </React.StrictMode>,
 );
+initAdSenseGate();
 // En Inicio, conservar el HTML útil hasta tener su módulo. Las demás rutas
 // mantienen su carga separada; ningún complemento retrasa este primer montaje.
 if (location.pathname === '/' && root.querySelector('[data-startup-home]')) {

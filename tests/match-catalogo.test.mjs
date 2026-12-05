@@ -174,7 +174,7 @@ test('cetes_1_mes usa el snapshot CETES verificado sólo en los campos de la tab
   for (const d of p.datos.filter((x) => !tabla.includes(x.clave))) assert.ok(d.fuentes.every((f) => f.consulta === '2026-10-12' && !f.corte), d.clave);
   assert.equal(p.actualizacion.fechaSubasta, null);
   assert.equal(p.actualizacion.corteAnterior, '2026-10-12');
-  assert.match(p.alertas[0], /11 de noviembre de 2026/);
+  assert.match(p.alertas[0], /3 de diciembre de 2026/);
   assert.ok(!p.alertas.some((a) => /12 octubre/.test(a)), 'sin advertencia con la fecha vieja');
 });
 

@@ -7,9 +7,31 @@ const routes = readFileSync('src/homeRoutes.jsx','utf8');
 const fallback = readFileSync('public/orbita-v3-experience.js','utf8');
 const css = readFileSync('src/home-flow.css','utf8');
 
-test('mejora 2026-11: Inicio tiene un solo objetivo, sin el bloque «Cómo funciona»', () => {
+test('V5: el Inicio es HomeV5 con titular, «Tu dinero hoy», 6 accesos urgentes, calculadora express, hub de 3 pestañas y pie completo', () => {
+  const v5 = readFileSync('src/home/HomeV5.jsx', 'utf8');
+  const v5css = readFileSync('src/home/home-v5.css', 'utf8');
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(app, /import HomeV5, \{ SiteFooterV5 \} from '\.\/home\/HomeV5\.jsx'/);
+  assert.match(app, /<HomeV5 calculadoras=\{calculadorasConSlug\}/);
   assert.doesNotMatch(app, /ml-how-it-works/);
-  assert.match(app, /Toca tu caso y lo calculas en un minuto/);
+  assert.match(v5, /<h1>Calcula y entiende tu lana con cifras oficiales de México<\/h1>/);
+  assert.match(v5, /aria-label="Tu dinero hoy/);
+  const accesos = v5.slice(v5.indexOf('ACCESOS_URGENTES'), v5.indexOf('];', v5.indexOf('ACCESOS_URGENTES')));
+  assert.equal((accesos.match(/href:\s*'/g) || []).length, 6, 'seis accesos urgentes');
+  assert.match(accesos, /href:\s*'\/calculadoras\/aguinaldo'/);
+  assert.match(v5, /aria-label="Calculadora rápida de sueldo neto y recibo de nómina"/);
+  assert.equal((v5.match(/className="ml-hub-tab"/g) || []).length, 3, 'hub de 3 pestañas');
+  for (const id of ['calculadoras', 'situaciones', 'aprende', 'fuentes']) assert.match(v5, new RegExp(`id="${id}"`), id);
+  assert.match(v5, /export function SiteFooterV5/);
+  assert.match(v5, /data-footer-links="1"/);
+  // Contraste: botón primario blanco sobre #1F5386 y pie #13263B, blindados contra el color de enlaces de Órbita.
+  assert.match(v5css, /a\.ml-btn-primary[^{]*\{[^}]*color: #FFFFFF !important;[^}]*background-color: #1F5386 !important/);
+  assert.match(v5css, /footer\.site-footer\.ml-footer-v5 \{\s*background-color: #13263B !important;\s*color: #E2E8F0 !important;/);
+  assert.match(v5css, /^\.ml-home-v5,\n\.ml-footer-v5 \{/m, 'las variables --v5-* existen también en el pie');
+  // index.html: contenido prerenderizado visible, AdSense solo por el gate y meta de verificación.
+  assert.doesNotMatch(html, /main\[data-static-seo\][^{]*\{[^}]*visibility:\s*hidden/);
+  assert.doesNotMatch(html, /adsbygoogle\.js/);
+  assert.match(html, /<meta name="google-adsense-account" content="ca-pub-1798685613618592" \/>/);
 });
 
 test('la tarjeta de regreso no introduce rutas arbitrarias o pasos falsos', () => {

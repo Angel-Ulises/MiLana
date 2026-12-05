@@ -63,7 +63,7 @@ function cuerpoInicio(hero) {
     `<li><a href="/calculadoras/${pagina.slug}">${escapar(tituloCorto(pagina))}</a> — ${escapar(pagina.descripcion)}</li>`
   ).join('');
   return `    <div id="root">
-      <main data-static-seo="inicio" data-startup-home>
+      <main class="ml-home-v5" data-static-seo="inicio" data-startup-home>
         ${hero}
         <div class="shell" data-startup-links>
         <p>MiLana reúne herramientas gratuitas para estimar y entender sueldo, ISR, aguinaldo, finiquito, liquidación, vacaciones, PTU, RESICO, Infonavit y pensión IMSS con alcance y fuentes visibles.</p>

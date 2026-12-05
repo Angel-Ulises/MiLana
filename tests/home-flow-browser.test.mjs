@@ -54,19 +54,39 @@ run().catch(error=>{document.body.dataset.error=error.message;document.body.data
   }
 });
 
-test('navegador: Inicio muestra seis puertas por tema y ya no repite «Cómo funciona»', async (t) => {
+test('navegador: el Inicio V5 muestra 6 accesos urgentes enfocables, botón primario blanco y pie oscuro', async (t) => {
   if (!browserReady(t, chrome)) return;
   const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});
   await server.listen();
   try {
     const url=`http://127.0.0.1:${server.httpServer.address().port}/`;
-    const html=await renderDom(chrome,url,{
-      waitMs:7500,
-      until:"!!document.querySelector('.ml-topics') && !!document.querySelector('.orb-home-routes')",
-    });
-    assert.doesNotMatch(html, /class="ml-how-it-works"/);
-    assert.equal((html.match(/class="ml-topic ml-topic-[a-z]+"/g) || []).length,6);
-    assert.doesNotMatch(html, /<article class="mlq-card|<section[^>]*class="(?:ml-editorial-section|ml-money-map|ml-discovery-section)/);
-    assert.doesNotMatch(html,/data-orbita-situation-card="true"/);
+    const medir=`(() => {
+      const cards=[...document.querySelectorAll('.ml-quick-grid > a.ml-quick-card')];
+      const visible=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';};
+      const primario=document.querySelector('.ml-home-v5 a.ml-btn-primary');
+      const pie=document.querySelector('footer.ml-footer-v5');
+      const m={
+        total:cards.length,
+        visibles:cards.filter(visible).length,
+        enfocables:cards.filter((a)=>a.tabIndex>=0 && a.hasAttribute('href')).length,
+        minAlto:Math.min(...cards.map((a)=>Math.round(a.getBoundingClientRect().height))),
+        primero:cards[0]?.getAttribute('href'),
+        h1:document.querySelectorAll('h1').length,
+        primario:primario?getComputedStyle(primario).color:'',
+        pie:pie?getComputedStyle(pie).backgroundColor:'',
+        comoFunciona:!!document.querySelector('.ml-how-it-works'),
+      };
+      document.body.setAttribute('data-v5',encodeURIComponent(JSON.stringify(m)));
+      return true;
+    })()`;
+    const html=await renderDom(chrome,url,{ waitMs:7500, until:"!!document.querySelector('.ml-quick-grid > a.ml-quick-card')", evaluate:medir });
+    const m=JSON.parse(decodeURIComponent(html.match(/data-v5="([^"]+)"/)[1]));
+    assert.equal(m.total,6); assert.equal(m.visibles,6); assert.equal(m.enfocables,6);
+    assert.ok(m.minAlto>=44,`objetivo táctil de al menos 44 px (${m.minAlto})`);
+    assert.equal(m.primero,'/calculadoras/aguinaldo');
+    assert.equal(m.h1,1);
+    assert.equal(m.primario,'rgb(255, 255, 255)');
+    assert.equal(m.pie,'rgb(19, 38, 59)');
+    assert.equal(m.comoFunciona,false);
   } finally {await server.close();}
 });

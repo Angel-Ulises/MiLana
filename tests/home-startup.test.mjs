@@ -51,13 +51,13 @@ test('App fallido conserva enlaces, informa y recarga una sola vez al pulsar Rei
   assert.equal(root.children.length, 1, 'No duplicar el aviso');
 });
 
-test('El hero estático sale de App y contiene título y las once rutas sin desplegable', async () => {
+test('El hero estático sale de App (HomeV5): titular, «Tu dinero hoy» y los 6 accesos urgentes, sin scripts', async () => {
   const html = await prerenderHomeHero();
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  assert.match(html, /Calcula cuánta/);
-  // Mejora 2026-11: todas las situaciones visibles desde el HTML inicial, sin desplegable.
-  for (const href of ['/calculadoras/aguinaldo', '/calculadoras/liquidacion', '/calculadoras/finiquito', '/calculadoras/pension-imss', '/finanzas/ahorro']) assert.ok(html.includes(`href="${href}"`));
-  assert.doesNotMatch(html, /orb-home-extra/);
+  assert.match(html, /Calcula y entiende tu lana con cifras oficiales de México/);
+  assert.match(html, /Tu dinero hoy/);
+  assert.equal((html.match(/class="ml-quick-card"/g) || []).length, 6);
+  for (const href of ['/calculadoras/aguinaldo', '/calculadoras/liquidacion', '/calculadoras/finiquito']) assert.ok(html.includes(`href="${href}"`), href);
   assert.doesNotMatch(html, /Cargando contenido|<script/);
 });
 
@@ -65,7 +65,12 @@ test('Inicio visible desde HTML y arranque condicionado sin cargar todas las pá
   const html = readFileSync('index.html', 'utf8');
   const main = readFileSync('src/main.jsx', 'utf8');
   const pre = readFileSync('scripts/prerender-home.mjs', 'utf8');
-  assert.match(html, /html\.js #root>main\[data-startup-home\]\{visibility:visible\}/);
+  // V5: el contenido prerenderizado ya no se oculta con visibility:hidden mientras arranca React.
+  assert.doesNotMatch(html, /main\[data-static-seo\][^{]*\{[^}]*visibility:\s*hidden/);
+  assert.match(html, /#root>main\[data-static-seo\]\{display:flow-root;visibility:visible/);
+  assert.doesNotMatch(html, /adsbygoogle\.js/);
+  assert.match(html, /<meta name="google-adsense-account" content="ca-pub-1798685613618592" \/>/);
+  assert.match(main, /initAdSenseGate\(\)/);
   assert.match(main, /location\.pathname === '\/' && root\.querySelector\('\[data-startup-home\]'\)/);
   assert.match(main, /startHomeWhenReady\(\{ root, load: \(\) => import\('\.\/App\.jsx'\), mount \}\)/);
   assert.match(pre, /manifest\['src\/App\.jsx'\]/);
@@ -85,10 +90,13 @@ test('Al montar React conserva el desplegable y el foco usados durante la descar
 });
 
 
-test('Al montar conserva el foco en el enlace de situación elegido antes de React', async () => {
-  const root = fixture(); let focused = false;
-  root.ownerDocument.activeElement = { closest: selector => selector === '.orb-home-route' ? { getAttribute: () => '/calculadoras/aguinaldo' } : null };
-  root.querySelectorAll = () => [{ getAttribute: () => '/calculadoras/aguinaldo', focus: () => { focused = true; } }];
-  await startHomeWhenReady({ root, load: async () => ({default: () => null}), mount: (_page, ready) => ready() });
-  assert.equal(focused,true);
-});
+const enLista = (selector, buscado) => selector.split(',').map(parte => parte.trim()).includes(buscado);
+for (const [nombre, selectorAcceso] of [['enlace de situación', '.orb-home-route'], ['acceso rápido del Inicio V5', '.ml-quick-grid > a.ml-quick-card']]) {
+  test(`Al montar conserva el foco en el ${nombre} elegido antes de React`, async () => {
+    const root = fixture(); let focused = false;
+    root.ownerDocument.activeElement = { closest: selector => enLista(selector, selectorAcceso) ? { getAttribute: () => '/calculadoras/aguinaldo' } : null };
+    root.querySelectorAll = selector => enLista(selector, selectorAcceso) ? [{ getAttribute: () => '/calculadoras/aguinaldo', focus: () => { focused = true; } }] : [];
+    await startHomeWhenReady({ root, load: async () => ({default: () => null}), mount: (_page, ready) => ready() });
+    assert.equal(focused,true);
+  });
+}

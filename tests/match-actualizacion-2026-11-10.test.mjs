@@ -90,6 +90,6 @@ test('Win Banregio: CAT 40.3 % con cálculo al 31-08-2026 y oferta al 28-02-2027
 test('solo las 12 fichas autorizadas (más CETES de #103/#160) llevan registro de actualización', () => {
   const actualizadas = catalogo.productos.filter((p) => p.actualizacion).map((p) => p.id).sort();
   assert.deepEqual(actualizadas, [...Object.keys(SEPTIEMBRE), 'banregio_win', 'cetes_1_mes', 'klar_deposito_light_30'].sort());
-  assert.equal(producto('cetes_1_mes').actualizacion.fechaTabla, '2026-11-11', 'CETES conserva el corte del 11-11-2026 (#160)');
+  assert.equal(producto('cetes_1_mes').actualizacion.fechaTabla, '2026-12-03', 'CETES usa el corte del 03-12-2026 (decisión de Ángel del 05-12-2026)');
   assert.equal(catalogo.fechaCorte, '2026-10-12', 'el corte general del catálogo no se presenta como revisado hoy');
 });

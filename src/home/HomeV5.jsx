@@ -482,14 +482,14 @@ export default function HomeV5({
                 <div className="ml-express-actions">
                   <button
                     type="button"
-                    className="ml-btn-primary"
+                    className="ml-btn ml-btn-primary"
                     onClick={() => transferirNeto('/finanzas/presupuesto')}
                   >
                     Armar presupuesto con este neto →
                   </button>
                   <a
                     href="/calculadoras/bruto-a-neto"
-                    className="ml-btn-ghost"
+                    className="ml-btn ml-btn-ghost"
                     onClick={(e) => navegarCalculadora(e, 'bruto-neto')}
                   >
                     Ajustar SBC y detalle legal
@@ -647,7 +647,7 @@ export default function HomeV5({
                       <strong style={{ display: 'block', fontSize: '14.5px', color: '#13263B' }}>{ev.titulo}</strong>
                       <span style={{ fontSize: '13px', color: '#4B5A69' }}>{ev.desc}</span>
                     </div>
-                    <a href={ev.href} className="ml-btn-ghost">{ev.cta}</a>
+                    <a href={ev.href} className="ml-btn ml-btn-ghost">{ev.cta}</a>
                   </div>
                 ))}
               </div>
@@ -694,8 +694,8 @@ export default function HomeV5({
               )}
 
               <div className="ml-express-actions">
-                <a href="/finanzas" className="ml-btn-primary">Planear presupuesto y deudas →</a>
-                <a href="/aprende/mensualidad-y-costo-del-credito" className="ml-btn-ghost">Cómo leer el CAT</a>
+                <a href="/finanzas" className="ml-btn ml-btn-primary">Planear presupuesto y deudas →</a>
+                <a href="/aprende/mensualidad-y-costo-del-credito" className="ml-btn ml-btn-ghost">Cómo leer el CAT</a>
               </div>
             </div>
           </div>
@@ -710,7 +710,7 @@ export default function HomeV5({
                   <h2>Aprende antes de decidir</h2>
                   <p>Guías breves para saber qué hacer justo después de obtener tu cifra.</p>
                 </div>
-                <a href="/aprende" className="ml-btn-ghost">Ver todas las guías</a>
+                <a href="/aprende" className="ml-btn ml-btn-ghost">Ver todas las guías</a>
               </div>
               <div style={{ display: 'grid', gap: '12px' }}>
                 {lecturas.map((item) => (
@@ -755,7 +755,7 @@ export default function HomeV5({
                 <h2>Cada número dice de dónde salió</h2>
                 <p>Transparencia editorial y respaldo oficial en cada cálculo de MiLana.</p>
               </div>
-              <a href="/metodo" className="ml-btn-ghost">Leer método editorial →</a>
+              <a href="/metodo" className="ml-btn ml-btn-ghost">Leer método editorial →</a>
             </div>
             <div className="ml-trust-grid">
               <div className="ml-card">

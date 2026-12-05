@@ -1,5 +1,6 @@
 /* Estilos encapsulados del nuevo Home MiLana V5 (sin fugas a rutas internas) */
-.ml-home-v5 {
+.ml-home-v5,
+.ml-footer-v5 {
   --v5-ink: #13263B;
   --v5-text: #18283A;
   --v5-muted: #4B5A69;
@@ -759,7 +760,7 @@ a.ml-card:hover {
   .ml-grid-2,
   .ml-trust-grid,
   .ml-footer-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -767,7 +768,46 @@ a.ml-card:hover {
   .ml-v5-wrap { width: calc(100% - 28px); }
   .ml-quick-grid,
   .ml-result-pills,
-  .ml-debt-grid { grid-template-columns: 1fr; }
-  .ml-express-controls { grid-template-columns: 1fr; }
-  .ml-cal-item { grid-template-columns: 1fr; }
+  .ml-debt-grid { grid-template-columns: minmax(0, 1fr); }
+  .ml-express-controls { grid-template-columns: minmax(0, 1fr); }
+  .ml-cal-item { grid-template-columns: minmax(0, 1fr); }
+  .ml-express-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ml-express-tab { font-size: 12.5px; }
+  .ml-result-big { font-size: 24px; }
 }
+
+/* ── Correcciones de Gemini (aprobadas por Ángel el 2026-12-05) ───────────────────────────────── */
+
+/* Pie: igual en Inicio, las 10 calculadoras y las 3 situaciones (fuera de .ml-home-v5 no había variables). */
+html body footer.site-footer.ml-footer-v5 {
+  background-color: #13263B !important;
+  color: #E2E8F0 !important;
+}
+html body footer.site-footer.ml-footer-v5 :is(p, span, li, div, small) { color: #E2E8F0 !important; }
+html body footer.site-footer.ml-footer-v5 h3 { color: #FFFFFF !important; }
+html body footer.site-footer.ml-footer-v5 a { color: #CBD5E1 !important; }
+html body footer.site-footer.ml-footer-v5 a:hover { color: #FFFFFF !important; }
+
+/* Botones y tarjetas: blindados contra el color de enlaces de Órbita (public/orbita-v3-hybrid.css:25). */
+html body .ml-home-v5 a.ml-btn-primary,
+html body .ml-home-v5 button.ml-btn-primary { color: #FFFFFF !important; background-color: #1F5386 !important; border-color: #1F5386 !important; }
+html body .ml-home-v5 a.ml-btn-primary:hover { background-color: #174069 !important; }
+html body .ml-home-v5 a.ml-btn-ghost,
+html body .ml-home-v5 button.ml-btn-ghost { color: #13263B !important; background-color: #FFFFFF !important; }
+html body .ml-home-v5 a.ml-quick-card,
+html body .ml-home-v5 a.ml-card { color: #18283A !important; text-decoration: none !important; }
+html body .ml-home-v5 .ml-ticker-detail a { color: #93C5FD !important; }
+
+/* Buscador: una sola línea con puntos suspensivos; el botón «Buscar» no se comprime. */
+.ml-search-trigger { max-width: 100%; overflow: hidden; }
+.ml-search-trigger > span:first-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Más específica que .orb-home-search span{min-width:0;flex:1} (public/orbita-v3-experience.css:124). */
+.ml-search-trigger .ml-search-badge { flex: 0 0 auto; min-width: max-content; }
+
+/* Anti-desborde horizontal en celulares. */
+.ml-home-v5 .hero { overflow-x: clip; }
+.ml-hero-body > *,
+.ml-grid-2 > *,
+.ml-grid-3 > *,
+.ml-trust-grid > *,
+.ml-footer-top > * { min-width: 0; }

@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-10-01",
+  "actualizado": "2026-12-10",
   "nota": "El Radar económico de MiLana resume publicaciones oficiales y explica posibles canales de impacto. No convierte una noticia en recomendación financiera personalizada.",
   "fuentes": [
     {
@@ -7,14 +7,14 @@
       "nombre": "Banco de México — decisiones de política monetaria",
       "url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/anuncios-politica-monetaria-t.html",
       "cadencia": "calendario de decisiones",
-      "proximaRevision": "2026-11-05"
+      "proximaRevision": "2026-12-17"
     },
     {
       "id": "inegi-inpc",
       "nombre": "INEGI — Índice Nacional de Precios al Consumidor",
       "url": "https://www.inegi.org.mx/temas/inpc/",
       "cadencia": "quincenal y mensual",
-      "proximaRevision": "2026-10-08"
+      "proximaRevision": "2027-01-07"
     },
     {
       "id": "inegi-consumo",
@@ -32,6 +32,44 @@
     }
   ],
   "articulos": [
+    {
+      "slug": "banxico-recorta-tasa-625-noviembre-2026",
+      "categoria": "Tasas y crédito",
+      "fecha": "2026-11-05",
+      "titulo": "Banxico baja la tasa objetivo a 6.25%: qué cambia y qué no",
+      "descripcion": "Banco de México recortó la tasa objetivo de 6.50% a 6.25% el 5 de noviembre de 2026. MiLana explica qué puede mover en crédito y ahorro, y qué no cambia de inmediato.",
+      "datoPrincipal": "6.25%",
+      "datoEtiqueta": "tasa objetivo",
+      "fotoId": "13196409",
+      "fotoAlt": "Edificios de un distrito financiero moderno",
+      "fuenteId": "banxico-politica",
+      "fuenteFecha": "5 de noviembre de 2026",
+      "quePaso": "Banco de México redujo en 25 puntos base el objetivo para la Tasa de Interés Interbancaria a un día, de 6.50% a 6.25%, con efectos a partir del 6 de noviembre de 2026. La decisión fue dividida: tres integrantes votaron por el recorte y dos por mantener la tasa. El comunicado señala que mantener la tasa por un tiempo prolongado en el nivel alcanzado apoyará la convergencia de la inflación a su meta.",
+      "porQueImporta": "Una tasa objetivo más baja suele presionar a la baja los rendimientos de instrumentos de corto plazo, como Cetes y cuentas que pagan intereses, y puede abaratar poco a poco algunos créditos nuevos. No cambia de manera automática el CAT de tu tarjeta, tu hipoteca a tasa fija ni las condiciones que ya firmaste.",
+      "aQuienAfecta": "Importa a quien tiene ahorro en instrumentos de corto plazo, porque el rendimiento de las próximas renovaciones puede ser menor. También a quien piensa contratar o refinanciar un crédito, ya que las ofertas nuevas pueden ajustarse con el tiempo, aunque cada institución decide su propio precio.",
+      "queHacer": "Si ahorras a plazo, compara el rendimiento después de impuestos y la liquidez antes de renovar. Si vas a pedir o mover un crédito, compara CAT, comisiones, seguros, plazo y monto total a pagar, y no des por hecho que tu tasa actual bajará sola.",
+      "herramienta": {"texto": "Revisar deuda y crédito", "href": "/finanzas/deuda-y-credito"},
+      "herramientaSecundaria": {"texto": "Planear una meta de ahorro", "href": "/finanzas/ahorro"}
+    },
+    {
+      "slug": "inflacion-noviembre-2026",
+      "categoria": "Inflación",
+      "fecha": "2026-12-09",
+      "titulo": "La inflación anual subió a 3.88% en noviembre de 2026",
+      "descripcion": "INEGI reportó una inflación anual de 3.88% en noviembre de 2026, con alzas en electricidad, jitomate, tomate verde y huevo. MiLana la aterriza a presupuesto y poder de compra.",
+      "datoPrincipal": "3.88%",
+      "datoEtiqueta": "inflación anual",
+      "fotoId": "6963848",
+      "fotoAlt": "Persona revisando gastos y presupuesto con una calculadora",
+      "fuenteId": "inegi-inpc",
+      "fuenteFecha": "9 de diciembre de 2026",
+      "quePaso": "INEGI informó que el INPC aumentó 0.78% respecto a octubre y que la inflación anual se ubicó en 3.88% en noviembre de 2026. La inflación subyacente fue de 3.65% anual y la no subyacente de 4.65%. Entre los productos que más subieron están la electricidad, por el fin del subsidio de verano en 11 ciudades, el jitomate, el tomate verde y el huevo.",
+      "porQueImporta": "La inflación no significa que todos los precios suban exactamente 3.88%. Es un promedio de una canasta amplia y parte del alza de noviembre viene de rubros que cambian por temporada, como la tarifa eléctrica. Cada hogar enfrenta una mezcla distinta de gastos, por eso el efecto real se ve en el presupuesto propio.",
+      "aQuienAfecta": "Afecta más a hogares que gastan una parte grande de su ingreso en alimentos frescos y energía. También importa al revisar aumentos salariales de fin de año: un sueldo nominal mayor no siempre implica una mejora equivalente en poder de compra.",
+      "queHacer": "Revisa en tu recibo de luz si el cambio de tarifa ya te llegó y ajusta ese renglón del presupuesto. Separa gastos esenciales de variables y compara el aumento de tu ingreso con el de tus gastos antes de concluir si tu situación mejoró o empeoró.",
+      "herramienta": {"texto": "Abrir presupuesto mensual", "href": "/finanzas/presupuesto"},
+      "herramientaSecundaria": {"texto": "Explorar salarios", "href": "/carreras"}
+    },
     {
       "slug": "banxico-mantiene-tasa-650-septiembre-2026",
       "categoria": "Tasas y crédito",

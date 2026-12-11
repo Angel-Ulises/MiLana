@@ -8,18 +8,18 @@ const laboral = JSON.parse(readFileSync('src/data/mercadoLaboralEstados.json','u
 const workflow = readFileSync('.github/workflows/estados-enoe-freshness.yml','utf8');
 
 test('calendario estatal apunta al siguiente trimestre oficial sin API token', () => {
-  assert.equal(config.periodoActual, '2026-T2');
-  assert.equal(config.proximoPeriodo, '2026-T3');
-  assert.equal(config.proximaPublicacion, '2026-11-25');
+  assert.equal(config.periodoActual, '2026-T3');
+  assert.equal(config.proximoPeriodo, '2026-T4');
+  assert.equal(config.proximaPublicacion, '2027-02-25');
   assert.equal(laboral.actualizado, config.periodoActual);
   assert.equal(laboral.publicado, config.publicacionActual);
-  assert.equal(urlCandidata(), 'https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/enoe/enoe2026_11.pdf');
+  assert.equal(urlCandidata(), 'https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2027/enoe/enoe2027_02.pdf');
   assert.equal(validarConfiguracion(), true);
 });
 
 test('no consulta una publicación futura antes de su fecha programada', () => {
-  assert.equal(debeRevisar(new Date('2026-11-24T23:59:59-06:00')), false);
-  assert.equal(debeRevisar(new Date('2026-11-25T00:00:00-06:00')), true);
+  assert.equal(debeRevisar(new Date('2027-02-24T23:59:59-06:00')), false);
+  assert.equal(debeRevisar(new Date('2027-02-25T00:00:00-06:00')), true);
 });
 
 test('workflow de frescura es semanal, oficial y no puede publicar datos', () => {

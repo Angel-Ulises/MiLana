@@ -113,8 +113,10 @@ test('Una vigencia vencida pasa a Caducado y un plazo editorial vencido a Revisi
   const cat = datoDe(producto('banregio_win'), 'cat');
   assert.equal(estadoEfectivo(cat, '2026-11-10', 'tarjetas').tipo, 'verificado');
   assert.equal(estadoEfectivo(cat, '2027-03-01', 'tarjetas').tipo, 'caducado');
-  const cat2 = datoDe(producto('bbva_azul'), 'cat');
-  assert.equal(estadoEfectivo(cat2, '2026-11-12', 'tarjetas').tipo, 'revision');
+  // Ualá: CAT consultado el 30-11-2026 (relectura del 11-12-2026), oferta hasta el 28-02-2027.
+  const cat2 = datoDe(producto('uala_tarjeta_credito_clasica_mx'), 'cat');
+  assert.equal(estadoEfectivo(cat2, '2026-12-29', 'tarjetas').tipo, 'verificado');
+  assert.equal(estadoEfectivo(cat2, '2027-01-05', 'tarjetas').tipo, 'revision');
   assert.equal(ordenar([producto('banregio_win')], { clave: 'cat' }, '2027-03-01').excluidos.length, 1);
 });
 

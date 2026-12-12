@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CETES_REFERENCE } from '../../src/data/cetes-reference.js';
 
-import { actualizarAforeIRN, actualizarKlarLight30, actualizarBanregioWin, registroBanregioRecompensas } from './actualizaciones-verificadas.mjs';
+import { actualizarAforeIRN, actualizarKlarLight30, actualizarBanregioWin, registroBanregioRecompensas, aplicarRelecturaCat } from './actualizaciones-verificadas.mjs';
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ORIGEN = resolve(RAIZ, 'data/match/orion-v2');
 const leer = (ruta) => JSON.parse(readFileSync(resolve(ORIGEN, ruta), 'utf8'));
@@ -501,7 +501,7 @@ export function normalizar() {
   const productos = [];
 
   for (const original of base.productos) {
-    const p = actualizarBanregioWin(original);
+    const p = aplicarRelecturaCat(actualizarBanregioWin(original));
     const datos = datosCredito(p.campos, regBase);
     const fuenteNombre = fuenteCredito(p.nombre, regBase);
     const discrepancias = notaLista(p.discrepancias, regBase);
@@ -517,7 +517,8 @@ export function normalizar() {
     });
   }
 
-  for (const p of ampl.productos) {
+  for (const original of ampl.productos) {
+    const p = aplicarRelecturaCat(original);
     const d = p.datos;
     const datos = datosCredito(d, regAmpl);
     const listaConflictos = [...(d.discrepancias || []), ...(d.conflictos || [])];

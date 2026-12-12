@@ -70,7 +70,7 @@ test('Win Banregio: CAT 40.3 % con cálculo al 31-08-2026 y oferta al 28-02-2027
   const cat = dato(p, 'cat');
   assert.equal(cat.numero, 40.3);
   assert.equal(cat.estado.codigo, 'vigente_al_corte');
-  assert.deepEqual(cat.fuentes.map(fuente).map((f) => [f.url, f.consulta, f.calculo, f.hasta]), [['https://recompensas.banregio.com/', '2026-11-10', '2026-08-31', '2027-02-28']]);
+  assert.deepEqual(cat.fuentes.map(fuente).map((f) => [f.url, f.consulta, f.calculo, f.hasta]), [['https://recompensas.banregio.com/', '2026-12-10', '2026-08-31', '2027-02-28']]); // CAT releído el 10-12-2026 (relectura del 11-12-2026)
   const tasa = dato(p, 'tasa');
   assert.ok(tasa.valor.includes('Promedio ponderado anual: 34.1 %'));
   assert.ok(tasa.valor.some((v) => v.startsWith('Fórmula mínima')), 'las fórmulas del folleto se conservan');

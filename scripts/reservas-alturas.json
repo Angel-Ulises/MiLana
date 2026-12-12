@@ -24,12 +24,20 @@
     "d": 537
   },
   "/economia": {
-    "m": 537,
-    "d": 392
+    "m": 675,
+    "d": 489
+  },
+  "/economia/banxico-recorta-tasa-625-noviembre-2026": {
+    "m": 468,
+    "d": 343
   },
   "/economia/consumo-privado-agosto-2026": {
     "m": 468,
     "d": 343
+  },
+  "/economia/inflacion-noviembre-2026": {
+    "m": 606,
+    "d": 440
   },
   "/economia/inflacion-primera-quincena-septiembre-2026": {
     "m": 537,

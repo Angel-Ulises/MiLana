@@ -148,3 +148,69 @@ export function actualizarBanregioWin(p, lectura = LECTURA_DELEGADA) {
     actualizacion: { campos: ['cat', 'tasa', 'anualidad', 'beneficios'], calculo: b.calculo, vigenteHasta: b.vigenteHasta, calculoAnterior: '2026-04-30', revisado: lectura.fechaLectura, procedencia: PROCEDENCIA },
   };
 }
+
+// ---------- Relectura del CAT (11-12-2026) ----------
+// data/match/actualizaciones/2026-12-11-relectura-cat.json: CAT de tarjetas e hipotecas releído en la fuente oficial.
+// Confirmaciones: el valor, el cálculo y la vigencia deben coincidir con el catálogo; solo cambia la fecha de consulta.
+// Cambios (HSBC Zero, Klar): el corte anterior debe coincidir con lo esperado; el valor previo pasa al historial.
+// Si algo no coincide, el build falla en lugar de mezclar cortes.
+export const RELECTURA_CAT = JSON.parse(readFileSync(resolve(RAIZ, 'data/match/actualizaciones/2026-12-11-relectura-cat.json'), 'utf8'));
+
+const PROCEDENCIA_RELECTURA = 'Relectura del 11-12-2026 con el lector web de Claude';
+const fechaCorta = (iso) => iso ? iso.split('-').reverse().join('-') : 'sin fecha';
+const mismoPct = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9;
+
+export function aplicarRelecturaCat(p, lectura = RELECTURA_CAT) {
+  const f = lectura.fichas[p.id];
+  if (!f) return p;
+  const enBase = f.modulo === 'base';
+  const cat = enBase ? p.campos?.cat : p.datos?.cat;
+  if (!cat) throw new Error(`Relectura CAT sin campo cat: ${p.id}`);
+  if (cat.fuente_url !== f.url) throw new Error(`Relectura CAT con otra fuente: ${p.id}`);
+  const valorPrevio = typeof cat.valor === 'number' ? cat.valor : cat.valor?.porcentaje;
+  const anterior = f.anterior || { porcentaje: valorPrevio, calculo: f.calculo, vigenteHasta: f.vigenteHasta };
+  if (f.escenarios) {
+    const previos = cat.valor?.escenarios_porcentaje || {};
+    for (const [k, v] of Object.entries(f.escenarios)) if (!mismoPct(previos[k], v)) throw new Error(`Relectura CAT: escenario ${k} distinto en ${p.id}`);
+  } else if (!mismoPct(valorPrevio, anterior.porcentaje)) {
+    throw new Error(`Relectura CAT: ${p.id} tenía ${valorPrevio}, se esperaba ${anterior.porcentaje}`);
+  }
+  if (cat.fecha_calculo !== anterior.calculo || cat.vigente_hasta !== anterior.vigenteHasta) {
+    throw new Error(`Relectura CAT: corte previo inesperado en ${p.id} (${cat.fecha_calculo} / ${cat.vigente_hasta})`);
+  }
+  const cambia = Boolean(f.anterior);
+  const nuevoValor = typeof cat.valor === 'number' ? f.porcentaje
+    : f.escenarios ? cat.valor
+    : { ...cat.valor, porcentaje: f.porcentaje, ...('fecha_calculo' in cat.valor ? { fecha_calculo: f.calculo } : {}), ...('vigencia_hasta' in cat.valor ? { vigencia_hasta: f.vigenteHasta } : {}) };
+  const nuevo = {
+    ...cat,
+    valor: nuevoValor,
+    fecha_consulta: f.consulta,
+    fecha_calculo: f.calculo,
+    vigente_desde: f.vigenteDesde,
+    vigente_hasta: f.vigenteHasta,
+  };
+  if (f.soloFuentePrincipal) {
+    // Solo se releyó la fuente principal: las otras salen de este campo para no presentarlas como revisadas.
+    nuevo.fuente_urls = [cat.fuente_urls?.[0] || cat.fuente_url];
+    nuevo.fuente_ids = [cat.fuente_ids?.[0] || cat.fuente_id];
+    delete nuevo.fechas_consulta;
+    nuevo.localizador = String(cat.localizador || '').split(';')[0].trim() || cat.localizador;
+  }
+  const historial = cambia ? [{
+    valor: `CAT ${anterior.porcentaje.toFixed(1)} % promedio sin IVA, cálculo del ${fechaCorta(anterior.calculo)}, vigente hasta el ${fechaCorta(anterior.vigenteHasta)} (consulta del ${fechaCorta(cat.fecha_consulta)}).`,
+    nota: `Sustituido por el CAT con cálculo del ${fechaCorta(f.calculo)} (${PROCEDENCIA_RELECTURA}).`,
+    fuente_url: cat.fuente_url, fuente_id: cat.fuente_id, fecha_consulta: cat.fecha_consulta, localizador: cat.localizador || null,
+  }] : [];
+  if (enBase) {
+    return {
+      ...p,
+      campos: { ...p.campos, cat: nuevo },
+      ...(historial.length ? { historialActualizacion: [...(p.historialActualizacion || []), ...historial] } : {}),
+    };
+  }
+  return {
+    ...p,
+    datos: { ...p.datos, cat: nuevo, ...(historial.length ? { historial_no_usar_como_vigente: [...(p.datos.historial_no_usar_como_vigente || []), ...historial] } : {}) },
+  };
+}

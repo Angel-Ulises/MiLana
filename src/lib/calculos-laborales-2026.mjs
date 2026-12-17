@@ -14,9 +14,14 @@ export const SALARIOS_MINIMOS_2026 = Object.freeze({
   general: 315.04,
   frontera: 440.87,
 });
+// Vigentes desde el 1 de enero de 2027 (resolución del Consejo de Representantes de la CONASAMI, 7 de diciembre de 2026).
+export const SALARIOS_MINIMOS_2027 = Object.freeze({
+  general: 348.12,
+  frontera: 462.91,
+});
 // Salarios mínimos por año de salida (CONASAMI, publicados en el DOF). Para agregar un año: solo con el valor
 // publicado en la fuente oficial. Mientras falte, se usa el último año conocido y el resultado lo avisa.
-export const SALARIOS_MINIMOS_POR_ANIO = Object.freeze({ 2026: SALARIOS_MINIMOS_2026 });
+export const SALARIOS_MINIMOS_POR_ANIO = Object.freeze({ 2026: SALARIOS_MINIMOS_2026, 2027: SALARIOS_MINIMOS_2027 });
 export function salariosMinimosDe(anio) {
   const conocidos = Object.keys(SALARIOS_MINIMOS_POR_ANIO).map(Number).sort((a, b) => a - b);
   const usado = conocidos.filter((a) => a <= anio).at(-1) ?? conocidos[0];

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularFiniquito2026, calcularLiquidacion2026, salariosMinimosDe, SALARIOS_MINIMOS_2026 } from '../src/lib/calculos-laborales-2026.mjs';
+import { calcularFiniquito2026, calcularLiquidacion2026, salariosMinimosDe, SALARIOS_MINIMOS_2026, SALARIOS_MINIMOS_2027 } from '../src/lib/calculos-laborales-2026.mjs';
 
 const base = { salarioMensual: '18000', fechaIngreso: '2024-01-01', causa: 'renuncia' };
 
@@ -21,11 +21,22 @@ test('R-14: una salida en 2026 da exactamente lo mismo que antes', () => {
 
 test('R-14: mientras no exista el salario mínimo del año de la salida, se usa el último conocido y se avisa', () => {
   assert.deepEqual(salariosMinimosDe(2026), { anio: 2026, valores: SALARIOS_MINIMOS_2026, pendiente: false });
-  const m2027 = salariosMinimosDe(2027);
-  assert.equal(m2027.anio, 2026); assert.equal(m2027.pendiente, true);
-  const despido = calcularFiniquito2026({ ...base, salarioMensual: '60000', fechaIngreso: '2010-01-01', fechaSalida: '2027-02-15', causa: 'separacion-patron' });
+  const m2028 = salariosMinimosDe(2028);
+  assert.equal(m2028.anio, 2027); assert.equal(m2028.pendiente, true);
+  const despido = calcularFiniquito2026({ ...base, salarioMensual: '60000', fechaIngreso: '2010-01-01', fechaSalida: '2028-02-15', causa: 'separacion-patron' });
   assert.equal(despido.salariosMinimosPendientes, true);
-  assert.equal(despido.topePrimaDiario, SALARIOS_MINIMOS_2026.general * 2);
+  assert.equal(despido.topePrimaDiario, SALARIOS_MINIMOS_2027.general * 2);
+});
+
+test('Salario mínimo 2027: una salida en 2027 topa la prima de antigüedad con $348.12 × 2 (general) y $462.91 × 2 (frontera)', () => {
+  assert.deepEqual(salariosMinimosDe(2027), { anio: 2027, valores: SALARIOS_MINIMOS_2027, pendiente: false });
+  const despido = calcularFiniquito2026({ ...base, salarioMensual: '60000', fechaIngreso: '2010-01-01', fechaSalida: '2027-02-15', causa: 'separacion-patron' });
+  assert.equal(despido.salariosMinimosPendientes, false); assert.equal(despido.anioSalariosMinimos, 2027);
+  assert.ok(Math.abs(despido.topePrimaDiario - 696.24) < 1e-9);
+  const frontera = calcularFiniquito2026({ ...base, salarioMensual: '60000', fechaIngreso: '2010-01-01', fechaSalida: '2027-02-15', causa: 'separacion-patron', zona: 'frontera' });
+  assert.ok(Math.abs(frontera.topePrimaDiario - 925.82) < 1e-9);
+  const salida2026 = calcularFiniquito2026({ ...base, salarioMensual: '60000', fechaIngreso: '2010-01-01', fechaSalida: '2026-12-31', causa: 'separacion-patron' });
+  assert.equal(salida2026.topePrimaDiario, SALARIOS_MINIMOS_2026.general * 2, 'una salida en 2026 sigue con el mínimo de 2026');
 });
 
 test('R-14: liquidación acepta 2027 y salidas antes de 2026 siguen fuera de alcance', () => {

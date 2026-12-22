@@ -14,7 +14,7 @@ export const SALARIOS_MINIMOS_2026 = Object.freeze({
   general: 315.04,
   frontera: 440.87,
 });
-// Vigentes desde el 1 de enero de 2027 (resolución del Consejo de Representantes de la CONASAMI, 7 de diciembre de 2026).
+// Vigentes desde el 1 de enero de 2027 (resolución del Consejo de Representantes de la CONASAMI, publicada en el DOF el 21 de diciembre de 2026).
 export const SALARIOS_MINIMOS_2027 = Object.freeze({
   general: 348.12,
   frontera: 462.91,

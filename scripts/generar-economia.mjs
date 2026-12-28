@@ -1,3 +1,5 @@
+import { conEditorial } from '../src/lib/editorial.js';
+import { EDITORIAL_INDICES } from '../src/data/editorial/indices.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +58,7 @@ function generarHub(){
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Inicio',item:`${origen}/`},{'@type':'ListItem',position:2,name:'Economía',item:url}]}
   ]};
   let html = cabecera(plantilla,{titulo,descripcion,url,schema});
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i,cuerpoHub());
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i,()=>conEditorial(cuerpoHub(),EDITORIAL_INDICES['/economia']));
   const destino = resolve(DIST,'economia','index.html'); mkdirSync(dirname(destino),{recursive:true}); writeFileSync(destino,html,'utf8');
 }
 
@@ -69,7 +71,7 @@ function generarArticulo(a){
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Inicio',item:`${origen}/`},{'@type':'ListItem',position:2,name:'Economía',item:`${origen}/economia`},{'@type':'ListItem',position:3,name:a.titulo,item:url}]}
   ]};
   let html = cabecera(plantilla,{titulo,descripcion:a.descripcion,url,schema});
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i,cuerpoArticulo(a));
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i,()=>cuerpoArticulo(a));
   const destino = resolve(DIST,'economia',a.slug,'index.html'); mkdirSync(dirname(destino),{recursive:true}); writeFileSync(destino,html,'utf8');
 }
 

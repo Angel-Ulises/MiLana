@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { EDITORIAL_INDICES } from './data/editorial/indices.js';
 import { useEffect, useRef, useState } from 'react';
 import SiteHeader from './siteHeader.jsx';
 import AdReserve from './AdReserve.jsx';
@@ -98,6 +100,7 @@ export default function CalculatorsHubPage() {
             <a href="/finanzas/presupuesto">Ordenar mi dinero <span aria-hidden="true">→</span></a>
           </section>
         </div>
+        <Editorial contenido={EDITORIAL_INDICES['/calculadoras']} />
       </main>
       <AdReserve size="970x90" />
       <footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>Los cálculos son estimaciones informativas. Para montos exactos consulta con un especialista fiscal o laboral.</p></div><p>MiLana © 2026 · Hecho en México</p></div></footer>

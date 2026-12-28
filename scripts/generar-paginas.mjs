@@ -244,7 +244,7 @@ function cuerpoEstatico(s) {
       `\n      <p>${e(s.comparacion.nota)}</p>`
     : "";
 
-  return `    <div id="root">
+  return `    <div id="root"><main data-static-seo="situacion">
       <p>${e(s.eyebrow)}</p>
       <h1>${e(s.h1)}</h1>
       <p>${e(s.lede)}</p>
@@ -273,7 +273,7 @@ function cuerpoEstatico(s) {
       </ul>
 
       <p><a href="/situaciones/${s.siguiente.destino}">${e(s.siguiente.texto)}</a></p>
-    </div>`;
+    </main></div>`;
 }
 
 function construirSituacion(s) {

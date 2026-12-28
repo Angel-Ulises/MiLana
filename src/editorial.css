@@ -1,0 +1,21 @@
+/* Contenido editorial de cada página: lectura simple, una columna, sin competir con la herramienta. */
+.ml-editorial{padding:56px 0 72px;border-top:1px solid #DDE5EC;background:#fff;color:#13263B}
+.ml-editorial .ml-editorial-shell{width:min(760px,calc(100% - 40px));margin:0 auto}
+.ml-editorial h2{margin:40px 0 12px;font-family:"Newsreader",Georgia,serif;font-size:clamp(25px,2.6vw,32px);font-weight:600;line-height:1.15;letter-spacing:-.02em;color:#13263B;text-wrap:balance}
+.ml-editorial .ml-editorial-shell>h2:first-child{margin-top:0}
+.ml-editorial p,.ml-editorial li{color:#3F5161;font-size:16.5px;line-height:1.7}
+.ml-editorial p{margin:0 0 14px}
+.ml-editorial ul,.ml-editorial ol{margin:0 0 16px;padding-left:22px}
+.ml-editorial ul{list-style:disc}.ml-editorial ol{list-style:decimal}
+.ml-editorial li{margin:0 0 9px;padding-left:4px}
+.ml-editorial strong{color:#13263B}
+.ml-editorial .ml-editorial-shell a{color:#1F5A94;text-decoration:underline;text-underline-offset:3px}
+.ml-editorial-tabla{margin:6px 0 20px;overflow-x:auto}
+.ml-editorial-tabla table{width:100%;border-collapse:collapse;font-size:15px;color:#13263B;font-variant-numeric:tabular-nums}
+.ml-editorial-tabla caption{padding-bottom:10px;text-align:left;font-size:14px;font-weight:600;color:#3F5161}
+.ml-editorial-tabla th,.ml-editorial-tabla td{padding:10px 14px 10px 0;border-bottom:1px solid #DDE5EC;text-align:left;vertical-align:top;line-height:1.5}
+.ml-editorial-tabla thead th{color:#526271;font-size:13px}
+.ml-editorial-tabla tbody th{font-weight:600}
+.ml-editorial .ml-editorial-fuentes li{font-size:15px}
+.ml-editorial .ml-editorial-fecha{margin-top:22px;font-size:14px;color:#526271}
+@media(max-width:640px){.ml-editorial{padding:44px 0 56px}.ml-editorial .ml-editorial-shell{width:calc(100% - 32px)}}

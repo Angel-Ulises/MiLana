@@ -40,7 +40,8 @@ test('B2: el cargador de AdSense de las guías repite la compuerta y el build so
   assert.match(js, /host !== 'milanaaqui\.mx' && host !== 'www\.milanaaqui\.mx'/);
   assert.match(js, /ml-orbita-embed/);
   assert.match(js, /\^\\\/aprende\\\/\[a-z0-9-\]\+\$/);
-  assert.match(js, /MIN_EDITORIAL = 600/);
+  assert.match(js, /MIN_PALABRAS = 300/);
+  assert.match(js, /meta\[name="milana-anuncios"\]/);
   assert.match(js, /ca-pub-1798685613618592/);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.match(pkg.scripts.build, /inyectar-analytics-estaticos\.mjs && node scripts\/inyectar-adsense-guias\.mjs/);

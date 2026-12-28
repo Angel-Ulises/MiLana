@@ -30,6 +30,8 @@ export function sinNulos(texto) {
   if (typeof texto !== 'string') return texto;
   return texto
     .replace(/\bFechas normalizadas null\b/g, 'Sin fechas normalizadas')
+    // Stori: «figuran próximamente» era lo que decía el tarifario el día de la consulta; se publica con esa fecha.
+    .replace('Líder/Rock sin oferta actual; Green Clásica, Líder, Rock y SHEIN Nivel 2 figuran próximamente.', 'En la consulta del 12 de octubre de 2026, el tarifario de Stori anunciaba Green Clásica, Líder, Rock y SHEIN Nivel 2 sin fecha de apertura: confirma con Stori si ya se pueden contratar.')
     .replace(/(?<![\w/_=-])(?:null|undefined|NaN)(?![\w/_-])/g, 'sin dato');
 }
 

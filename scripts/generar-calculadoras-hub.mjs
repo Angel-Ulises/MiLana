@@ -1,3 +1,5 @@
+import { conEditorial } from '../src/lib/editorial.js';
+import { EDITORIAL_INDICES } from '../src/data/editorial/indices.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +50,7 @@ const grupos = GRUPOS_HUB.map((g) => `<h2>${escapar(g.titulo)}</h2><ul>${g.ids.m
 }).join('')}</ul><p><a href="${g.aprende.href}">${escapar(g.aprende.texto)}</a></p>`).join('');
 const cuerpo = `<div id="root"><main data-static-seo="calculadoras"><nav aria-label="Ruta"><a href="/">Inicio</a> / Calculadoras</nav><h1>Calculadoras de trabajo y sueldo</h1><p>Gratis, sin registro y con la fuente de cada cifra. Elige según lo que te está pasando.</p>${grupos}<h2>¿Ya tienes tu resultado?</h2><p>Llévalo a tu presupuesto para ver cuánto te queda cada mes: <a href="/finanzas/presupuesto">Ordenar mi dinero</a>.</p></main></div>`;
 if (!/<div id="root">[\s\S]*?<\/div>/i.test(html)) throw new Error('calculadoras: no se encontró #root en la plantilla');
-html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, cuerpo);
+html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => conEditorial(cuerpo, EDITORIAL_INDICES['/calculadoras']));
 
 const destino = resolve(DIST, 'calculadoras', 'index.html');
 mkdirSync(dirname(destino), { recursive: true });

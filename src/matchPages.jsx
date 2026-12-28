@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { editorialMatch } from './data/editorial/match.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import NextStep from './nextStep.jsx';
 import SiteHeader from './siteHeader.jsx';
@@ -193,6 +195,7 @@ function Inicio({ hoy }) {
         </div>
       </section>
       <section className="match-section match-closing"><div className="shell"><p>Antes de contratar, confirma las condiciones vigentes con la institución y revisa el contrato. La aprobación, el costo final y las coberturas dependen del producto y de sus condiciones.</p></div></section>
+      <Editorial contenido={editorialMatch(BASE_MATCH, catalogo)} />
     </main>
   </>;
 }
@@ -335,6 +338,7 @@ function Categoria({ categoria, hoy }) {
         <h2 id="match-otras-titulo">Otras categorías</h2>
         <ul>{CATEGORIAS.filter((c) => c.id !== categoria.id).map((c) => <li key={c.id}><a href={rutaCategoria(c)}>{c.nombre}</a></li>)}</ul>
       </div></section>
+      <Editorial contenido={editorialMatch(rutaCategoria(categoria), catalogo)} />
     </main>
     {seleccion.length > 0 && <div className="match-tray" role="region" aria-label="Selección para comparar">
       <div className="shell match-tray-inner">

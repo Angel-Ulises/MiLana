@@ -69,3 +69,8 @@ test('la compuerta no permite anuncios en portada, índices, páginas legales ni
   assert.match(gate, new RegExp(`MIN_PALABRAS = ${MIN_PALABRAS}`));
   assert.ok(Object.keys(noindex).length > 0);
 });
+
+test('los gráficos automáticos no toman los ejemplos editoriales como datos', () => {
+  const js = readFileSync(new URL('../public/orbita-v3-visuals.js', import.meta.url), 'utf8');
+  assert.match(js, /filter\(\(n\) => !n\.closest\('\.ml-editorial'\)\)/);
+});

@@ -77,7 +77,8 @@
   const collectMoneyRows = () => {
     const seen = new Set();
     const rows = [];
-    const nodes = main.querySelectorAll('li,tr,article,.profession-metric,.career-rank-row,.cc-card');
+    // Los ejemplos y fuentes de .ml-editorial no son datos de la página: no se grafican.
+    const nodes = [...main.querySelectorAll('li,tr,article,.profession-metric,.career-rank-row,.cc-card')].filter((n) => !n.closest('.ml-editorial'));
     for (const node of nodes) {
       const text = clean(node.textContent);
       const match = text.match(/\$\s*([\d,.]+)(?:\s*(?:MXN|mensuales|\/mes))?/i);

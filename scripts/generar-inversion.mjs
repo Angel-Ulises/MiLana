@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { CETES_REFERENCE } from '../src/data/cetes-reference.js';
 import { CNBV_FUND_SAMPLE } from '../src/data/cnbv-fund-sample.js';
 
+import { conEditorial } from '../src/lib/editorial.js';
+import { EDITORIAL_INVERTIR } from '../src/data/editorial/invertir.js';
+
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(RAIZ, 'dist');
 const plantilla = readFileSync(resolve(DIST, 'index.html'), 'utf8');
@@ -35,7 +38,7 @@ function generarPagina({ url, titulo, descripcion, schemaName, breadcrumbs, cuer
     {'@type':'BreadcrumbList',itemListElement:breadcrumbs.map((item,index)=>({'@type':'ListItem',position:index+1,name:item.name,item:item.item}))}
   ]};
   html = html.replace('</head>',`    <script type="application/ld+json">${JSON.stringify(schema)}</script>\n  </head>`);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, cuerpo);
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => conEditorial(cuerpo, EDITORIAL_INVERTIR[new URL(url).pathname]));
   const archivo = resolve(DIST, ...destino, 'index.html');
   mkdirSync(dirname(archivo), {recursive:true});
   writeFileSync(archivo, html, 'utf8');

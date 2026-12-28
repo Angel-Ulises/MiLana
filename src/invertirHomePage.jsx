@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { EDITORIAL_INVERTIR } from './data/editorial/invertir.js';
 import { useMemo, useState } from 'react';
 import NextStep from './nextStep.jsx';
 import SiteHeader from './siteHeader.jsx';
@@ -163,6 +165,7 @@ export default function InvestirHomePage() {
         <div className="ml-inv-paths-grid">{enlace.map((r) => <a key={r.href} href={r.href}><strong>{r.titulo}</strong><span>{r.detalle}</span><b aria-hidden="true">↗</b></a>)}</div>
       </section>
       <section className="ml-inv-boundary"><div className="shell"><h2>Aprender aquí es gratis. Operar es otra cosa.</h2><p>MiLana todavía no recibe dinero, no abre cuentas, no compra o vende inversiones y no recomienda productos personalizados. Una futura operación real solo podría ofrecerse con la estructura y autorizaciones correspondientes.</p><ReadingDetails className="ml-inv-more"><summary>¿Qué habría que comprobar antes de operar?</summary><p>Institución autorizada, contrato, costos completos, liquidez, impuestos, riesgos y quién custodia los activos. Ningún rendimiento está garantizado por esta página.</p></ReadingDetails></div></section>
+      <Editorial contenido={EDITORIAL_INVERTIR['/invertir']} />
     </main>
     <AdReserve size="970x90" />
     <NextStep />

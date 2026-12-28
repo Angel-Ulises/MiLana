@@ -5,6 +5,7 @@ const DIST = resolve('dist');
 const ORIGEN = 'https://www.milanaaqui.mx';
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const redirects = new Map((vercel.redirects ?? []).map(r => [r.source, r.destination]));
+const noindexEsperado = JSON.parse(readFileSync('src/data/noindex.json', 'utf8')).rutas;
 const sinSlashFinal = vercel.trailingSlash === false;
 
 function htmls(dir, salida = []) {
@@ -68,6 +69,12 @@ for (const archivo of htmls(DIST)) {
 
   if (redirects.has(ruta)) {
     legacyRedirects += 1;
+    continue;
+  }
+
+  // Páginas que a propósito no se ofrecen a buscadores: deben decirlo y no estar en el sitemap (se revisa al final).
+  if (noindexEsperado[ruta]) {
+    if (!noindex) errores.push(`${rel}: está en noindex.json y no tiene meta robots noindex`);
     continue;
   }
 

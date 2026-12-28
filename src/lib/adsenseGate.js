@@ -2,7 +2,8 @@ import paginasData from '../data/paginas.json';
 
 const ADSENSE_CLIENT = 'ca-pub-1798685613618592';
 const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-const MIN_EDITORIAL_CHARS = 600;
+// Mismo mínimo que scripts/lib/palabras.mjs: una página corta no lleva anuncios.
+const MIN_PALABRAS = 300;
 
 const CALC_SLUGS = new Set((paginasData.paginas || []).map((p) => p.slug));
 
@@ -13,6 +14,7 @@ const BLOCKED_PREFIXES = [
   '/contacto',
   '/sobre',
   '/metodo',
+  '/terminos',
   '/financiamiento',
   '/match',
   '/asesor',
@@ -46,7 +48,8 @@ export function isAdEligiblePath(pathname = '/') {
     return false;
   }
 
-  if (ruta === '/') return true;
+  // Portada e índices: su función es llevar a otra página.
+  if (ruta === '/' || ruta === '/finanzas/match') return false;
 
   const calcMatch = ruta.match(/^\/calculadoras\/([a-z0-9-]+)$/);
   if (calcMatch) return CALC_SLUGS.has(calcMatch[1]);
@@ -62,6 +65,8 @@ export function isAdEligiblePath(pathname = '/') {
 
 function tieneContenidoEditorialVisible() {
   if (typeof document === 'undefined') return false;
+  // La pone scripts/marcar-indexacion.mjs solo en páginas indexables con contenido suficiente en el servidor.
+  if (document.querySelector('meta[name="milana-anuncios"]')?.content !== 'si') return false;
   const main = document.querySelector('#root main') || document.querySelector('main');
   if (!main) return false;
   if (main.hasAttribute('hidden') || main.dataset.emptyScreen === '1') return false;
@@ -70,7 +75,7 @@ function tieneContenidoEditorialVisible() {
   if (style.display === 'none' || style.visibility === 'hidden') return false;
 
   const texto = (main.innerText || main.textContent || '').replace(/\s+/g, ' ').trim();
-  return texto.length >= MIN_EDITORIAL_CHARS;
+  return texto.split(' ').length >= MIN_PALABRAS;
 }
 
 let scriptInsertado = false;
@@ -93,7 +98,10 @@ function cargarScriptAdSense() {
 export function syncAdSenseRoute(pathname) {
   if (!esProduccion() || esModoEmbed()) return false;
   const ruta = normalizarRuta(pathname || window.location.pathname);
-  if (!isAdEligiblePath(ruta)) return false;
+  const elegible = isAdEligiblePath(ruta);
+  // Al cambiar de vista sin recargar, el cargador ya puesto no debe pedir anuncios en una ruta excluida.
+  if (scriptInsertado) (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = elegible ? 0 : 1;
+  if (!elegible) return false;
 
   const intentar = () => {
     if (!isAdEligiblePath(window.location.pathname)) return;

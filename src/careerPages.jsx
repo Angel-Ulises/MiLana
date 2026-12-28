@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { editorialCarreras } from './data/editorial/carreras.js';
 import SiteHeader from './siteHeader.jsx';
 import Detalle from './Detalle.jsx';
 import { useMemo, useState } from 'react';
@@ -224,6 +226,7 @@ function MejorPagadas() {
       <main className="career-detail-main">
         <section className="career-data-section" id="datos-carreras"><div className="shell career-data-layout"><div className="career-data-copy"><p className="eyebrow">Ingreso mensual promedio</p><h2>El ranking cambia cuando miras más que el sueldo.</h2><p>Finanzas, banca y seguros encabeza la tabla publicada por OLA con $29,216 mensuales. Diseño y Medicina siguen con $26,941 y $25,776. La cantidad de ocupados es importante: un ingreso alto en un grupo pequeño no describe el mismo mercado que una carrera masiva.</p><Fuente /></div><SalaryRows rows={datos.mejorPagadas} /></div></section>
         <section className="career-explain"><div className="shell career-explain-grid"><article><span>01</span><h3>No es sueldo de recién egresado</h3><p>El promedio incluye personas con distintas edades, experiencias, regiones y condiciones laborales.</p></article><article><span>02</span><h3>No mide vacantes abiertas</h3><p>Ingreso y demanda son preguntas distintas. Una carrera puede pagar bien y tener un mercado pequeño.</p></article><article><span>03</span><h3>El estado cambia la historia</h3><p>La ubicación puede mover significativamente el promedio profesional. Compara también por entidad.</p></article></div></section>
+        <Editorial contenido={editorialCarreras('mejor-pagadas', datos)} />
       </main>
       <NextRoutes current="mejor-pagadas" />
     </>
@@ -237,6 +240,7 @@ function MasDemandadas() {
       <main className="career-detail-main">
         <section className="career-data-section" id="datos-carreras"><div className="shell career-data-layout"><div className="career-data-copy"><p className="eyebrow">Profesionistas ocupados</p><h2>Administración, Derecho y Contabilidad concentran grandes poblaciones profesionales.</h2><p>Al segundo trimestre de 2026, OLA reporta 1,021,925 profesionistas ocupados en Administración y gestión de empresas, 752,895 en Derecho y 678,464 en Contabilidad y fiscalización. Eso describe cuántas personas trabajan con esa formación; no equivale por sí solo a cuántas empresas están contratando hoy.</p><Fuente /></div><SalaryRows rows={datos.masOcupadas} mode="occupied" /></div></section>
         <section className="career-callout"><div className="shell"><strong>La regla MiLana:</strong><p>para hablar de “demanda” separaremos al menos cuatro señales: personas ocupadas, vacantes/contrataciones, crecimiento reciente y salario. Si una fuente solo mide una, no la presentaremos como si midiera las cuatro.</p></div></section>
+        <Editorial contenido={editorialCarreras('mas-demandadas', datos)} />
       </main>
       <NextRoutes current="mas-demandadas" />
     </>
@@ -267,6 +271,7 @@ function MenorIngreso() {
       <main className="career-detail-main">
         <section className="career-data-section" id="datos-carreras"><div className="shell career-data-layout"><div className="career-data-copy"><p className="eyebrow">Menor ingreso promedio observado</p><h2>Un promedio bajo no vuelve ‘mala’ a una carrera.</h2><p>En los grupos profesionales revisados, Didáctica, pedagogía y currículo registra $14,289 mensuales; Trabajo y atención social, $14,470; y formación docente de primaria, $14,974. La decisión también depende de estabilidad, afinidad con el trabajo, región, crecimiento, costo de estudiar y trayectoria individual.</p><Fuente /></div><SalaryRows rows={datos.menorIngreso} /></div></section>
         <section className="career-callout"><div className="shell"><strong>Importante:</strong><p>esta página no pretende etiquetar profesiones como “buenas” o “malas”. Ordena el ingreso promedio de las categorías disponibles que MiLana ha revisado y mantiene visible el alcance de la fuente.</p></div></section>
+        <Editorial contenido={editorialCarreras('menor-ingreso', datos)} />
       </main>
       <NextRoutes current="menor-ingreso" />
     </>

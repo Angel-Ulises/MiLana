@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { BASE_MATCH, GRUPOS_LECTURA, datoDe, dominio, estadoEfectivo, fechaLegible, hoyISO, resumenCobertura, rutaCategoria, rutaFicha } from '../src/lib/matchCatalog.js';
 import { LECTURAS, MATCH_CATEGORIAS } from '../src/lib/matchCategorias.js';
 
+import { conEditorial } from '../src/lib/editorial.js';
+import { editorialMatch } from '../src/data/editorial/match.js';
+
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(RAIZ, 'dist');
 const ORIGEN = 'https://www.milanaaqui.mx';
@@ -39,7 +42,7 @@ function escribir({ ruta, titulo, descripcion, tipo = 'WebPage', migas, cuerpo, 
     ...extraSchema,
   ] };
   html = html.replace('</head>', `    <script type="application/ld+json">${JSON.stringify(schema)}</script>\n  </head>`);
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, `<div id="root"><main data-static-seo="match">${cuerpo}</main></div>`);
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => conEditorial(`<div id="root"><main data-static-seo="match">${cuerpo}</main></div>`, editorialMatch(ruta, catalogo)));
   const destino = resolve(DIST, ...ruta.split('/').filter(Boolean), 'index.html');
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, html, 'utf8');

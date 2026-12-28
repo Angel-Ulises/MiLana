@@ -95,6 +95,7 @@ import './career-state-tool-first.css'
 import './compare-profile-context.css'
 import './occupation-profession-mobile.css'
 import './calculators-hub.css'
+import './editorial.css'
 // El hero estático del Inicio se pinta antes de cargar App: su CSS debe ir en el <head>.
 import './home/home-v5.css'
 

@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { EDITORIAL_INDICES } from './data/editorial/indices.js';
 import ReadingDetails from './ReadingDetails.jsx';
 import Detalle from './Detalle.jsx';
 import { useMemo, useState } from 'react';
@@ -91,6 +93,7 @@ function Hub() {
             <Detalle className="orb-more-calendar" titulo="Calendario de próximas publicaciones" resumen={datos.fuentes.map((f) => f.nombre.split(' — ')[0]).filter((v, i, arr) => arr.indexOf(v) === i).join(' · ')} cta="Ver fechas"><div className="economy-source-list">{datos.fuentes.map((f) => <article key={f.id}><span>{f.cadencia}</span><h3>{f.nombre}</h3><p>Próxima revisión prevista: {f.proximaRevision}</p></article>)}</div></Detalle>
           </div>
         </section>
+        <Editorial contenido={EDITORIAL_INDICES['/economia']} />
       </main>
       <Footer />
     </div>

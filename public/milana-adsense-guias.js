@@ -3,19 +3,21 @@
 // solo en producción, nunca en modo embed, solo en /aprende/<guía> y solo con contenido editorial visible.
 (function () {
   var CLIENTE = 'ca-pub-1798685613618592';
-  var MIN_EDITORIAL = 600;
+  var MIN_PALABRAS = 300;
   var host = location.hostname;
   if (host !== 'milanaaqui.mx' && host !== 'www.milanaaqui.mx') return;
   if (document.documentElement.classList.contains('ml-orbita-embed')) return;
   if (new URLSearchParams(location.search).get('embed') === '1') return;
   var ruta = location.pathname.replace(/\/+$/, '').replace(/\.html$/, '').replace(/\/index$/, '');
   if (!/^\/aprende\/[a-z0-9-]+$/.test(ruta)) return;
+  var permiso = document.querySelector('meta[name="milana-anuncios"]');
+  if (!permiso || permiso.content !== 'si') return;
   function cargar() {
     if (document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) return;
     var main = document.querySelector('main');
     if (!main || main.hidden) return;
-    var texto = (main.innerText || main.textContent || '').replace(/\s+/g, ' ').trim();
-    if (texto.length < MIN_EDITORIAL) return;
+    var texto = (main.textContent || '').replace(/\s+/g, ' ').trim();
+    if (texto.split(' ').length < MIN_PALABRAS) return;
     var s = document.createElement('script');
     s.async = true;
     s.crossOrigin = 'anonymous';

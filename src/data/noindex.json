@@ -1,0 +1,14 @@
+{
+  "_nota": "Páginas que existen y se enlazan, pero no se ofrecen a buscadores ni llevan anuncios: no van en el sitemap y salen con noindex. Las leen generar-sitemap-final, marcar-indexacion y verificar-seo-estatico.",
+  "rutas": {
+    "/contacto": "Página de contacto.",
+    "/financiamiento": "Página institucional corta.",
+    "/finanzas/mi-situacion": "Herramienta interactiva: el contenido depende de lo que captura la persona.",
+    "/carreras/comparar": "Comparador interactivo: sin datos elegidos no hay contenido propio.",
+    "/finanzas/match/metodologia": "Página institucional corta de MiLana Match.",
+    "/economia/banxico-mantiene-tasa-650-septiembre-2026": "Nota superada por la decisión del 5 de noviembre de 2026.",
+    "/economia/inflacion-primera-quincena-septiembre-2026": "Nota superada por el dato de noviembre de 2026.",
+    "/economia/consumo-privado-agosto-2026": "Nota breve de un dato oportuno ya vencido.",
+    "/economia/economias-regionales-segundo-trimestre-2026": "Nota breve de un reporte del segundo trimestre."
+  }
+}

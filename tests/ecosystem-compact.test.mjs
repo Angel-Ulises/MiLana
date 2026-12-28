@@ -80,6 +80,6 @@ test('los hubs sitúan sus complementos después de la pregunta y los accesos di
 test('las cuatro herramientas financieras conservan el contenido extra después de sus campos y resultados', () => {
   for (const [name, next] of [['Presupuesto', 'FondoEmergencia'], ['FondoEmergencia', 'DeudaCredito'], ['DeudaCredito', 'Ahorro'], ['Ahorro', 'Vivienda']]) {
     const body = finanzas.split(`function ${name}() {`)[1].split(`function ${next}()`)[0];
-    assert.match(body, /<\/section><ReadingExtrasAfterTask \/><\/main>/);
+    assert.match(body, /<\/section><ReadingExtrasAfterTask \/><Editorial contenido=\{EDITORIAL_FINANZAS\['[^']+'\]\} \/><\/main>/);
   }
 });

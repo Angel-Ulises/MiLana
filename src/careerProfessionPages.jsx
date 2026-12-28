@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { editorialProfesion } from './data/editorial/carreras.js';
 import datos from './data/profesiones.json';
 import AdReserve from './AdReserve.jsx';
 import { enlaceComparacion } from './lib/compareFromProfile.js';
@@ -95,6 +97,7 @@ export default function CareerProfessionPages() {
         <section className="profession-related">
           <div className="shell"><div className="profession-related-head"><div><p className="eyebrow">Compara sin perder contexto</p><h2>Profesiones con ingresos cercanos</h2></div><a href="/carreras/mejor-pagadas">Ver ranking completo →</a></div><div className="profession-related-grid">{relacionadas.map((r) => <a key={r.slug} href={`/carreras/profesion/${r.slug}`}><span>{r.area}</span><h3>{r.nombre}</h3><strong>{dinero(r.ingreso)}/mes</strong><p>{numero(r.ocupados)} ocupados</p></a>)}</div></div>
         </section>
+        <Editorial contenido={editorialProfesion(p, datos)} />
       </main>
       <Footer />
     </div>

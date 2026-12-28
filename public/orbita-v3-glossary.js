@@ -120,14 +120,32 @@
       const form = calculator.querySelector('form');
       if (form) {
         strip.classList.add('orb-glossary-after-calculator');
-        form.insertAdjacentElement('afterend', strip);
+        // Página limpia (2026-11-14): el glosario va al final del desplegable de información, no bajo el formulario.
+        const masInfo = calculator.querySelector('[data-mas-info-cuerpo]');
+        if (masInfo) masInfo.append(strip);
+        else (form.closest('[data-calc-directo]') || form).insertAdjacentElement('afterend', strip);
         return true;
       }
+    }
+
+    // /calculadoras: primero el selector y la lista; la ayuda de términos va al final.
+    const hubNext = main.querySelector('.ml-hub-next');
+    if (hubNext) {
+      hubNext.insertAdjacentElement('beforebegin', strip);
+      return true;
     }
 
     const reserve = main.querySelector('[data-orbita-glossary-reserve]');
     if (reserve) {
       reserve.replaceWith(strip);
+      return true;
+    }
+
+    // El visual puede introducir términos después de que se retiró una reserva
+    // vacía. La ayuda sigue después de la tarea principal, también entonces.
+    const hub = main.querySelector(':scope > .ecosystem-hub,:scope > .finance-tool-section');
+    if (hub) {
+      hub.insertAdjacentElement('afterend', strip);
       return true;
     }
 
@@ -150,7 +168,7 @@
     if (document.querySelector('[data-orbita-glossary]')) return;
     const main = document.querySelector('main');
     // El HTML prerenderizado lo reemplaza React: insertar ahí solo mueve el layout y se pierde.
-    if (!main || main.hasAttribute('data-static-seo')) return;
+    if (!main || main.hasAttribute('data-static-seo') || main.classList.contains('ml-route-loading')) return;
     const text = ` ${main.textContent.toUpperCase()} `;
     const detected = Object.keys(TERMS).filter((term) => new RegExp(`(^|[^A-ZÁÉÍÓÚÑ])${term}([^A-ZÁÉÍÓÚÑ]|$)`).test(text));
     if (!detected.length) {

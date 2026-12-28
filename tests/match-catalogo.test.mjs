@@ -64,11 +64,16 @@ test('Conflictos documentados bloquean el CAT: Stori y Nu no aparecen como verif
 });
 
 test('El corte de CONSAR conserva precisión mensual y no se presenta como día 31', () => {
-  assert.equal(catalogo.consar.corte, '2026-08');
-  assert.equal(fechaLegible('2026-08'), 'agosto de 2026');
+  // IRN actualizado a septiembre 2026 por lectura delegada (10-11-2026); comisiones siguen con el corte de agosto de Orion.
+  assert.equal(catalogo.consar.corte, '2026-09');
+  assert.equal(catalogo.consar.corteComisiones, '2026-08');
+  assert.equal(fechaLegible('2026-09'), 'septiembre de 2026');
   const irn = datoDe(producto('afore_sura_sb9094'), 'irn');
-  assert.ok(irn.fuentes.every((f) => f.corte === '2026-08' && f.publicacion === '2026-09-15'));
-  assert.ok(!JSON.stringify(catalogo.productos.filter((p) => p.categoria === 'afores')).includes('2026-08-31'));
+  assert.ok(irn.fuentes.every((f) => f.corte === '2026-09' && f.publicacion === undefined && f.consulta === '2026-11-10'));
+  const comision = datoDe(producto('afore_sura_sb9094'), 'comision_saldo');
+  assert.ok(comision.fuentes.every((f) => f.corte === '2026-08' && f.publicacion === '2026-09-15'));
+  const afores = JSON.stringify(catalogo.productos.filter((p) => p.categoria === 'afores'));
+  assert.ok(!afores.includes('2026-08-31') && !afores.includes('2026-09-30'));
 });
 
 test('Sólo Afores ofrece orden numérico; los CAT publicitarios no se ordenan', () => {
@@ -104,12 +109,15 @@ test('Sin afiliaciones aprobadas al corte: ninguna ficha se etiqueta como patroc
 });
 
 test('Una vigencia vencida pasa a Caducado y un plazo editorial vencido a Revisión vencida', () => {
+  // Win Banregio: CAT con cálculo del 31-08-2026, oferta vigente hasta el 28-02-2027 (lectura delegada del 10-11-2026).
   const cat = datoDe(producto('banregio_win'), 'cat');
-  assert.equal(estadoEfectivo(cat, CORTE, 'tarjetas').tipo, 'verificado');
-  assert.equal(estadoEfectivo(cat, '2026-10-31', 'tarjetas').tipo, 'caducado');
-  const cat2 = datoDe(producto('bbva_azul'), 'cat');
-  assert.equal(estadoEfectivo(cat2, '2026-11-12', 'tarjetas').tipo, 'revision');
-  assert.equal(ordenar([producto('banregio_win')], { clave: 'cat' }, '2026-10-31').excluidos.length, 1);
+  assert.equal(estadoEfectivo(cat, '2026-11-10', 'tarjetas').tipo, 'verificado');
+  assert.equal(estadoEfectivo(cat, '2027-03-01', 'tarjetas').tipo, 'caducado');
+  // Ualá: CAT consultado el 30-11-2026 (relectura del 11-12-2026), oferta hasta el 28-02-2027.
+  const cat2 = datoDe(producto('uala_tarjeta_credito_clasica_mx'), 'cat');
+  assert.equal(estadoEfectivo(cat2, '2026-12-29', 'tarjetas').tipo, 'verificado');
+  assert.equal(estadoEfectivo(cat2, '2027-01-05', 'tarjetas').tipo, 'revision');
+  assert.equal(ordenar([producto('banregio_win')], { clave: 'cat' }, '2027-03-01').excluidos.length, 1);
 });
 
 test('Filtros con tres resultados: coincide, no coincide y no comprobable', () => {
@@ -146,4 +154,40 @@ test('Rutas: Match tiene vista propia dentro de Finanzas y no carga extras ajeno
   const extras = rutaConExtras('/finanzas/match/tarjetas');
   assert.equal(extras.investmentEntry, false);
   assert.equal(extras.savedStateContext, false);
+});
+
+test('cetes_1_mes usa el snapshot CETES verificado sólo en los campos de la tabla oficial, con fecha explícita', async () => {
+  const { CETES_REFERENCE } = await import('../src/data/cetes-reference.js');
+  const p = producto('cetes_1_mes');
+  const tabla = ['tasa_observada', 'plazo_tabla', 'precio_indicativo', 'otras_tasas_por_plazo'];
+  const m = (dias) => CETES_REFERENCE.products.find((x) => x.days === dias);
+  assert.equal(datoDe(p, 'tasa_observada').numero, m(28).grossAnnualRatePct);
+  assert.equal(datoDe(p, 'precio_indicativo').valor, '$9.95 MXN por título');
+  assert.deepEqual(datoDe(p, 'otras_tasas_por_plazo').valor, [`3 meses: ${m(91).grossAnnualRatePct} % anual bruto`, `6 meses: ${m(182).grossAnnualRatePct} % anual bruto`, `1 año: ${m(364).grossAnnualRatePct} % anual bruto`, `2 años: ${m(728).grossAnnualRatePct} % anual bruto`]);
+  for (const clave of tabla) {
+    const ev = datoDe(p, clave).fuentes;
+    assert.equal(ev.length, 1, clave);
+    assert.equal(catalogo.fuentes[ev[0].f].url, CETES_REFERENCE.sourceUrl, clave);
+    assert.equal(ev[0].corte, CETES_REFERENCE.sourceDate, `${clave}: fecha de la tabla explícita`);
+    assert.equal(ev[0].consulta, CETES_REFERENCE.checkedAt, clave);
+    assert.match(ev[0].vigenciaTexto, /no es fecha de subasta/, clave);
+  }
+  // Los campos de otras páginas oficiales conservan su consulta original: no se mezclan cortes.
+  for (const d of p.datos.filter((x) => !tabla.includes(x.clave))) assert.ok(d.fuentes.every((f) => f.consulta === '2026-10-12' && !f.corte), d.clave);
+  assert.equal(p.actualizacion.fechaSubasta, null);
+  assert.equal(p.actualizacion.corteAnterior, '2026-10-12');
+  assert.match(p.alertas[0], /3 de diciembre de 2026/);
+  assert.ok(!p.alertas.some((a) => /12 octubre/.test(a)), 'sin advertencia con la fecha vieja');
+});
+
+test('la actualización CETES no se aplica con un snapshot anterior o incompleto', async () => {
+  const { actualizarCetesTabla } = await import('../scripts/match/normalizar-catalogo.mjs');
+  const { CETES_REFERENCE } = await import('../src/data/cetes-reference.js');
+  const crudo = JSON.parse(readFileSync('data/match/orion-v2/ahorro-inversion/catalogo-acumulativo.json', 'utf8')).productos.find((p) => p.id === 'cetes_1_mes');
+  assert.equal(actualizarCetesTabla(crudo, { ...CETES_REFERENCE, sourceDate: '2026-10-01' }), crudo, 'una tabla anterior al corte de Orion no lo sustituye');
+  assert.throws(() => actualizarCetesTabla(crudo, { ...CETES_REFERENCE, products: CETES_REFERENCE.products.slice(1) }), /incompleto/);
+});
+
+test('tasas por plazo y ponderaciones conservan la unidad de porcentaje del campo', () => {
+  assert.deepEqual(datoDe(producto('afore_sura_sb9094'), 'metodologia_irn').valor, ['10 años peso: 50 %', '5 años peso: 30 %', '3 años peso: 20 %']);
 });

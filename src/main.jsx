@@ -1,11 +1,15 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { startHomeWhenReady } from './lib/homeStartup.js'
+import { startCalcWhenReady } from './lib/calcStartup.js'
+// Estilos del formulario y resultado de calculadora: globales para que la calculadora prerenderizada
+// se vea completa antes de cargar el módulo de App.
+import './resultado-claro.css'
 import {
   esRutaCarreras, esRutaProfesion, esRutaOcupaciones, esRutaCompararCarreras,
   esRutaCompararEstados, esRutaEstado, esRutaFondosCNBV, esRutaCetesReferencia,
   esRutaCompararInstrumentos, esRutaInversionEducativa, esRutaAsesor,
-  esRutaFinanzas, esRutaMatch, esRutaEconomia, esRutaInvertir, rutaConExtras,
+  esRutaFinanzas, esRutaMatch, esRutaEconomia, esRutaInvertir, esRutaCalculadorasHub, rutaConExtras,
 } from './lib/routeMatcher.js'
 import { initAdSenseGate } from './lib/adsenseGate.js';
 
@@ -39,6 +43,7 @@ const InvestmentEntry = React.lazy(() => import('./investmentEntry.jsx'))
 const InvestmentCompareEntry = React.lazy(() => import('./investmentCompareEntry.jsx'))
 const EconomyPages = React.lazy(() => import('./economyPages.jsx'))
 const InvestirHomePage = React.lazy(() => import('./invertirHomePage.jsx'))
+const CalculatorsHubPage = React.lazy(() => import('./calculatorsHubPage.jsx'))
 const EconomyNavigation = React.lazy(() => import('./economyNavigation.jsx'))
 const CareerMotion = React.lazy(() => import('./careerMotion.jsx'))
 const RouteMotion = React.lazy(() => import('./routeMotion.jsx'))
@@ -66,6 +71,7 @@ import './saved-state-context.css'
 import './state-entry.css'
 import './finance-pages.css'
 import './match.css'
+import './next-step.css'
 import './advisor-page.css'
 import './investment-readiness.css'
 import './investment-decision.css'
@@ -88,6 +94,10 @@ import './finance-tool-first.css'
 import './career-state-tool-first.css'
 import './compare-profile-context.css'
 import './occupation-profession-mobile.css'
+import './calculators-hub.css'
+import './editorial.css'
+// El hero estático del Inicio se pinta antes de cargar App: su CSS debe ir en el <head>.
+import './home/home-v5.css'
 
 const profesion = esRutaProfesion()
 const ocupaciones = esRutaOcupaciones()
@@ -104,12 +114,15 @@ const match = esRutaMatch()
 const finanzas = !match && esRutaFinanzas()
 const economia = esRutaEconomia()
 const invertir = esRutaInvertir()
+const calculadorasHub = esRutaCalculadorasHub()
 const extras = rutaConExtras()
 
 // Se reserva el espacio del contenido principal mientras llega su módulo.
 // Los complementos cargan de forma independiente para no bloquear la página.
 function PrimaryRoute({ HomeApp }) {
-  return invertir ? (
+  return calculadorasHub ? (
+    <CalculatorsHubPage />
+  ) : invertir ? (
     <InvestirHomePage />
   ) : profesion ? (
     <CareerProfessionPages />
@@ -149,7 +162,7 @@ function PrimaryEffects() {
   if (carrera) return <CareerMotion />;
   if (profesion || ocupaciones || compararCarreras || compararEstados || estados ||
       fondosCNBV || cetesReferencia || compararInstrumentos || inversion ||
-      asesor || match || finanzas || economia || invertir) return <RouteMotion />;
+      asesor || match || finanzas || economia || invertir || calculadorasHub) return <RouteMotion />;
   return <>
     <SiteEnhancements />
     <MotionDataViz />
@@ -208,6 +221,8 @@ initAdSenseGate();
 // mantienen su carga separada; ningún complemento retrasa este primer montaje.
 if (location.pathname === '/' && root.querySelector('[data-startup-home]')) {
   startHomeWhenReady({ root, load: () => import('./App.jsx'), mount });
+} else if (/^\/calculadoras\/[^/]+\/?$/.test(location.pathname) && root.querySelector('[data-startup-calc]')) {
+  startCalcWhenReady({ root, load: () => import('./App.jsx'), mount });
 } else {
   mount();
 }

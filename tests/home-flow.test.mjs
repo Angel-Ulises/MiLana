@@ -7,15 +7,31 @@ const routes = readFileSync('src/homeRoutes.jsx','utf8');
 const fallback = readFileSync('public/orbita-v3-experience.js','utf8');
 const css = readFileSync('src/home-flow.css','utf8');
 
-test('la explicación de MiLana queda disponible sin repetir un bloque alto', () => {
-  assert.match(app, /<details className="ml-how-it-works">/);
-  assert.match(app, /<summary>/);
-  assert.match(app, /Cómo funciona MiLana/);
-  assert.doesNotMatch(app, /<details className="ml-how-it-works" open/);
-  for (const palabra of ['Entender','Comparar','Decidir']) assert.ok(app.includes(palabra));
-  assert.match(css, /\.path-section/);
-  assert.match(css, /padding-block:18px!important/);
-  assert.match(css, /prefers-reduced-motion/);
+test('V5: el Inicio es HomeV5 con titular, «Tu dinero hoy», 6 accesos urgentes, calculadora express, hub de 3 pestañas y pie completo', () => {
+  const v5 = readFileSync('src/home/HomeV5.jsx', 'utf8');
+  const v5css = readFileSync('src/home/home-v5.css', 'utf8');
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(app, /import HomeV5, \{ SiteFooterV5 \} from '\.\/home\/HomeV5\.jsx'/);
+  assert.match(app, /<HomeV5 calculadoras=\{calculadorasConSlug\}/);
+  assert.doesNotMatch(app, /ml-how-it-works/);
+  assert.match(v5, /<h1>Calcula y entiende tu lana con cifras oficiales de México<\/h1>/);
+  assert.match(v5, /aria-label="Tu dinero hoy/);
+  const accesos = v5.slice(v5.indexOf('ACCESOS_URGENTES'), v5.indexOf('];', v5.indexOf('ACCESOS_URGENTES')));
+  assert.equal((accesos.match(/href:\s*'/g) || []).length, 6, 'seis accesos urgentes');
+  assert.match(accesos, /href:\s*'\/calculadoras\/aguinaldo'/);
+  assert.match(v5, /aria-label="Calculadora rápida de sueldo neto y recibo de nómina"/);
+  assert.equal((v5.match(/className="ml-hub-tab"/g) || []).length, 3, 'hub de 3 pestañas');
+  for (const id of ['calculadoras', 'situaciones', 'aprende', 'fuentes']) assert.match(v5, new RegExp(`id="${id}"`), id);
+  assert.match(v5, /export function SiteFooterV5/);
+  assert.match(v5, /data-footer-links="1"/);
+  // Contraste: botón primario blanco sobre #1F5386 y pie #13263B, blindados contra el color de enlaces de Órbita.
+  assert.match(v5css, /a\.ml-btn-primary[^{]*\{[^}]*color: #FFFFFF !important;[^}]*background-color: #1F5386 !important/);
+  assert.match(v5css, /footer\.site-footer\.ml-footer-v5 \{\s*background-color: #13263B !important;\s*color: #E2E8F0 !important;/);
+  assert.match(v5css, /^\.ml-home-v5,\n\.ml-footer-v5 \{/m, 'las variables --v5-* existen también en el pie');
+  // index.html: contenido prerenderizado visible, AdSense solo por el gate y meta de verificación.
+  assert.doesNotMatch(html, /main\[data-static-seo\][^{]*\{[^}]*visibility:\s*hidden/);
+  assert.doesNotMatch(html, /adsbygoogle\.js/);
+  assert.match(html, /<meta name="google-adsense-account" content="ca-pub-1798685613618592" \/>/);
 });
 
 test('la tarjeta de regreso no introduce rutas arbitrarias o pasos falsos', () => {
@@ -30,10 +46,11 @@ test('la tarjeta de regreso no introduce rutas arbitrarias o pasos falsos', () =
   assert.match(fallback, /if \(saved\) hero\.insertAdjacentElement\('afterend', saved\)/);
 });
 
-test('conserva el conjunto de seis rutas reales y no altera cálculos', () => {
+test('mejora 2026-11: Inicio lista las 10 calculadoras y ahorro, sin alterar cálculos', () => {
   for (const route of [
-    '/calculadoras/liquidacion','/calculadoras/finiquito','/calculadoras/aguinaldo',
-    '/finanzas/ahorro','/carreras','/estados/comparar'
+    '/calculadoras/aguinaldo','/calculadoras/liquidacion','/calculadoras/finiquito','/calculadoras/bruto-a-neto',
+    '/calculadoras/isr','/calculadoras/vacaciones','/calculadoras/ptu','/calculadoras/resico',
+    '/calculadoras/infonavit','/calculadoras/pension-imss','/finanzas/ahorro'
   ]) {
     assert.ok(routes.includes(route), route);
     assert.ok(fallback.includes(route), route);
@@ -41,18 +58,15 @@ test('conserva el conjunto de seis rutas reales y no altera cálculos', () => {
   assert.doesNotMatch(routes, /FormData|\.value|fetch\(/);
 });
 
-test('el Inicio mantiene las seis preguntas y áreas, pero reduce el contenido inicial', () => {
+test('el Inicio resume las secciones en seis puertas sin repetir su contenido', () => {
   const home = readFileSync('src/financeExpansion.jsx','utf8');
   const cssHome = readFileSync('src/home-expansion-compact.css','utf8');
   const main = readFileSync('src/main.jsx','utf8');
-  assert.match(home,/preguntas\.slice\(0, 3\)/);
-  assert.match(home,/preguntas\.slice\(3\)/);
-  assert.match(home,/<details className="ml-more-questions">/);
-  assert.match(home,/\{AREAS\.map\(/);
-  assert.match(home,/\{EDITORIAL\.map\(/);
-  assert.match(cssHome,/#ml-finance-expansion-root \.ml-money-card/);
-  assert.match(cssHome,/\.ml-money-card h3\{grid-column:2/);
-  assert.match(cssHome,/\.ml-discovery-photo\{display:none\}/);
+  for (const href of ['/calculadoras','/finanzas','/invertir','/carreras','/estados','/economia']) assert.ok(home.includes(`href: '${href}'`), href);
+  assert.match(home,/\{TEMAS\.map\(/);
+  assert.match(home,/href="\/finanzas#explorar"/);
+  assert.doesNotMatch(home,/PREGUNTAS|EDITORIAL|images\.pexels\.com/);
+  assert.match(cssHome,/\.ml-topics-grid/);
   assert.match(main,/home-expansion-compact\.css/);
   assert.match(cssHome,/focus-visible/);
 });

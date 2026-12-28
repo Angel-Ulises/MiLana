@@ -2,6 +2,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { conEditorial } from '../src/lib/editorial.js';
+import { EDITORIAL_FINANZAS } from '../src/data/editorial/finanzas.js';
+
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(RAIZ, 'dist');
 const datos = JSON.parse(readFileSync(resolve(RAIZ, 'src/data/finanzas.json'), 'utf8'));
@@ -41,7 +44,7 @@ function construir(p){
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Inicio',item:`${origen}/`},{'@type':'ListItem',position:2,name:'Finanzas',item:`${origen}/finanzas`},...(p.id==='finanzas'?[]:[{'@type':'ListItem',position:3,name:p.titulo.split('|')[0].trim(),item:url}])]}
   ]};
   html=html.replace('</head>',`    <script type="application/ld+json">${JSON.stringify(schema)}</script>\n  </head>`);
-  html=html.replace(/<div id="root">[\s\S]*?<\/div>/i,cuerpo(p));
+  html=html.replace(/<div id="root">[\s\S]*?<\/div>/i,()=>conEditorial(cuerpo(p),EDITORIAL_FINANZAS[ruta]));
   const destino=resolve(DIST,'finanzas',p.slug||'','index.html'); mkdirSync(dirname(destino),{recursive:true}); writeFileSync(destino,html,'utf8');
 }
 

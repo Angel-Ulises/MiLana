@@ -16,10 +16,9 @@ test('portada V4 carga después del guard de embed y nunca en Pensión', () => {
 
 test('portada usa el copy aprobado y las seis situaciones', () => {
   for (const text of [
-    'Entiende tu ', 'lana', ' en un minuto',
     '¿Qué estás viviendo?',
-    'Me despidieron', 'Renuncié', 'Voy a cobrar aguinaldo',
-    'Quiero ahorrar', 'Estoy eligiendo carrera', 'Pienso mudarme de estado',
+    'Voy a cobrar aguinaldo', 'Me despidieron', 'Renuncié o terminó mi trabajo',
+    '¿Cuánto me llega de sueldo?', '¿Ya me puedo pensionar?', 'Quiero ahorrar',
     'Busca una calculadora'
   ]) assert.ok(js.includes(text), `falta copy de portada: ${text}`);
 });
@@ -60,7 +59,8 @@ test('la portada no introduce carruseles ni controles flotantes', () => {
 
 test('portada reserva la geometría final y se realza con el #root vivo, no con reintentos tardíos', () => {
   const prepaint = readFileSync('public/orbita-v3-prepaint.css', 'utf8');
-  assert.match(prepaint, /data-orbita-section="inicio"\] \.hero\{min-height:1104px!important\}/);
+  // Reserva igual a la altura real del hero en escritorio (836–846 px medidos a 1280–1920): sin hueco ni salto.
+  assert.match(prepaint, /data-orbita-section="inicio"\] \.hero\{min-height:860px!important\}/);
   assert.match(prepaint, /max-width:620px\)\{html\.ml-orbita-enabled\[data-orbita-section="inicio"\] \.hero\{min-height:870px!important\}/);
   assert.match(js, /document\.getElementById\('root'\)/);
   assert.match(js, /new MutationObserver\(queueRun\)/);

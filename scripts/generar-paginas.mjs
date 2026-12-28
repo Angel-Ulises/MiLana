@@ -152,7 +152,7 @@ function construir(pagina) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Inicio", item: origen },
-          { "@type": "ListItem", position: 2, name: "Calculadoras", item: `${origen}/#calculadoras` },
+          { "@type": "ListItem", position: 2, name: "Calculadoras", item: `${origen}/calculadoras` },
           { "@type": "ListItem", position: 3, name: pagina.titulo.split("|")[0].trim(), item: url },
         ],
       },
@@ -194,6 +194,7 @@ function sitemap(urls, urlsSituacion = []) {
     ...urlsSituacion.map((u) => entrada(u, "0.9", "monthly")),
     ...urls.map((u) => entrada(u, "0.9", "monthly")),
     entrada(`${origen}/privacidad`, "0.3", "yearly"),
+    entrada(`${origen}/terminos`, "0.3", "yearly"),
   ].join("\n");
   writeFileSync(
     resolve(DIST, "sitemap.xml"),
@@ -243,7 +244,7 @@ function cuerpoEstatico(s) {
       `\n      <p>${e(s.comparacion.nota)}</p>`
     : "";
 
-  return `    <div id="root">
+  return `    <div id="root"><main data-static-seo="situacion">
       <p>${e(s.eyebrow)}</p>
       <h1>${e(s.h1)}</h1>
       <p>${e(s.lede)}</p>
@@ -272,7 +273,7 @@ function cuerpoEstatico(s) {
       </ul>
 
       <p><a href="/situaciones/${s.siguiente.destino}">${e(s.siguiente.texto)}</a></p>
-    </div>`;
+    </main></div>`;
 }
 
 function construirSituacion(s) {

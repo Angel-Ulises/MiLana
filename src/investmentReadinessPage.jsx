@@ -1,4 +1,7 @@
+import Editorial from './Editorial.jsx';
+import { EDITORIAL_INVERTIR } from './data/editorial/invertir.js';
 import { useMemo, useState } from 'react';
+import NextStep from './nextStep.jsx';
 import { crearMapaPreparacionInversion, crearPlanDecisionInversion, crearRadiografiaFinanciera } from './lib/advisorCore.js';
 import { crearContextoDeuda } from './lib/debtDecisionContext.js';
 import AdReserve from './AdReserve.jsx';
@@ -90,8 +93,9 @@ export default function InvestmentReadinessPage() {
       <section className="investment-security"><div className="shell investment-security-grid"><div><p className="eyebrow">Operación real</p><h2>La integración transaccional sigue apagada.</h2><p>MiLana está preparando una interfaz técnica común para infraestructura regulada. En cualquier integración futura, la institución financiera debe abrir la cuenta, hacer KYC/PLD, ejecutar y custodiar. Hasta tener proveedor, contrato, costos y responsabilidades por escrito, no existe un botón de compra ni conexión con una cuenta bursátil.</p></div><div className="investment-security-list"><article><span>Credenciales</span><strong>MiLana no debe pedir tu contraseña del broker.</strong></article><article><span>Custodia</span><strong>El dinero y los valores deben permanecer con la institución ejecutora.</strong></article><article><span>Productos</span><strong>Esta versión no selecciona CETES, fondos, acciones, ETF ni otro instrumento.</strong></article><article><span>Activación</span><strong>Todo proveedor nuevo debe iniciar técnicamente deshabilitado hasta completar validación y contrato.</strong></article></div></div></section>
 
       <section className="investment-next"><div className="shell"><div><p className="eyebrow">Siguiente paso</p><h2>Vuelve a tus números, no a un catálogo.</h2><p>Si algo falta en el mapa o en el plan de decisión, puedes trabajar esa pieza por separado sin abrir una cuenta de inversión.</p></div><div><a href="/finanzas/mi-situacion">Mi situación <span>→</span></a><a href="/finanzas/fondo-emergencia">Fondo de emergencia <span>→</span></a><a href="/finanzas/deuda-y-credito">Deuda y crédito <span>→</span></a><a href="/finanzas/ahorro">Meta de ahorro <span>→</span></a></div></div></section>
+      <Editorial contenido={EDITORIAL_INVERTIR['/finanzas/inversion']} />
     </main>
 
-    <><AdReserve size="970x90" /><footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>Contenido educativo. No constituye asesoría de inversión, recomendación de producto ni oferta para comprar o vender valores.</p></div><p>MiLana © 2026 · Hecho en México</p></div></footer></>
+    <><NextStep /><AdReserve size="970x90" /><footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>Contenido educativo. No constituye asesoría de inversión, recomendación de producto ni oferta para comprar o vender valores.</p></div><p>MiLana © 2026 · Hecho en México</p></div></footer></>
   </div>;
 }

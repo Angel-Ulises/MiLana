@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import contenido from './data/contenido-calculadoras.json';
 import catalogo from './data/paginas.json';
 import { rutasDespuesDelResultado } from './lib/calculatorResultRoutes.js';
+import NextStep from './nextStep.jsx';
 
 export const CalculatorResultContext = createContext(null);
 
@@ -19,6 +20,8 @@ export function ResultNextSteps() {
       </div>
       <a className="ml-result-interpret" href="#ml-calc-interpretation" onClick={() => {
         const interpretacion = document.getElementById('ml-calc-interpretation');
+        const masInfo = interpretacion?.closest('[data-mas-info]');
+        if (masInfo) masInfo.open = true;
         if (interpretacion) interpretacion.open = true;
       }}>
         Entender qué significa y qué no incluye <span aria-hidden="true">↓</span>
@@ -31,6 +34,7 @@ export function ResultNextSteps() {
           ))}
         </div>
       )}
+      <NextStep compacto />
       <p>Son estimaciones informativas. Antes de decidir, revisa los supuestos y fuentes de esta página.</p>
     </section>
   );

@@ -1,0 +1,23 @@
+{
+  "fuente": "https://www.cetesdirecto.com/tablas/valores_gubernamentales/cetes.html",
+  "encabezado": "CETES 07 Diciembre 2026 (observado en verificación directa del 2026-12-05; encabezado literal del 2026-12-03 no capturado)",
+  "fechaTabla": "2026-12-03",
+  "fechaLectura": "2026-12-03",
+  "fechaSubasta": null,
+  "notaFechaSubasta": "La tabla oficial no publica fecha de subasta; no se infiere.",
+  "procedencia": "Lectura delegada del 2026-12-03, corroborada al 100% en vivo por Gemini el 2026-12-05 en cetesdirecto. La sesión que preparó el cambio no pudo abrir la URL (el proxy de su entorno la bloquea) y no hizo lectura propia.",
+  "autorizacion": "Ángel autorizó la carga el 2026-12-05.",
+  "plazos": [
+    { "plazo": "1 mes", "dias": 28, "precio": 9.95, "tasa": 6.20 },
+    { "plazo": "3 meses", "dias": 91, "precio": 9.83, "tasa": 6.48 },
+    { "plazo": "6 meses", "dias": 182, "precio": 9.68, "tasa": 6.65 },
+    { "plazo": "1 año", "dias": 364, "precio": 9.34, "tasa": 6.88 },
+    { "plazo": "2 años", "dias": 728, "precio": 8.65, "tasa": 7.77 }
+  ],
+  "corteAnteriorEnProduccion": { "fechaTabla": "2026-11-11", "tasas": [6.20, 6.47, 6.61, 6.95, 7.85], "precios": [9.95, 9.83, 9.67, 9.34, 8.68] },
+  "notas": [
+    "Valores transmitidos por Muse (intermediario de Ángel) con la corroboración de Gemini del 2026-12-05; esta sesión no los pudo contrastar con la tabla oficial.",
+    "El encabezado literal del 2026-12-03 no se capturó: se registra el observado el 2026-12-05 tal como lo reportó la verificación, sin inferir otra fecha.",
+    "La ficha cetes_1_mes de MiLana Match conserva su propio corte del 2026-11-11 (#160); no se modifica en este cambio."
+  ]
+}

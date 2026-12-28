@@ -24,6 +24,8 @@
   const syncContext = () => {
     section = root.dataset.orbitaSection || sectionForPath();
     main = document.querySelector('main');
+    // «Cargando contenido…» es temporal: lo insertado ahí se pintaba un instante y desaparecía con React.
+    if (main?.classList.contains('ml-route-loading')) return false;
     return Boolean(main && supportedSections.has(section));
   };
 
@@ -75,7 +77,8 @@
   const collectMoneyRows = () => {
     const seen = new Set();
     const rows = [];
-    const nodes = main.querySelectorAll('li,tr,article,.profession-metric,.career-rank-row,.cc-card');
+    // Los ejemplos y fuentes de .ml-editorial no son datos de la página: no se grafican.
+    const nodes = [...main.querySelectorAll('li,tr,article,.profession-metric,.career-rank-row,.cc-card')].filter((n) => !n.closest('.ml-editorial'));
     for (const node of nodes) {
       const text = clean(node.textContent);
       const match = text.match(/\$\s*([\d,.]+)(?:\s*(?:MXN|mensuales|\/mes))?/i);
@@ -193,6 +196,9 @@
   };
 
   const financeVisual = () => {
+    // Comparar, CETES y fondos ya son herramientas concretas: la tarjeta genérica Ahorro/CETES/Casa solo empujaba
+    // la herramienta ~800px hacia abajo en móvil.
+    if (/^\/finanzas\/inversion\/(?:comparar|cetes|fondos)\/?$/.test(location.pathname)) return null;
     // MiLana Match ya muestra fichas con fuente y fecha: una proyección genérica competiría con sus datos.
     if (/^\/finanzas\/match(\/|$)/.test(location.pathname)) return null;
     const visual = card('Finanzas', 'Proyección para entender la ruta', 'Ahorro, CETES y vivienda se comportan distinto. Esta vista no inventa tasas ni rendimientos: te lleva a la herramienta que sí calcula cada caso.');

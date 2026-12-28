@@ -1,4 +1,7 @@
+import Editorial from './Editorial.jsx';
+import { editorialMatch } from './data/editorial/match.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import NextStep from './nextStep.jsx';
 import SiteHeader from './siteHeader.jsx';
 import catalogo from './data/match-catalogo.json';
 import {
@@ -192,6 +195,7 @@ function Inicio({ hoy }) {
         </div>
       </section>
       <section className="match-section match-closing"><div className="shell"><p>Antes de contratar, confirma las condiciones vigentes con la institución y revisa el contrato. La aprobación, el costo final y las coberturas dependen del producto y de sus condiciones.</p></div></section>
+      <Editorial contenido={editorialMatch(BASE_MATCH, catalogo)} />
     </main>
   </>;
 }
@@ -334,6 +338,7 @@ function Categoria({ categoria, hoy }) {
         <h2 id="match-otras-titulo">Otras categorías</h2>
         <ul>{CATEGORIAS.filter((c) => c.id !== categoria.id).map((c) => <li key={c.id}><a href={rutaCategoria(c)}>{c.nombre}</a></li>)}</ul>
       </div></section>
+      <Editorial contenido={editorialMatch(rutaCategoria(categoria), catalogo)} />
     </main>
     {seleccion.length > 0 && <div className="match-tray" role="region" aria-label="Selección para comparar">
       <div className="shell match-tray-inner">
@@ -436,7 +441,7 @@ function Metodologia({ hoy }) {
           <thead><tr><th scope="col">Categoría</th><th scope="col">Fichas</th><th scope="col">Instituciones</th><th scope="col">Indicador propio</th></tr></thead>
           <tbody>{cob.porCategoria.map((c) => <tr key={c.id}><th scope="row"><a href={rutaCategoria(c)}>{c.nombre}</a></th><td>{c.total}</td><td>{c.entidades}</td><td>{MATCH_CATEGORIAS[c.id].metrica || 'Sin indicador único'}</td></tr>)}</tbody>
         </table></div>
-        <p>Las Afores cubren las diez administradoras de la tabla de CONSAR para la Siefore Básica 90–94 con corte de {fechaLegible(catalogo.consar.corte)}. No cubren otras generaciones.</p>
+        <p>Las Afores cubren las diez administradoras de la tabla de CONSAR para la Siefore Básica 90–94: rendimiento neto (IRN) con corte de {fechaLegible(catalogo.consar.corte)}{catalogo.consar.corteComisiones && catalogo.consar.corteComisiones !== catalogo.consar.corte ? <> y comisiones con corte de {fechaLegible(catalogo.consar.corteComisiones)}</> : null}. No cubren otras generaciones.</p>
         <h2>De dónde salen los datos</h2>
         <p>Consultamos páginas oficiales, tarifarios, contratos, prospectos y fuentes de autoridades. En cada dato puedes abrir la fuente y ver su fecha de cálculo, emisión o corte cuando se publica, además de la fecha en que la consultamos. La fecha de consulta no extiende una promoción ni sustituye la vigencia del documento. Cuando la fuente sólo publica un mes, como el corte de CONSAR, mostramos el mes y no inventamos un día.</p>
         <h2>Qué significa cada indicador</h2>
@@ -479,6 +484,7 @@ export default function MatchPages() {
     {ruta.vista === 'categoria' && <Categoria categoria={ruta.categoria} hoy={hoy} />}
     {ruta.vista === 'ficha' && <Ficha categoria={ruta.categoria} producto={ruta.producto} hoy={hoy} />}
     {(ruta.vista === 'no-encontrado' || ruta.vista === 'fuera') && <NoEncontrado categoria={ruta.categoria} />}
+    {ruta.vista === 'categoria' && <NextStep />}
     <Footer />
   </div>;
 }

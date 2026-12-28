@@ -48,30 +48,41 @@
     }
   },
   "aguinaldo": {
-    "titulo": "Ejemplo LFT: $18,000 y año completo",
-    "resumen": "Ejemplo para una relación sujeta a LFT: salario mensual fijo de $18,000, 15 días de aguinaldo y servicio durante todo 2026; el salario diario usado es de $600.",
+    "titulo": "Ejemplo: sueldo de $18,000 y todo el año trabajado",
+    "resumen": "Una persona gana $18,000 al mes en una empresa privada, le dan 15 días de aguinaldo y trabajó todo 2026. Su sueldo diario es de $600.",
     "entradas": [
-      "Salario mensual: $18,000",
-      "Prestación: 15 días de aguinaldo",
-      "Periodo: año completo 2026"
+      "Sueldo mensual: $18,000",
+      "Días de aguinaldo: 15",
+      "Trabajó todo 2026"
     ],
     "resultados": [
       {
-        "etiqueta": "Aguinaldo bruto estimado",
+        "etiqueta": "Aguinaldo (bruto)",
         "valor": 9000
+      },
+      {
+        "etiqueta": "Parte sin impuesto (30 UMA)",
+        "valor": 3519.3
+      },
+      {
+        "etiqueta": "ISR estimado",
+        "valor": 1170.67752
+      },
+      {
+        "etiqueta": "Te llega (neto)",
+        "valor": 7829.32248
       }
     ],
-    "nota": "Es un ejemplo LFT y un monto bruto. Si seleccionaste LFTSE o SEP, usa el resultado del formulario superior: esos regímenes aplican días o bases diferentes. No incluye ISR del aguinaldo.",
+    "nota": "El ISR usa el método general de la Ley del ISR (artículo 96) con la tabla mensual del SAT 2026. Tu empresa puede usar otro método permitido que a veces retiene un poco menos.",
     "verificacion": {
-      "tipo": "aguinaldo",
+      "tipo": "aguinaldo-neto",
       "argumentos": {
-        "salario": "18000",
-        "dias": "15",
-        "ingreso": "",
-        "anioCompleto": true
+        "sueldoMensual": "18000",
+        "fechaIngreso": "",
+        "dias": "15"
       },
-      "campo": "bruto",
-      "esperado": 9000
+      "campo": "neto",
+      "esperado": 7829.32248
     }
   },
   "isr": {
@@ -106,12 +117,12 @@
     }
   },
   "bruto-a-neto": {
-    "titulo": "Ejemplo: $20,000 brutos con bases iguales para ISR e IMSS",
-    "resumen": "Este escenario didáctico usa $20,000 de percepciones brutas, $20,000 de ingreso gravable para ISR, SBC diario de $666.67 y 30 días cotizados. Solo resta ISR e IMSS obrero.",
+    "titulo": "Ejemplo: $20,000 brutos con el SBC que estima la calculadora",
+    "resumen": "Este escenario usa los mismos supuestos que la calculadora de arriba: $20,000 de percepciones brutas, $20,000 de ingreso gravable para ISR, un salario base de cotización (SBC) diario de $699.54 (el sueldo diario con las prestaciones mínimas de ley) y 30 días cotizados. Solo resta ISR e IMSS obrero.",
     "entradas": [
       "Percepciones brutas: $20,000",
       "Ingreso gravable ISR: $20,000",
-      "SBC diario: $666.67",
+      "SBC diario: $699.54 (estimado: sueldo diario × 1.0493)",
       "Días cotizados: 30"
     ],
     "resultados": [
@@ -121,27 +132,28 @@
       },
       {
         "etiqueta": "Cuota obrera IMSS estimada",
-        "valor": 512.771175
+        "valor": 540.13545
       },
       {
         "etiqueta": "Neto después de ISR e IMSS",
-        "valor": 17103.576465
+        "valor": 17076.21219
       }
     ],
-    "nota": "Un recibo real puede tener otras deducciones y bases diferentes. El ejemplo muestra por qué bruto, gravable para ISR y SBC no deben confundirse.",
+    "nota": "Un recibo real puede tener otras deducciones y bases diferentes: si tu empresa te integra más prestaciones, tu SBC y tu cuota de IMSS serán mayores. El ejemplo muestra por qué bruto, gravable para ISR y SBC no deben confundirse.",
     "verificacion": {
       "tipo": "bruto-neto",
       "argumentos": {
         "brutoMensual": "20000",
         "ingresoGravableISR": "20000",
-        "sbcDiario": "666.67",
+        "sbcDiario": "699.54",
         "diasCotizados": "30",
-        "soloMinimo": false,
-        "periodo": "2026-09",
+        "seguridadSocial": "imss",
+   "soloMinimo": false,
+        "periodo": "2026-11",
         "empleadorUnico": true
       },
       "campo": "netoDespuesISRIMSS",
-      "esperado": 17103.576465
+      "esperado": 17076.21219
     }
   }
 }

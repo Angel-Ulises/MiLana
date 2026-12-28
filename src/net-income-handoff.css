@@ -1,13 +1,4 @@
 /* Transferencia voluntaria y efímera entre Bruto → Neto y Finanzas. */
-.ml-net-transfer{margin-top:18px;padding:17px 0 1px;border-top:1px solid #cbdde9;color:#13263b}
-.ml-net-transfer-kicker{display:block;font-size:11px;line-height:1.35;color:#275e8d;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-.ml-net-transfer>strong{display:block;font-family:Newsreader,Georgia,serif;font-weight:600;font-size:clamp(23px,2.7vw,28px);line-height:1.17;color:#13263b;margin:6px 0 8px}
-.ml-net-transfer>p{font-size:13px;line-height:1.6;color:#43586c!important;margin:0 0 12px}
-.ml-net-transfer-actions{display:flex;flex-wrap:wrap;gap:9px}
-.ml-net-transfer-actions button{display:inline-flex;align-items:center;justify-content:space-between;gap:13px;min-height:45px;padding:10px 13px;border:1px solid #2d6caa;border-radius:12px;background:#2d6caa;color:#fff;font:750 13px/1.4 Inter,sans-serif;cursor:pointer}
-.ml-net-transfer-actions button+button{background:#fff;color:#205980;border-color:#b1cbdc}
-.ml-net-transfer-actions button span{font-size:16px}
-.ml-net-transfer>small{display:block;margin-top:12px;font-size:11px;line-height:1.55;color:#4d6273}
 .ml-net-transfer>p.ml-net-transfer-error{margin-top:10px;color:#982f28!important;font-size:12px}
 .ml-net-transfer-actions button:focus-visible,.ml-income-arrived button:focus-visible{outline:3px solid #245c93;outline-offset:3px}
 .ml-net-transfer-actions button:hover{filter:brightness(.94)}
@@ -23,3 +14,16 @@
  .ml-income-arrived{flex-direction:column;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.ml-net-transfer-actions button{transition:none}}
+
+/* «Siguiente paso» con el resultado de una calculadora (aguinaldo, finiquito, liquidación, Infonavit). */
+.ml-result-transfer{display:grid;gap:8px;margin-top:16px;padding:16px;border:1px solid #CFE0EC;border-radius:16px;background:#fff}
+.ml-result-transfer-kicker{color:#245C93;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ml-result-transfer strong{color:#13263B;font:600 21px/1.2 Newsreader,Georgia,serif}
+.ml-result-transfer p{margin:0;color:#4F6375;font-size:14px;line-height:1.5}
+.ml-result-transfer-actions{display:grid;gap:8px;margin-top:4px}
+.ml-result-transfer-actions button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:11px 16px;border:1px solid #13263B;border-radius:14px;background:#13263B;color:#fff;font:700 15px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.ml-result-transfer-actions button+button{background:#fff;color:#13263B;border-color:#BFD2E4}
+.ml-result-transfer-actions button:focus-visible{outline:3px solid #8DB5DA;outline-offset:2px}
+.ml-result-transfer small{color:#5E6B78;font-size:12px;line-height:1.45}
+.ml-result-transfer-error{color:#A94442!important}
+@media(min-width:640px){.ml-result-transfer-actions{grid-template-columns:1fr 1fr}}

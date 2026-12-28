@@ -6,6 +6,7 @@
   if (html.classList.contains('ml-orbita-embed') || params.get('embed') === '1') return;
 
   const PENSION_PATH = /^\/calculadoras\/pension-imss\/?$/;
+  const CALCULADORA_DIRECTA = true;
   const HEADER_OFFSET = 82;
   const PURPOSE_MEDIA = matchMedia('(max-width: 760px)');
   const COMPACT_PURPOSES = {
@@ -21,6 +22,11 @@
   };
   const QUESTION_SELECTOR = 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // En pantallas táctiles, enfocar un campo de texto abre el teclado y su barra de sugerencias:
+  // al cambiar de pregunta o tocar un monto de ejemplo eso destellaba. Ahí el foco va a la etiqueta.
+  const touchInput = matchMedia('(pointer: coarse)').matches;
+  const opensKeyboard = (control) => control instanceof HTMLTextAreaElement
+    || (control instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(control.type));
 
   const sectionForPath = () => {
     const p = location.pathname;
@@ -44,6 +50,8 @@
   let currentRoot = null;
   let formHost = null;
   let questions = [];
+  // Dirección del último cambio de paso: la transición entra por la derecha al avanzar y por la izquierda al volver.
+  let lastRenderedStep = null;
   let questionTotal = 0;
   let step = 0;
   let assistant = null;
@@ -121,9 +129,30 @@
   const scrollQuestionIntoView = (question) => {
     const target = question?.nodes?.find((node) => node instanceof HTMLElement) || question?.control;
     if (!(target instanceof HTMLElement)) return;
-    target.style.scrollMarginTop = `${HEADER_OFFSET}px`;
-    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    requestAnimationFrame(() => question.control?.focus?.({ preventScroll: true }));
+    // Solo desplazar si la pregunta no se ve completa: moverla arriba en cada «Siguiente» hacía que la página
+    // «brincara» y dejaba asomar una franja cortada del texto anterior bajo la barra.
+    const caja = target.getBoundingClientRect();
+    const control = question.control?.getBoundingClientRect?.();
+    const fondo = Math.max(caja.bottom, control?.bottom || 0);
+    const visible = caja.top >= HEADER_OFFSET && fondo <= window.innerHeight - 24;
+    if (!visible) {
+      // Encuadre: el encabezado «Paso a paso · Pregunta N de M» justo bajo la barra, con la pregunta debajo.
+      const marco = assistant?.isConnected ? assistant : target;
+      marco.style.scrollMarginTop = marco === assistant ? '66px' : `${HEADER_OFFSET}px`;
+      marco.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+    requestAnimationFrame(() => focusQuestion(question));
+  };
+
+  const focusQuestion = (question) => {
+    const control = question?.control;
+    if (!control?.focus) return;
+    if (!touchInput || !opensKeyboard(control)) { control.focus({ preventScroll: true }); return; }
+    const label = labelFor(currentRoot || document, control);
+    if (!(label instanceof HTMLElement)) return;
+    if (!label.hasAttribute('tabindex')) label.setAttribute('tabindex', '-1');
+    label.dataset.orbitaQuestionFocus = 'true';
+    label.focus({ preventScroll: true });
   };
 
   const isInsideResult = (node) => Boolean(node.closest('.ml-result'));
@@ -224,7 +253,7 @@
           : String(value);
         button.addEventListener('click', () => {
           setReactInputValue(control, String(value));
-          control.focus({ preventScroll: true });
+          if (!touchInput || !opensKeyboard(control)) control.focus({ preventScroll: true });
         });
         wrap.appendChild(button);
       }
@@ -369,7 +398,7 @@
         share.target = '_blank';
         share.rel = 'noopener noreferrer';
         share.textContent = 'Compartir por WhatsApp';
-        const shareText = `Mi resultado en MiLana: ${rawAmount || 'revisa el cálculo'} — ${location.href}`;
+        const shareText = `Calculadora gratuita de MiLana: https://www.milanaaqui.mx${location.pathname}`;
         share.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
         tools.appendChild(share);
       }
@@ -384,7 +413,7 @@
     } else {
       const share = tools.querySelector('.orb-result-share');
       if (share && rawAmount) {
-        share.href = `https://wa.me/?text=${encodeURIComponent(`Mi resultado en MiLana: ${rawAmount} — ${location.href}`)}`;
+        share.href = `https://wa.me/?text=${encodeURIComponent(`Calculadora gratuita de MiLana: https://www.milanaaqui.mx${location.pathname}`)}`;
       }
     }
 
@@ -407,9 +436,18 @@
       const result = currentRoot.querySelector('.ml-result');
       const showingResult = Boolean(result) && !editing;
 
+      // Sin animación en la carga: solo cuando la persona cambia de pregunta.
+      if (lastRenderedStep !== null && lastRenderedStep !== step) {
+        const dir = step > lastRenderedStep ? 'fwd' : 'back';
+        if (currentRoot.dataset.orbitaStepDir !== dir) currentRoot.dataset.orbitaStepDir = dir;
+        if (currentRoot.dataset.orbitaStepAnimate !== 'true') currentRoot.dataset.orbitaStepAnimate = 'true';
+      }
+      lastRenderedStep = step;
+
       questions.forEach((question, index) => {
         const active = !showingResult && index === step;
         question.nodes.forEach((node) => {
+          if (node instanceof HTMLElement && node.dataset.orbitaStep !== 'true') node.dataset.orbitaStep = 'true';
           if (node.hidden === active) node.hidden = !active;
           const hidden = String(!active);
           if (node.getAttribute('aria-hidden') !== hidden) node.setAttribute('aria-hidden', hidden);
@@ -570,6 +608,7 @@
     currentRoot = null;
     formHost = null;
     questions = [];
+    lastRenderedStep = null;
     questionTotal = 0;
     step = 0;
     assistant = null;
@@ -583,7 +622,9 @@
   const enhanceCalculator = () => {
     syncSection();
     if (html.dataset.orbitaSection !== 'calculadoras' || !html.classList.contains('ml-orbita-enabled')) return;
-    if (PENSION_PATH.test(location.pathname)) {
+    // Mejora 2026-11: las calculadoras muestran el formulario corto completo, con el resultado
+    // en vivo. El asistente «una pregunta a la vez» ya no se monta en ninguna calculadora.
+    if (CALCULADORA_DIRECTA || PENSION_PATH.test(location.pathname)) {
       resetCalculatorState();
       html.classList.remove('orb-purpose-ready');
       return;

@@ -1,3 +1,5 @@
+import { conEditorial } from '../src/lib/editorial.js';
+import { editorialCarreras, editorialProfesion } from '../src/data/editorial/carreras.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,7 +86,7 @@ function construir(p) {
     titulo:p.titulo, descripcion:p.descripcion, url, tipo:p.id === 'carreras' ? 'CollectionPage' : 'WebPage',
     breadcrumbs:[{nombre:'Inicio',url:`${origen}/`},{nombre:'Carreras',url:`${origen}/carreras`},...(p.id==='carreras'?[]:[{nombre:p.titulo.split('|')[0].trim(),url}])]
   });
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, cuerpo(p));
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => conEditorial(cuerpo(p), editorialCarreras(p.id, datos)));
   const destino = resolve(DIST, 'carreras', p.slug || '', 'index.html');
   mkdirSync(dirname(destino), { recursive:true });
   writeFileSync(destino, html, 'utf8');
@@ -100,7 +102,7 @@ function construirProfesion(p) {
   const relacionados = profesiones.profesiones.filter((x)=>x.slug!==p.slug).sort((a,b)=>Math.abs(a.ingreso-p.ingreso)-Math.abs(b.ingreso-p.ingreso)).slice(0,4);
   const cuerpoProf = `<div id="root"><main data-static-seo="profesion"><nav aria-label="Ruta"><a href="/">Inicio</a> / <a href="/carreras">Carreras</a> / ${escapar(p.nombre)}</nav><h1>${escapar(p.consulta)}</h1><p>El Observatorio Laboral reporta un ingreso mensual promedio de <strong>${dinero(p.ingreso)}</strong> para profesionistas ocupados en ${escapar(p.nombre)}. La cifra no equivale a sueldo inicial ni garantiza un ingreso individual.</p><h2>Datos del mercado profesional</h2><ul><li><strong>Ingreso promedio mensual:</strong> ${dinero(p.ingreso)}</li><li><strong>Profesionistas ocupados:</strong> ${numero(p.ocupados)}</li><li><strong>Área:</strong> ${escapar(p.area)}</li><li><strong>Comparación con promedio profesional nacional:</strong> ${diferencia>=0?'+':''}${pct.toFixed(1)}%</li><li><strong>Distribución observada:</strong> ${p.hombres}% hombres y ${p.mujeres}% mujeres entre profesionistas ocupados</li></ul><h2>Cómo leer este dato</h2><p>El promedio agrupa personas con distintas edades, regiones, experiencias y condiciones laborales. Sirve como referencia para comparar grupos, pero no predice el sueldo de una persona recién egresada ni una oferta de trabajo específica.</p><h2>Del promedio a tus finanzas</h2><p><a href="/calculadoras/bruto-a-neto">Prueba ${dinero(p.ingreso)} en la calculadora Bruto a Neto</a> y después <a href="/finanzas/presupuesto">llévalo a un presupuesto mensual</a>.</p><h2>Profesiones con ingresos cercanos</h2><ul>${relacionados.map((r)=>`<li><a href="/carreras/profesion/${r.slug}">${escapar(r.nombre)}</a> — ${dinero(r.ingreso)}/mes</li>`).join('')}</ul><p><strong>Fuente:</strong> ${escapar(profesiones.fuenteGeneral)}. ${escapar(profesiones.nota)}</p></main></div>`;
   let html = cabecera(plantilla, { titulo, descripcion, url, breadcrumbs:[{nombre:'Inicio',url:`${origen}/`},{nombre:'Carreras',url:`${origen}/carreras`},{nombre:p.nombre,url}] });
-  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, cuerpoProf);
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, () => conEditorial(cuerpoProf, editorialProfesion(p, profesiones)));
   const destino = resolve(DIST, 'carreras', 'profesion', p.slug, 'index.html');
   mkdirSync(dirname(destino), { recursive:true });
   writeFileSync(destino, html, 'utf8');

@@ -1,5 +1,6 @@
 node_modules
 dist
+.wrangler
 .env
 .env.local
 
@@ -13,7 +14,8 @@ design-spec/preview-local.html
 assets-master/*.jpg
 assets-master/originales-verticales/
 
-# Evidencia local de verificar-arranque (el CI la sube como artefacto) y lockfile
-# que genera npm install; el repo no versiona lockfile.
+# Evidencia de UI generada por CI; se entrega como artefacto, no como código.
+.qa/decision-journey/
+# Evidencia local de verificar-arranque.
 .qa/
-package-lock.json
+# package-lock.json se versiona: fija las versiones que se prueban y se publican (usar `npm ci`).

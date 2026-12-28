@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { calcularBrutoNeto2026 } from '../lib/calculos-laborales-2026.mjs';
+import { calcularBrutoNeto2026, SALARIOS_MINIMOS_2026 } from '../lib/calculos-laborales-2026.mjs';
+import { sbcEstimado, FACTOR_INTEGRACION_MINIMO } from '../lib/calculos-directos.mjs';
 import { guardarIngresoTemporal } from '../lib/netIncomeHandoff.js';
 import { CETES_REFERENCE } from '../data/cetes-reference.js';
 import regulatoryData from '../data/regulatory-data.json';
@@ -118,7 +119,8 @@ const GLOSARIO_HUMANO = [
 
 function abrirBuscadorOrbita() {
   if (typeof document === 'undefined') return;
-  const trigger = document.querySelector('[data-orbita-open-search]');
+  // Mismo disparador real que la lupa del encabezado Órbita; bajar al hub solo es el respaldo.
+  const trigger = document.querySelector('[data-orbita-search-open]');
   if (trigger) {
     trigger.click();
     return;
@@ -186,6 +188,7 @@ export default function HomeV5({
   const [brutoTexto, setBrutoTexto] = useState('18000');
   const [regimen, setRegimen] = useState('imss');
   const [soloMinimo, setSoloMinimo] = useState(false);
+  const [notaMinimo, setNotaMinimo] = useState('');
   const [hubTab, setHubTab] = useState('calculadoras'); // 'calculadoras' | 'momentos' | 'ecosistema'
 
   // Simulador rápido Sal de tu deuda
@@ -195,22 +198,43 @@ export default function HomeV5({
 
   const indicadorSeleccionado = INDICADORES_HOY.find((i) => i.id === indicadorActivo) || null;
 
+  // M3 (2026-12): «salario mínimo» fija el sueldo al mínimo mensual vigente (general × 30 días) y se
+  // desmarca sola si se escribe un sueldo mayor. El SBC exprés usa el factor de integración mínimo de ley,
+  // igual que /calculadoras/bruto-a-neto, para que ambos den el mismo neto al centavo.
+  const minimoMensual = Math.round(SALARIOS_MINIMOS_2026.general * 30 * 100) / 100;
+  const cambiarBruto = (texto) => {
+    setBrutoTexto(texto);
+    const valor = Number(String(texto).replace(/[^0-9.]/g, ''));
+    if (soloMinimo && Number.isFinite(valor) && valor > minimoMensual + 0.005) {
+      setSoloMinimo(false);
+      setNotaMinimo(`Desmarcamos «salario mínimo» porque ${fmtMXNExact(valor)} es mayor que el mínimo mensual (${fmtMXNExact(minimoMensual)}).`);
+    }
+  };
+  const cambiarMinimo = (marcado) => {
+    setSoloMinimo(marcado);
+    if (marcado) {
+      setBrutoTexto(minimoMensual.toFixed(2));
+      setNotaMinimo(`Usamos el salario mínimo general 2026: ${fmtMXNExact(SALARIOS_MINIMOS_2026.general)} diarios × 30 = ${fmtMXNExact(minimoMensual)} al mes.`);
+    } else {
+      setNotaMinimo('');
+    }
+  };
+
   const resultadoExpress = useMemo(() => {
     const bruto = Number(String(brutoTexto).replace(/[^0-9.]/g, ''));
     if (!Number.isFinite(bruto) || bruto < 100 || bruto > 100000000) {
       return { error: 'Ingresa un sueldo mensual entre $100 y $100,000,000.' };
     }
     try {
-      const sbcEstimado = Number((bruto / 30).toFixed(2));
       const data = calcularBrutoNeto2026({
         brutoMensual: Number(bruto.toFixed(2)),
         ingresoGravableISR: Number(bruto.toFixed(2)),
-        sbcDiario: sbcEstimado,
+        sbcDiario: sbcEstimado(bruto),
         diasCotizados: 30,
         sueldoBasicoISSSTE: Number(bruto.toFixed(2)),
         seguridadSocial: regimen,
         soloMinimo: Boolean(soloMinimo),
-        periodo: '2026-09',
+        periodo: '2026-11',
         empleadorUnico: true,
       });
       return { data, error: null };
@@ -223,26 +247,38 @@ export default function HomeV5({
     const saldo = Number(deudaSaldo);
     const tasaAnual = Number(deudaTasa);
     const pago = Number(deudaPago);
-    if (!saldo || saldo <= 0 || !pago || pago <= 0 || tasaAnual < 0) return null;
+    // Bloque 2 (B5): con algún campo vacío o inválido se muestra un estado guía, nunca un hueco.
+    const vacio = [deudaSaldo, deudaTasa, deudaPago].some((v) => String(v ?? '').trim() === '');
+    if (vacio || !(saldo > 0) || !(pago > 0) || !(tasaAnual >= 0)) {
+      return { guia: 'Completa saldo, tasa anual y pago mensual para ver tu tiempo real de pago.' };
+    }
     const r = tasaAnual / 100 / 12;
     const interesMes1 = saldo * r;
-    if (pago <= interesMes1) {
-      return { alerta: `Con ${fmtMXNExact(pago)} al mes no cubres ni el interés del primer mes (${fmtMXNExact(interesMes1)}). Sube tu abono para empezar a bajar el capital.` };
+    // Pago que liquida la deuda en 30 años (360 meses): el mínimo que se le pide a la persona.
+    const MESES_MAXIMOS = 360;
+    const pagoMinimo = Math.ceil(r === 0 ? saldo / MESES_MAXIMOS : (saldo * r) / (1 - (1 + r) ** -MESES_MAXIMOS));
+    // +0.01 por redondeo: un pago igual al interés (p. ej. 60% anual sobre $30,000 = $1,500) nunca baja el capital.
+    if (pago <= interesMes1 + 0.01) {
+      return { alerta: `Con ${fmtMXNExact(pago)} al mes no cubres ni el interés del primer mes (${fmtMXNExact(interesMes1)}): con este pago la deuda no se liquida. Necesitas pagar al menos ${fmtMXNExact(pagoMinimo)} al mes.` };
     }
     const simular = (abono) => {
       let restante = saldo;
       let meses = 0;
       let intereses = 0;
-      while (restante > 0.01 && meses < 360) {
+      while (restante > 0.01 && meses < MESES_MAXIMOS) {
         const intMes = restante * r;
         const cap = Math.min(restante, abono - intMes);
         restante -= cap;
         intereses += intMes;
         meses += 1;
       }
-      return { meses, intereses, total: saldo + intereses };
+      return { meses, intereses, total: saldo + intereses, liquidada: restante <= 0.01 };
     };
     const base = simular(pago);
+    // Si a los 360 meses aún queda saldo, no es un resultado válido: se avisa en lugar de imprimir cifras truncas.
+    if (!base.liquidada) {
+      return { alerta: `Con este pago la deuda supera 30 años sin liquidarse. Necesitas pagar al menos ${fmtMXNExact(pagoMinimo)} al mes.` };
+    }
     const acelerado = simular(pago + 500);
     return {
       alerta: null,
@@ -382,7 +418,7 @@ export default function HomeV5({
                       type="text"
                       inputMode="decimal"
                       value={brutoTexto}
-                      onChange={(e) => setBrutoTexto(e.target.value)}
+                      onChange={(e) => cambiarBruto(e.target.value)}
                       placeholder="18000"
                     />
                   </div>
@@ -412,10 +448,11 @@ export default function HomeV5({
                 <input
                   type="checkbox"
                   checked={soloMinimo}
-                  onChange={(e) => setSoloMinimo(e.target.checked)}
+                  onChange={(e) => cambiarMinimo(e.target.checked)}
                 />
                 <span>Gano únicamente el salario mínimo general</span>
               </label>
+              {notaMinimo && <p className="ml-min-nota" role="status">{notaMinimo}</p>}
 
               <div className="ml-express-result">
                 {resultadoExpress.error ? (
@@ -482,14 +519,14 @@ export default function HomeV5({
                 <div className="ml-express-actions">
                   <button
                     type="button"
-                    className="ml-btn-primary"
+                    className="ml-btn ml-btn-primary"
                     onClick={() => transferirNeto('/finanzas/presupuesto')}
                   >
                     Armar presupuesto con este neto →
                   </button>
                   <a
                     href="/calculadoras/bruto-a-neto"
-                    className="ml-btn-ghost"
+                    className="ml-btn ml-btn-ghost"
                     onClick={(e) => navegarCalculadora(e, 'bruto-neto')}
                   >
                     Ajustar SBC y detalle legal
@@ -497,7 +534,7 @@ export default function HomeV5({
                 </div>
 
                 <p className="ml-assumption">
-                  Supuesto exprés: empleador único, 30 días cotizados y SBC estimado igual a bruto ÷ 30. Para prestaciones superiores a la ley usa la calculadora completa.
+                  Supuesto exprés: empleador único, 30 días cotizados y SBC estimado con el factor de integración mínimo de ley ({FACTOR_INTEGRACION_MINIMO.toFixed(4)}: aguinaldo de 15 días y prima vacacional de 25%). Para prestaciones superiores a la ley usa la calculadora completa.
                 </p>
               </div>
             </div>
@@ -647,7 +684,7 @@ export default function HomeV5({
                       <strong style={{ display: 'block', fontSize: '14.5px', color: '#13263B' }}>{ev.titulo}</strong>
                       <span style={{ fontSize: '13px', color: '#4B5A69' }}>{ev.desc}</span>
                     </div>
-                    <a href={ev.href} className="ml-btn-ghost">{ev.cta}</a>
+                    <a href={ev.href} className="ml-btn ml-btn-ghost">{ev.cta}</a>
                   </div>
                 ))}
               </div>
@@ -677,7 +714,9 @@ export default function HomeV5({
 
               {resultadoDeuda && (
                 <div className="ml-debt-out ml-v5-num">
-                  {resultadoDeuda.alerta ? (
+                  {resultadoDeuda.guia ? (
+                    <p className="ml-debt-guia" role="status" style={{ margin: 0, color: '#13263B', fontWeight: 600 }}>{resultadoDeuda.guia}</p>
+                  ) : resultadoDeuda.alerta ? (
                     <p style={{ margin: 0, color: '#991B1B', fontWeight: 600 }}>{resultadoDeuda.alerta}</p>
                   ) : (
                     <>
@@ -694,8 +733,8 @@ export default function HomeV5({
               )}
 
               <div className="ml-express-actions">
-                <a href="/finanzas" className="ml-btn-primary">Planear presupuesto y deudas →</a>
-                <a href="/aprende/mensualidad-y-costo-del-credito" className="ml-btn-ghost">Cómo leer el CAT</a>
+                <a href="/finanzas" className="ml-btn ml-btn-primary">Planear presupuesto y deudas →</a>
+                <a href="/aprende/mensualidad-y-costo-del-credito" className="ml-btn ml-btn-ghost">Cómo leer el CAT</a>
               </div>
             </div>
           </div>
@@ -710,7 +749,7 @@ export default function HomeV5({
                   <h2>Aprende antes de decidir</h2>
                   <p>Guías breves para saber qué hacer justo después de obtener tu cifra.</p>
                 </div>
-                <a href="/aprende" className="ml-btn-ghost">Ver todas las guías</a>
+                <a href="/aprende" className="ml-btn ml-btn-ghost">Ver todas las guías</a>
               </div>
               <div style={{ display: 'grid', gap: '12px' }}>
                 {lecturas.map((item) => (
@@ -755,7 +794,7 @@ export default function HomeV5({
                 <h2>Cada número dice de dónde salió</h2>
                 <p>Transparencia editorial y respaldo oficial en cada cálculo de MiLana.</p>
               </div>
-              <a href="/metodo" className="ml-btn-ghost">Leer método editorial →</a>
+              <a href="/metodo" className="ml-btn ml-btn-ghost">Leer método editorial →</a>
             </div>
             <div className="ml-trust-grid">
               <div className="ml-card">

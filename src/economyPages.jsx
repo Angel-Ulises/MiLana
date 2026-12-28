@@ -1,3 +1,5 @@
+import Editorial from './Editorial.jsx';
+import { EDITORIAL_INDICES } from './data/editorial/indices.js';
 import ReadingDetails from './ReadingDetails.jsx';
 import Detalle from './Detalle.jsx';
 import { useMemo, useState } from 'react';
@@ -62,6 +64,7 @@ function Hub() {
         <section className="economy-hero">
           <div className="shell economy-hero-grid">
             <div>
+              <nav className="economy-breadcrumb" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span>Economía</nav>
               <p className="eyebrow">Radar económico · México</p>
               <h1>Economía para entender qué cambia en tu dinero.</h1>
               <p>Inflación, tasas, empleo, consumo y regiones, explicados con una regla simple: primero el dato oficial, después el contexto y al final una herramienta útil.</p>
@@ -90,6 +93,7 @@ function Hub() {
             <Detalle className="orb-more-calendar" titulo="Calendario de próximas publicaciones" resumen={datos.fuentes.map((f) => f.nombre.split(' — ')[0]).filter((v, i, arr) => arr.indexOf(v) === i).join(' · ')} cta="Ver fechas"><div className="economy-source-list">{datos.fuentes.map((f) => <article key={f.id}><span>{f.cadencia}</span><h3>{f.nombre}</h3><p>Próxima revisión prevista: {f.proximaRevision}</p></article>)}</div></Detalle>
           </div>
         </section>
+        <Editorial contenido={EDITORIAL_INDICES['/economia']} />
       </main>
       <Footer />
     </div>

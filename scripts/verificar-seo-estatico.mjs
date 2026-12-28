@@ -5,6 +5,7 @@ const DIST = resolve('dist');
 const ORIGEN = 'https://www.milanaaqui.mx';
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const redirects = new Map((vercel.redirects ?? []).map(r => [r.source, r.destination]));
+const noindexEsperado = JSON.parse(readFileSync('src/data/noindex.json', 'utf8')).rutas;
 const sinSlashFinal = vercel.trailingSlash === false;
 
 function htmls(dir, salida = []) {
@@ -32,6 +33,12 @@ const errores = [];
 const titulos = new Map();
 const canonicals = new Map();
 const descripciones = new Map();
+const MAX_DESCRIPCION = 160;
+const ENTIDADES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+function largoVisible(texto) {
+  const limpio = String(texto).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : (ENTIDADES[e.toLowerCase()] ?? m));
+  return [...limpio].length;
+}
 let indexables = 0;
 let legacyRedirects = 0;
 
@@ -65,6 +72,12 @@ for (const archivo of htmls(DIST)) {
     continue;
   }
 
+  // Páginas que a propósito no se ofrecen a buscadores: deben decirlo y no estar en el sitemap (se revisa al final).
+  if (noindexEsperado[ruta]) {
+    if (!noindex) errores.push(`${rel}: está en noindex.json y no tiene meta robots noindex`);
+    continue;
+  }
+
   indexables += 1;
   const titles = capturas(html, /<title>([\s\S]*?)<\/title>/gi);
   const h1s = [...html.matchAll(/<h1\b[^>]*>/gi)];
@@ -79,6 +92,8 @@ for (const archivo of htmls(DIST)) {
   if (titles.length !== 1 || !titles[0]) errores.push(`${rel}: debe tener exactamente 1 title no vacío`);
   if (h1s.length !== 1) errores.push(`${rel}: debe tener exactamente 1 H1`);
   if (descriptions.length !== 1 || !descriptions[0]) errores.push(`${rel}: debe tener exactamente 1 meta description no vacía`);
+  // Bloque 2 (B6): Google recorta las descripciones largas; el límite es 160 caracteres (objetivo 140–155).
+  if (descriptions.length === 1 && largoVisible(descriptions[0]) > MAX_DESCRIPCION) errores.push(`${rel}: la meta description tiene ${largoVisible(descriptions[0])} caracteres; el límite es ${MAX_DESCRIPCION} (objetivo 140–155)`);
   if (canonical.length !== 1 || !canonical[0]) errores.push(`${rel}: debe tener exactamente 1 canonical`);
   if (ogTitles.length !== 1 || !ogTitles[0]) errores.push(`${rel}: debe tener exactamente 1 og:title no vacío`);
   if (ogDescriptions.length !== 1 || !ogDescriptions[0]) errores.push(`${rel}: debe tener exactamente 1 og:description no vacía`);

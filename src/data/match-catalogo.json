@@ -18,8 +18,9 @@
   "Marco general y declaraciones del proveedor se distinguen de verificación individual de padrón vigente."
  ],
  "consar": {
-  "corte": "2026-08",
-  "precision": "mes"
+  "corte": "2026-09",
+  "precision": "mes",
+  "corteComisiones": "2026-08"
  },
  "categorias": [
   {
@@ -119,7 +120,7 @@
      "fuentes": [
       {
        "f": 1,
-       "consulta": "2026-10-12",
+       "consulta": "2026-12-10",
        "calculo": "2026-06-30",
        "hasta": "2026-12-27"
       }
@@ -954,7 +955,7 @@
      "fuentes": [
       {
        "f": 22,
-       "consulta": "2026-10-12",
+       "consulta": "2026-12-11",
        "calculo": "2026-09-04",
        "hasta": "2027-03-04"
       }
@@ -2781,7 +2782,7 @@
       "tipo": "verificado",
       "etiqueta": "Verificado en fuente"
      },
-     "nota": "No heredar condiciones. Líder/Rock sin oferta actual; Green Clásica, Líder, Rock y SHEIN Nivel 2 figuran próximamente. STORI GREEN NIVEL 2 es otra variante con CAT propio y no se incorpora a esta ficha.",
+     "nota": "No heredar condiciones. En la consulta del 12 de octubre de 2026, el tarifario de Stori anunciaba Green Clásica, Líder, Rock y SHEIN Nivel 2 sin fecha de apertura: confirma con Stori si ya se pueden contratar. STORI GREEN NIVEL 2 es otra variante con CAT propio y no se incorpora a esta ficha.",
      "fuentes": [
       {
        "f": 82,
@@ -2875,7 +2876,7 @@
      "fuentes": [
       {
        "f": 86,
-       "consulta": "2026-10-12",
+       "consulta": "2026-12-11",
        "calculo": "2026-07-13",
        "hasta": "2027-01-09"
       }
@@ -3076,8 +3077,8 @@
      "clave": "cat",
      "etiqueta": "CAT publicado",
      "grupo": "indicadores",
-     "valor": "95.5 % (promedio, sin IVA)",
-     "numero": 95.5,
+     "valor": "95.6 % (promedio, sin IVA)",
+     "numero": 95.6,
      "estado": {
       "codigo": "vigente_al_corte",
       "tipo": "verificado",
@@ -3089,9 +3090,9 @@
      "fuentes": [
       {
        "f": 87,
-       "consulta": "2026-10-12",
-       "calculo": "2026-08-07",
-       "hasta": "2026-12-07"
+       "consulta": "2026-12-10",
+       "calculo": "2026-10-09",
+       "hasta": "2027-04-09"
       }
      ]
     },
@@ -3280,6 +3281,16 @@
        "hasta": "2026-09-10"
       }
      ]
+    },
+    {
+     "texto": "CAT 95.5 % promedio sin IVA, cálculo del 07-08-2026, vigente hasta el 07-12-2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el CAT con cálculo del 09-10-2026 (Relectura del 11-12-2026 con el lector web de Claude).",
+     "fuentes": [
+      {
+       "f": 87,
+       "consulta": "2026-10-12"
+      }
+     ]
     }
    ],
    "alertas": [
@@ -3331,10 +3342,10 @@
      "fuentes": [
       {
        "f": 90,
-       "consulta": "2026-10-12",
-       "calculo": "2026-05-01",
-       "desde": "2026-05-01",
-       "hasta": "2026-11-01"
+       "consulta": "2026-12-10",
+       "calculo": "2026-12-01",
+       "desde": "2026-12-01",
+       "hasta": "2027-06-01"
       }
      ]
     },
@@ -3580,7 +3591,18 @@
      ]
     }
    ],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "CAT 187.0 % promedio sin IVA, cálculo del 01-05-2026, vigente hasta el 01-11-2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el CAT con cálculo del 01-12-2026 (Relectura del 11-12-2026 con el lector web de Claude).",
+     "fuentes": [
+      {
+       "f": 90,
+       "consulta": "2026-10-12"
+      }
+     ]
+    }
+   ],
    "alertas": [],
    "conflictoCat": false,
    "enlaceOficial": "https://www.klar.mx/credito",
@@ -3626,7 +3648,7 @@
      "fuentes": [
       {
        "f": 95,
-       "consulta": "2026-10-12",
+       "consulta": "2026-12-11",
        "calculo": "2026-07-01",
        "desde": "2026-07-01",
        "hasta": "2026-12-31"
@@ -3829,7 +3851,7 @@
       "tipo": "conflicto",
       "etiqueta": "Vigencia inconsistente"
      },
-     "nota": "Rango temporal inconsistente con cálculo 13-ago-2026. No se corrige el año ni se infiere febrero 2027. Fechas normalizadas null; CAT no etiquetado vigente.",
+     "nota": "Rango temporal inconsistente con cálculo 13-ago-2026. No se corrige el año ni se infiere febrero 2027. Sin fechas normalizadas; CAT no etiquetado vigente.",
      "limites": [
       "Ponderado; escenario numérico completo ND.",
       "Vigencia literal en la fuente: «del 8 de octubre al 9 de febrero de 2026»."
@@ -4236,18 +4258,9 @@
      "fuentes": [
       {
        "f": 106,
-       "consulta": "2026-10-12",
+       "consulta": "2026-11-30",
        "calculo": "2026-08-28",
        "hasta": "2027-02-28"
-      },
-      {
-       "f": 107,
-       "consulta": "2026-10-12",
-       "emision": "2026-09 (día ND)"
-      },
-      {
-       "f": 108,
-       "consulta": "2026-10-12"
       }
      ]
     },
@@ -4263,11 +4276,11 @@
      "nota": "No desglosan monto, plazo, patrón de disposición ni pagos del cálculo. Es informativo; no simularlo como costo individual.",
      "fuentes": [
       {
-       "f": 109,
+       "f": 107,
        "consulta": "2026-10-12"
       },
       {
-       "f": 107,
+       "f": 108,
        "consulta": "2026-10-12",
        "emision": "2026-09 (día ND)"
       }
@@ -4287,7 +4300,7 @@
      "nota": "Se asigna por evaluación crediticia; sujeta a aprobación.",
      "fuentes": [
       {
-       "f": 110,
+       "f": 109,
        "consulta": "2026-10-12",
        "calculo": "2026-08-28",
        "hasta": "2027-02-28"
@@ -4306,7 +4319,7 @@
      "nota": "Tasa individual en carátula; rango no publicado en documentos consultados.",
      "fuentes": [
       {
-       "f": 111,
+       "f": 110,
        "consulta": "2026-10-12"
       }
      ]
@@ -4323,16 +4336,16 @@
      "nota": "Sin rango público verificado; banco determina monto y lo notifica en carátula.",
      "fuentes": [
       {
-       "f": 112,
+       "f": 111,
        "consulta": "2026-10-12"
       },
       {
-       "f": 107,
+       "f": 108,
        "consulta": "2026-10-12",
        "emision": "2026-09 (día ND)"
       },
       {
-       "f": 113,
+       "f": 112,
        "consulta": "2026-10-12"
       }
      ]
@@ -4349,16 +4362,16 @@
      "nota": "No usar cifras de sitios comparadores o Ualá Argentina.",
      "fuentes": [
       {
-       "f": 112,
+       "f": 111,
        "consulta": "2026-10-12"
       },
       {
-       "f": 107,
+       "f": 108,
        "consulta": "2026-10-12",
        "emision": "2026-09 (día ND)"
       },
       {
-       "f": 113,
+       "f": 112,
        "consulta": "2026-10-12"
       }
      ]
@@ -4394,7 +4407,7 @@
      "nota": "Un año desde firma de solicitud y autorización; prórroga automática anual. No es plazo universal de amortización.",
      "fuentes": [
       {
-       "f": 114,
+       "f": 113,
        "consulta": "2026-10-12"
       }
      ]
@@ -4411,7 +4424,7 @@
      "nota": "Pago y fecha límite individualizados; diferimientos dependen de oferta.",
      "fuentes": [
       {
-       "f": 115,
+       "f": 114,
        "consulta": "2026-10-12"
       }
      ]
@@ -4429,7 +4442,7 @@
      },
      "fuentes": [
       {
-       "f": 116,
+       "f": 115,
        "consulta": "2026-10-12"
       }
      ]
@@ -4447,7 +4460,7 @@
      },
      "fuentes": [
       {
-       "f": 117,
+       "f": 116,
        "consulta": "2026-10-12"
       }
      ]
@@ -4465,7 +4478,7 @@
      },
      "fuentes": [
       {
-       "f": 118,
+       "f": 117,
        "consulta": "2026-10-12"
       }
      ]
@@ -4483,7 +4496,7 @@
      },
      "fuentes": [
       {
-       "f": 118,
+       "f": 117,
        "consulta": "2026-10-12"
       }
      ]
@@ -4502,7 +4515,7 @@
      "nota": "Cajero de terceros puede cobrar tarifa adicional; importe ND.",
      "fuentes": [
       {
-       "f": 118,
+       "f": 117,
        "consulta": "2026-10-12"
       }
      ]
@@ -4520,7 +4533,7 @@
      },
      "fuentes": [
       {
-       "f": 118,
+       "f": 117,
        "consulta": "2026-10-12"
       }
      ]
@@ -4538,7 +4551,7 @@
      },
      "fuentes": [
       {
-       "f": 119,
+       "f": 118,
        "consulta": "2026-10-12"
       }
      ]
@@ -4556,7 +4569,7 @@
      },
      "fuentes": [
       {
-       "f": 120,
+       "f": 119,
        "consulta": "2026-10-12"
       }
      ]
@@ -4575,7 +4588,7 @@
      "nota": "FAQ lo condiciona a por el momento; sin vigencia publicada.",
      "fuentes": [
       {
-       "f": 121,
+       "f": 120,
        "consulta": "2026-10-12"
       }
      ]
@@ -4592,7 +4605,7 @@
      "nota": "Puede cobrar tarifa; no equivale a retiro totalmente gratuito.",
      "fuentes": [
       {
-       "f": 122,
+       "f": 121,
        "consulta": "2026-10-12"
       }
      ]
@@ -4617,7 +4630,7 @@
      },
      "fuentes": [
       {
-       "f": 123,
+       "f": 122,
        "consulta": "2026-10-12"
       }
      ]
@@ -4638,7 +4651,7 @@
      "nota": "Documento aún enlazado, versión septiembre 2025 sin caducidad publicada; folleto septiembre 2026 menciona RFC/datos fiscales.",
      "fuentes": [
       {
-       "f": 124,
+       "f": 123,
        "consulta": "2026-10-12"
       }
      ]
@@ -4656,7 +4669,7 @@
      "nota": "Redacción literal de la entidad. No reinterpretar como score mínimo, ausencia absoluta de créditos o garantía de aprobación; difiere de formulación genérica de folleto.",
      "fuentes": [
       {
-       "f": 125,
+       "f": 124,
        "consulta": "2026-10-12"
       }
      ]
@@ -4674,7 +4687,7 @@
      },
      "fuentes": [
       {
-       "f": 123,
+       "f": 122,
        "consulta": "2026-10-12"
       }
      ]
@@ -4692,7 +4705,7 @@
      },
      "fuentes": [
       {
-       "f": 123,
+       "f": 122,
        "consulta": "2026-10-12"
       }
      ]
@@ -4709,7 +4722,7 @@
      },
      "fuentes": [
       {
-       "f": 126,
+       "f": 125,
        "consulta": "2026-10-12"
       }
      ]
@@ -4726,7 +4739,7 @@
      "nota": "No publica monto; exige capacidad de pago.",
      "fuentes": [
       {
-       "f": 123,
+       "f": 122,
        "consulta": "2026-10-12"
       }
      ]
@@ -4743,7 +4756,7 @@
      "nota": "Buen historial, sin puntuación mínima publicada.",
      "fuentes": [
       {
-       "f": 123,
+       "f": 122,
        "consulta": "2026-10-12"
       }
      ]
@@ -4760,7 +4773,7 @@
      "nota": "Variante elegida ordinaria. No heredar depósito de tarjeta garantizada, regulada por capítulo distinto.",
      "fuentes": [
       {
-       "f": 127,
+       "f": 126,
        "consulta": "2026-10-12"
       }
      ]
@@ -4779,7 +4792,7 @@
      "nota": "No se especifica periodicidad; no convertir a límite diario.",
      "fuentes": [
       {
-       "f": 122,
+       "f": 121,
        "consulta": "2026-10-12"
       }
      ]
@@ -4801,7 +4814,7 @@
      "nota": "Productos separados; no combinar CAT ni tasas.",
      "fuentes": [
       {
-       "f": 128,
+       "f": 127,
        "consulta": "2026-10-12"
       }
      ]
@@ -4812,16 +4825,16 @@
      "texto": "FAQ exige ausencia de deudas registradas en 24 meses; folleto sólo expresa buen historial/capacidad. Documento de requisitos más viejo añade CURP y constancia fiscal.",
      "fuentes": [
       {
-       "f": 129,
+       "f": 128,
        "consulta": "2026-10-12"
       },
       {
-       "f": 107,
+       "f": 108,
        "consulta": "2026-10-12",
        "emision": "2026-09 (día ND)"
       },
       {
-       "f": 130,
+       "f": 129,
        "consulta": "2026-10-12",
        "emision": "2025-09 (día ND)"
       }
@@ -4833,7 +4846,7 @@
      "texto": "CAT: 167.4 %; Tasa fija anual promedio: 101.67 %",
      "fuentes": [
       {
-       "f": 131,
+       "f": 130,
        "consulta": "2026-10-12",
        "calculo": "2026-03-04",
        "hasta": "2026-08-31"
@@ -4876,22 +4889,23 @@
      "clave": "cat",
      "etiqueta": "CAT publicado",
      "grupo": "indicadores",
-     "valor": "40.6 % (promedio, sin IVA)",
-     "numero": 40.6,
+     "valor": "40.3 % (promedio, sin IVA)",
+     "numero": 40.3,
      "estado": {
       "codigo": "vigente_al_corte",
       "tipo": "verificado",
       "etiqueta": "Vigente al corte"
      },
+     "nota": "«Tasa Variable» (lectura delegada del 10-11-2026; esta sesión no reabrió la URL).",
      "limites": [
       "No se divulgaron monto, plazo ni escenario completo en el bloque consultado; no reproducir como cotización individual."
      ],
      "fuentes": [
       {
-       "f": 132,
-       "consulta": "2026-10-12",
-       "calculo": "2026-04-30",
-       "hasta": "2026-10-30"
+       "f": 131,
+       "consulta": "2026-12-10",
+       "calculo": "2026-08-31",
+       "hasta": "2027-02-28"
       }
      ]
     },
@@ -4901,7 +4915,7 @@
      "grupo": "indicadores",
      "valor": [
       "Tipo: variable",
-      "Promedio ponderado anual: 34.2 %",
+      "Promedio ponderado anual: 34.1 %",
       "IVA: N/D",
       "Fórmula mínima: TIIE de fondeo compuesta por adelantado a 28 días + 27 puntos porcentuales",
       "Fórmula máxima: Misma TIIE + 42 puntos porcentuales"
@@ -4911,9 +4925,14 @@
       "tipo": "observado",
       "etiqueta": "Sin vigencia publicada"
      },
+     "nota": "Tipo y promedio ponderado: https://recompensas.banregio.com/ (cálculo al 31-08-2026, oferta al 28-02-2027; lectura delegada del 10-11-2026; esta sesión no reabrió la URL). Fórmulas mínima/máxima e IVA: folleto PDF consultado el 12-10-2026, sin vigencia explícita.",
      "fuentes": [
       {
-       "f": 133,
+       "f": 131,
+       "consulta": "2026-11-10"
+      },
+      {
+       "f": 132,
        "consulta": "2026-10-12"
       }
      ]
@@ -4929,9 +4948,14 @@
       "tipo": "observado",
       "etiqueta": "Sin vigencia publicada"
      },
+     "nota": "La página de recompensas confirma «comisión anual $0 Sin IVA» (lectura delegada del 10-11-2026; esta sesión no reabrió la URL).",
      "fuentes": [
       {
-       "f": 132,
+       "f": 131,
+       "consulta": "2026-11-10"
+      },
+      {
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
@@ -4954,7 +4978,7 @@
      "nota": "Comisiones de cajeros de otros bancos pueden agregarse.",
      "fuentes": [
       {
-       "f": 133,
+       "f": 132,
        "consulta": "2026-10-12"
       }
      ]
@@ -4976,7 +5000,7 @@
      },
      "fuentes": [
       {
-       "f": 132,
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
@@ -4993,7 +5017,7 @@
      "nota": "No se divulga rango de línea de crédito general.",
      "fuentes": [
       {
-       "f": 132,
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
@@ -5010,7 +5034,7 @@
      "nota": "No convertir diferimiento de hasta 24 meses en plazo de toda la tarjeta.",
      "fuentes": [
       {
-       "f": 132,
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
@@ -5028,10 +5052,14 @@
       "tipo": "observado",
       "etiqueta": "Sin vigencia publicada"
      },
-     "nota": "Sujeto a términos del programa; no se calculó valor neto.",
+     "nota": "Sujeto a términos del programa; no se calculó valor neto. La página de recompensas confirma 1 % física y 2 % en compras en línea con la virtual (lectura delegada del 10-11-2026; esta sesión no reabrió la URL).",
      "fuentes": [
       {
-       "f": 132,
+       "f": 131,
+       "consulta": "2026-11-10"
+      },
+      {
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
@@ -5048,14 +5076,37 @@
      },
      "fuentes": [
       {
-       "f": 132,
+       "f": 133,
        "consulta": "2026-10-12"
       }
      ]
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "CAT 40.6 % promedio sin IVA, cálculo del 30-04-2026, vigente hasta el 30-10-2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el CAT con cálculo del 31-08-2026.",
+     "fuentes": [
+      {
+       "f": 133,
+       "consulta": "2026-10-12",
+       "calculo": "2026-04-30",
+       "hasta": "2026-10-30"
+      }
+     ]
+    },
+    {
+     "texto": "Tasa promedio ponderada anual 34.2 % (folleto PDF consultado el 12-10-2026).",
+     "nota": "Sustituida por 34.1 % (cálculo del 31-08-2026).",
+     "fuentes": [
+      {
+       "f": 132,
+       "consulta": "2026-10-12"
+      }
+     ]
+    }
+   ],
    "alertas": [
     "Los requisitos públicos no implican aprobación. ND no equivale a cero ni a rechazo."
    ],
@@ -5063,6 +5114,19 @@
    "enlaceOficial": "https://www.banregio.com/personas/tarjetas/banregio.php",
    "motivoExclusion": null,
    "decisionEditorial": null,
+   "actualizacion": {
+    "campos": [
+     "cat",
+     "tasa",
+     "anualidad",
+     "beneficios"
+    ],
+    "calculo": "2026-08-31",
+    "vigenteHasta": "2027-02-28",
+    "calculoAnterior": "2026-04-30",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
    "estadoUso": "CAT con vigencia al corte; conserva escenarios y alertas",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "banco",
@@ -7902,10 +7966,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -7923,10 +7987,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -7944,10 +8008,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -7965,10 +8029,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -7986,10 +8050,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -8026,10 +8090,10 @@
      "fuentes": [
       {
        "f": 173,
-       "consulta": "2026-10-12",
-       "desde": "2026-10-07",
-       "hasta": "2026-11-07",
-       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+       "consulta": "2026-11-10",
+       "desde": "2026-11-05",
+       "hasta": "2026-12-07",
+       "vigenciaTexto": "Depósitos a plazo: la tabla dice calculado del 5 de noviembre al 7 de diciembre de 2026; no hay día único de cálculo. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -8142,9 +8206,23 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "Tasa 6.2 %, GAT nominal 6.42 % y GAT real 2.25 % con la tabla calculada del 7 de octubre al 7 de noviembre de 2026 (consulta del 12-10-2026).",
+     "nota": "Vigencia anterior vencida; las cifras de la tabla nueva son iguales.",
+     "fuentes": [
+      {
+       "f": 173,
+       "consulta": "2026-10-12",
+       "desde": "2026-10-07",
+       "hasta": "2026-11-07",
+       "vigenciaTexto": "Depósitos a plazo: el sitio dice calculado del 7 octubre al 7 noviembre 2026; no hay día único de cálculo"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "Tabla vigente de octubre prevalece para esta observación; pie de página de marzo 2026 vencido se excluye.",
+    "Tabla de Depósitos a Plazo, segmento Light, calculada del 5 de noviembre al 7 de diciembre de 2026.",
     "Tasas Plus/Platino y promociones a 365 días requieren otro perfil; no se mezclan con Light.",
     "No se comprobó situación prudencial actual ni NICAP; regulación no equivale a ausencia de riesgo."
    ],
@@ -8152,6 +8230,26 @@
    "enlaceOficial": "https://www.klar.mx/gat/",
    "motivoExclusion": null,
    "decisionEditorial": null,
+   "actualizacion": {
+    "campos": [
+     "tasa_anual",
+     "gat_nominal",
+     "gat_real",
+     "plazo",
+     "monto_ejemplo_gat",
+     "segmento"
+    ],
+    "vigencia": {
+     "desde": "2026-11-05",
+     "hasta": "2026-12-07"
+    },
+    "vigenciaAnterior": {
+     "desde": "2026-10-07",
+     "hasta": "2026-11-07"
+    },
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
    "estadoUso": "Ficha informativa; usar exclusivamente campos habilitados y respetar retenciones, ND y escenarios",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "sofipo",
@@ -8755,8 +8853,8 @@
      "clave": "tasa_observada",
      "etiqueta": "Tasa observada",
      "grupo": "indicadores",
-     "valor": "6.09 % anual bruto",
-     "numero": 6.09,
+     "valor": "6.2 % anual bruto",
+     "numero": 6.2,
      "estado": {
       "codigo": "instantanea_fechada",
       "tipo": "verificado",
@@ -8766,9 +8864,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-10-12",
-       "corte": "2026-10-12",
-       "vigenciaTexto": "Instantánea del 12 octubre 2026; no es cotización futura ni promesa de reinversión"
+       "consulta": "2026-12-03",
+       "corte": "2026-12-03",
+       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8785,9 +8883,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-10-12",
-       "corte": "2026-10-12",
-       "vigenciaTexto": "Instantánea del 12 octubre 2026; no es cotización futura ni promesa de reinversión"
+       "consulta": "2026-12-03",
+       "corte": "2026-12-03",
+       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8806,9 +8904,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-10-12",
-       "corte": "2026-10-12",
-       "vigenciaTexto": "Instantánea del 12 octubre 2026; no es cotización futura ni promesa de reinversión"
+       "consulta": "2026-12-03",
+       "corte": "2026-12-03",
+       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8836,10 +8934,10 @@
      "etiqueta": "Tasas de otros plazos",
      "grupo": "indicadores",
      "valor": [
-      "3: 7 meses",
-      "6: 7 meses",
-      "1 año: 7.44",
-      "2: 8 años"
+      "3 meses: 6.48 % anual bruto",
+      "6 meses: 6.65 % anual bruto",
+      "1 año: 6.88 % anual bruto",
+      "2 años: 7.77 % anual bruto"
      ],
      "estado": {
       "codigo": "instantanea_fechada",
@@ -8850,9 +8948,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-10-12",
-       "corte": "2026-10-12",
-       "vigenciaTexto": "Instantánea del 12 octubre 2026; no es cotización futura ni promesa de reinversión"
+       "consulta": "2026-12-03",
+       "corte": "2026-12-03",
+       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8976,13 +9074,26 @@
    "discrepancias": [],
    "historial": [],
    "alertas": [
-    "Instantánea al 12 octubre, no tasa garantizada para una operación posterior.",
+    "Tasas y precio de la tabla oficial del 3 de diciembre de 2026; no es tasa garantizada para una operación posterior.",
     "No simular reinversión por un año a la misma tasa sin supuesto explícito."
    ],
    "conflictoCat": false,
    "enlaceOficial": "https://www.cetesdirecto.com/sites/portal/productos.cetesdirecto",
    "motivoExclusion": null,
    "decisionEditorial": null,
+   "actualizacion": {
+    "campos": [
+     "tasa_observada",
+     "plazo_tabla",
+     "precio_indicativo",
+     "otras_tasas_por_plazo"
+    ],
+    "fechaTabla": "2026-12-03",
+    "revisado": "2026-12-03",
+    "fechaSubasta": null,
+    "corteAnterior": "2026-10-12",
+    "verificacion": "Lectura delegada del 2026-12-03, corroborada en vivo por Gemini el 2026-12-05 en cetesdirecto; autorizada por Ángel el 2026-12-05; evidencia en data/cetes/lecturas/2026-12-03.json."
+   },
    "estadoUso": "Ficha informativa; usar exclusivamente campos habilitados y respetar retenciones, ND y escenarios",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "valores",
@@ -11081,22 +11192,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "7.72 %",
-     "numero": 7.72,
+     "valor": "7.73 %",
+     "numero": 7.73,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -11128,9 +11238,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -11274,9 +11384,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 7.72 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -11285,7 +11410,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -11355,22 +11489,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "8.35 %",
-     "numero": 8.35,
+     "valor": "8.4 %",
+     "numero": 8.4,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -11402,9 +11535,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -11548,9 +11681,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 8.35 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -11559,7 +11707,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -11629,22 +11786,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "7.51 %",
-     "numero": 7.51,
+     "valor": "7.58 %",
+     "numero": 7.58,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -11676,9 +11832,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -11822,9 +11978,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 7.51 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -11833,7 +12004,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -11903,22 +12083,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "8.91 %",
-     "numero": 8.91,
+     "valor": "8.92 %",
+     "numero": 8.92,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -11950,9 +12129,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -12096,9 +12275,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 8.91 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -12107,7 +12301,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -12177,22 +12380,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "8.66 %",
-     "numero": 8.66,
+     "valor": "8.73 %",
+     "numero": 8.73,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -12224,9 +12426,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -12370,9 +12572,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 8.66 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -12381,7 +12598,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -12451,22 +12677,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "7.62 %",
-     "numero": 7.62,
+     "valor": "7.59 %",
+     "numero": 7.59,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -12498,9 +12723,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -12644,9 +12869,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 7.62 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -12655,7 +12895,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -12725,22 +12974,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "8.09 %",
-     "numero": 8.09,
+     "valor": "8.14 %",
+     "numero": 8.14,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -12772,9 +13020,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -12918,9 +13166,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 8.09 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -12929,7 +13192,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -12999,22 +13271,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "9.55 %",
-     "numero": 9.55,
+     "valor": "9.56 %",
+     "numero": 9.56,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -13046,9 +13317,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -13192,9 +13463,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 9.55 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -13203,7 +13489,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -13273,22 +13568,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "9.02 %",
-     "numero": 9.02,
+     "valor": "9.04 %",
+     "numero": 9.04,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -13320,9 +13614,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -13466,9 +13760,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 9.02 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -13477,7 +13786,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -13547,22 +13865,21 @@
      "clave": "irn",
      "etiqueta": "Indicador de Rendimiento Neto (IRN)",
      "grupo": "indicadores",
-     "valor": "8.93 %",
-     "numero": 8.93,
+     "valor": "8.98 %",
+     "numero": 8.98,
      "estado": {
       "codigo": "historico_misma_cohorte_corte",
       "tipo": "verificado",
       "etiqueta": "Histórico del mismo corte"
      },
-     "nota": "Agosto de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
+     "nota": "Septiembre de 2026, cifras preliminares. Comparar sólo SB 90–94 del mismo corte y metodología. No es rendimiento futuro garantizado.",
      "fuentes": [
       {
        "f": 207,
-       "consulta": "2026-10-12",
-       "corte": "2026-08",
-       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
-       "publicacion": "2026-09-15",
-       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+       "consulta": "2026-11-10",
+       "corte": "2026-09",
+       "corteNota": "La fuente identifica septiembre de 2026, sin día de cierre expreso.",
+       "vigenciaTexto": "Último corte visible: septiembre 2026; cifras preliminares; indicador histórico. Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
       }
      ]
     },
@@ -13594,9 +13911,9 @@
      "etiqueta": "Ponderación del IRN",
      "grupo": "indicadores",
      "valor": [
-      "10 años peso: 50",
-      "5 años peso: 30",
-      "3 años peso: 20"
+      "10 años peso: 50 %",
+      "5 años peso: 30 %",
+      "3 años peso: 20 %"
      ],
      "estado": {
       "codigo": "observado",
@@ -13740,9 +14057,24 @@
     }
    ],
    "discrepancias": [],
-   "historial": [],
+   "historial": [
+    {
+     "texto": "IRN 8.93 % con corte de agosto de 2026 (consulta del 12-10-2026).",
+     "nota": "Sustituido por el corte de septiembre de 2026.",
+     "fuentes": [
+      {
+       "f": 207,
+       "consulta": "2026-10-12",
+       "corte": "2026-08",
+       "corteNota": "La fuente identifica agosto de 2026, sin día de cierre expreso.",
+       "publicacion": "2026-09-15",
+       "vigenciaTexto": "Último corte visible: agosto 2026; cifras preliminares; indicador histórico"
+      }
+     ]
+    }
+   ],
    "alertas": [
-    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94, agosto de 2026; no otras cohortes ni periodos.",
+    "La categoría cubre las diez administradoras que figuran en la tabla de CONSAR para SB 90–94. IRN con corte de septiembre de 2026 (cifras preliminares); comisiones con corte de agosto de 2026. No otras cohortes ni periodos.",
     "No recomendar traspaso sólo por un corte de IRN.",
     "IRN histórico, no tasa garantizada; no restar otra vez la comisión del indicador neto.",
     "Servicios, elegibilidad y régimen individual requieren revisión adicional."
@@ -13751,7 +14083,16 @@
    "enlaceOficial": "https://www.consar.gob.mx/gobmx/aplicativo/siset/Series.aspx?cd=212",
    "motivoExclusion": null,
    "decisionEditorial": null,
-   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-08",
+   "actualizacion": {
+    "campos": [
+     "irn"
+    ],
+    "corte": "2026-09",
+    "corteAnterior": "2026-08",
+    "revisado": "2026-11-10",
+    "procedencia": "Lectura delegada del 10-11-2026 (transcripción aportada por el equipo de MiLana; esta sesión no reabrió la URL)."
+   },
+   "estadoUso": "Comparación histórica IRN solo misma cohorte SB 90–94 y corte mensual 2026-09",
    "ofertaIndividualVerificada": false,
    "tipoEntidadClase": "afore",
    "relacionComercial": null,
@@ -14330,23 +14671,18 @@
   {
    "titulo": "Costos y comisiones Ualá Sep/2026-V2",
    "url": "https://assets.ctfassets.net/6n252fx9hkkr/4TJna9QS6q4PeQDt2SJtg3/a12745ac70c5a027cf3b94fa3298d259/Tabla_de_comisiones_y_rendimientos_VSep2.pdf",
-   "localizador": "Tarifario p. 2; folleto p. 3; pie CAT página",
-   "acceso": "verificado"
-  },
-  {
-   "titulo": "Folleto Tarjeta de Crédito Ualá Sep/2026-V2",
-   "url": "https://assets.ctfassets.net/6n252fx9hkkr/5Ljbx58n9BYrgFznWHPotc/9fe9ba4acea452b2091e237bdccbcdee/Tarjeta_de_Cre_dito_Uala___sepV1.pdf",
-   "acceso": "verificado"
-  },
-  {
-   "titulo": "Tarjeta de crédito Ualá y preguntas frecuentes",
-   "url": "https://www.uala.mx/tarjeta-credito",
+   "localizador": "Tarifario p. 2",
    "acceso": "verificado"
   },
   {
    "titulo": "Costos y comisiones Ualá Sep/2026-V2",
    "url": "https://assets.ctfassets.net/6n252fx9hkkr/4TJna9QS6q4PeQDt2SJtg3/a12745ac70c5a027cf3b94fa3298d259/Tabla_de_comisiones_y_rendimientos_VSep2.pdf",
    "localizador": "Bloques CAT",
+   "acceso": "verificado"
+  },
+  {
+   "titulo": "Folleto Tarjeta de Crédito Ualá Sep/2026-V2",
+   "url": "https://assets.ctfassets.net/6n252fx9hkkr/5Ljbx58n9BYrgFznWHPotc/9fe9ba4acea452b2091e237bdccbcdee/Tarjeta_de_Cre_dito_Uala___sepV1.pdf",
    "acceso": "verificado"
   },
   {
@@ -14480,14 +14816,19 @@
    "acceso": "verificado"
   },
   {
-   "titulo": "Tarjeta Win Banregio",
-   "url": "https://www.banregio.com/personas/tarjetas/banregio.php",
-   "localizador": "Requisitos y Ley de Transparencia"
+   "titulo": "Banregio Recompensas: CAT Tarjeta Win",
+   "url": "https://recompensas.banregio.com/",
+   "localizador": "Costo Anual Total (CAT) Tarjeta Win Banregio"
   },
   {
    "titulo": "Folleto tarjetas de crédito Banregio",
    "url": "https://portalbanregio.s3.amazonaws.com/assets/naranja/img/Tarjetas-Credito.pdf",
    "localizador": "Páginas 3–6"
+  },
+  {
+   "titulo": "Tarjeta Win Banregio",
+   "url": "https://www.banregio.com/personas/tarjetas/banregio.php",
+   "localizador": "Requisitos y Ley de Transparencia"
   },
   {
    "titulo": "Crédito Personal Banamex",

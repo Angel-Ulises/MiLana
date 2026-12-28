@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { calcularAguinaldo, calcularISR } from '../src/lib/calculos-revisados.mjs';
+import { calcularAguinaldo, calcularAguinaldoNeto, calcularISR } from '../src/lib/calculos-revisados.mjs';
 import { calcularFiniquito2026, calcularBrutoNeto2026 } from '../src/lib/calculos-laborales-2026.mjs';
 
 const casos = JSON.parse(readFileSync('public/casos-calculadoras.json', 'utf8'));
@@ -9,6 +9,7 @@ const casos = JSON.parse(readFileSync('public/casos-calculadoras.json', 'utf8'))
 function ejecutar(v) {
   switch (v.tipo) {
     case 'aguinaldo': return calcularAguinaldo(v.argumentos);
+    case 'aguinaldo-neto': return calcularAguinaldoNeto(v.argumentos);
     case 'isr': return calcularISR(v.argumentos);
     case 'finiquito': return calcularFiniquito2026(v.argumentos);
     case 'bruto-neto': return calcularBrutoNeto2026(v.argumentos);
@@ -53,4 +54,21 @@ test('los casos se publican tanto para usuarios como para rastreadores', () => {
   assert.ok(index.includes('/casos-calculadoras-2026.js'));
   assert.ok(seo.includes('public/casos-calculadoras.json'));
   assert.ok(seo.includes('data-static-case'));
+});
+
+test('R-39: el ejemplo de sueldo neto da lo mismo que la calculadora rápida con el mismo sueldo', async () => {
+  const { sbcEstimado } = await import('../src/lib/calculos-directos.mjs');
+  const caso = casos['bruto-a-neto'];
+  const bruto = String(caso.verificacion.argumentos.brutoMensual);
+  // Mismos argumentos que usa CalcBrutoNetoDirecta (src/calculadorasDirectas.jsx).
+  const calculadora = calcularBrutoNeto2026({
+    brutoMensual: bruto, ingresoGravableISR: bruto, seguridadSocial: 'imss', sbcDiario: String(sbcEstimado(bruto)),
+    diasCotizados: '30', soloMinimo: false, periodo: '2026-11', empleadorUnico: true,
+  });
+  assert.equal(caso.verificacion.argumentos.sbcDiario, String(sbcEstimado(bruto)), 'el ejemplo usa el SBC que estima la calculadora');
+  assert.ok(Math.abs(calculadora.netoDespuesISRIMSS - caso.verificacion.esperado) < 1e-6, 'neto del ejemplo = neto de la calculadora');
+  const mostrado = Object.fromEntries(caso.resultados.map((r) => [r.etiqueta, r.valor]));
+  assert.ok(Math.abs(mostrado['ISR estimado'] - calculadora.retenido) < 1e-6);
+  assert.ok(Math.abs(mostrado['Cuota obrera IMSS estimada'] - calculadora.cuotaObrera) < 1e-6);
+  assert.ok(Math.abs(mostrado['Neto después de ISR e IMSS'] - calculadora.netoDespuesISRIMSS) < 1e-6);
 });

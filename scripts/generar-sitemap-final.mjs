@@ -15,8 +15,10 @@ const rutasEstados = ['/estados', '/estados/comparar', ...estados.map(e => `/est
 const rutasFinanzas = finanzas.map(p => p.slug ? `/finanzas/${p.slug}` : '/finanzas');
 const rutasMatch = ['/finanzas/match', '/finanzas/match/metodologia', ...match.categorias.map(c => `/finanzas/match/${c.slug}`), ...match.productos.map(p => `/finanzas/match/${match.categorias.find(c => c.id === p.categoria).slug}/${p.slug}`)];
 const rutasEconomia = ['/economia', ...economia.articulos.map(a => `/economia/${a.slug}`)];
+const noindex = JSON.parse(readFileSync('src/data/noindex.json','utf8')).rutas;
 const rutas = [
   '/',
+  '/calculadoras',
   ...paginas.paginas.map(p => `/calculadoras/${p.slug}`),
   ...situaciones.map(s => `/situaciones/${s.slug}`),
   ...rutasCarreras,
@@ -38,20 +40,22 @@ const rutas = [
   '/aprende/leer-recibo-nomina',
   '/aprende/aguinaldo-bruto-neto',
   '/aprende/vacaciones-prima-vacacional',
+  '/aprende/fechas-de-pago',
+  '/aprende/jornada-2027',
   '/aprende/resico-ingresos-cobrados',
   '/aprende/pension-imss-ley-97',
   '/aprende/cat-y-gat-que-comparan',
   '/aprende/mensualidad-y-costo-del-credito',
   '/aprende/leer-fuentes-comparador-financiero',
   '/widgets',
-  '/sobre', '/metodo', '/contacto', '/privacidad', '/financiamiento'
-];
+  '/sobre', '/metodo', '/contacto', '/privacidad', '/terminos', '/financiamiento'
+].filter(r => !noindex[r]);
 const prioridad = ruta => ruta === '/' ? '1.0'
-  : ruta === '/carreras' || ruta === '/finanzas' || ruta === '/economia' || ruta === '/estados' || ruta === '/invertir' ? '0.9'
+  : ruta === '/calculadoras' || ruta === '/carreras' || ruta === '/finanzas' || ruta === '/economia' || ruta === '/estados' || ruta === '/invertir' ? '0.9'
   : ruta.startsWith('/calculadoras/') || ruta.startsWith('/situaciones/') || ruta.startsWith('/carreras/') || ruta.startsWith('/estados/') || ruta.startsWith('/finanzas/') || ruta.startsWith('/economia/') ? '0.9'
   : ruta.startsWith('/aprende') ? '0.8'
   : ruta === '/widgets' ? '0.6' : '0.5';
 const frecuencia = ruta => ruta === '/' || ruta.startsWith('/economia') ? 'weekly' : 'monthly';
 const xml = rutas.map(r => `  <url>\n    <loc>${origen}${r === '/' ? '/' : r}</loc>\n    <changefreq>${frecuencia(r)}</changefreq>\n    <priority>${prioridad(r)}</priority>\n  </url>`).join('\n');
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
-console.log(`sitemap final: ${rutas.length} URLs, sin lastmod artificial`);
+console.log(`sitemap final: ${rutas.length} URLs, sin lastmod artificial; ${Object.keys(noindex).length} páginas noindex fuera`);

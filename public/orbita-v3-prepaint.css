@@ -1,8 +1,8 @@
 /* Órbita V4 · geometría crítica antes del runtime. Solo layout; no datos ni AdSense. */
 html.ml-orbita-enabled,html.ml-orbita-enabled body{max-width:100%;overflow-x:clip}
 html.ml-orbita-enabled[data-orbita-section="inicio"] .hero-copy{width:100%!important;min-width:0!important}
-html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:1104px!important}
-@media(min-width:901px) and (max-width:1279px){html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:calc(55.5vw + 381px)!important}}
+html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:860px!important}
+@media(min-width:901px) and (max-width:1279px){html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:calc(9.5vw + 715px)!important}}
 @media(max-width:900px){html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:1280px!important}}
 @media(max-width:620px){html.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:870px!important}}
 @font-face{font-family:"Newsreader State Optional";font-style:normal;font-weight:600;font-display:optional;src:url(https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -46,9 +46,7 @@ html.ml-orbita-enabled[data-orbita-section="finanzas"] .orb-section-visual{min-h
   html.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-hero-media{display:block!important;position:relative!important;width:100vw!important;height:220px!important;min-height:220px!important;margin:16px 0 0 calc(50% - 50vw)!important;border-radius:0!important;box-shadow:none!important}
   html.ml-orbita-enabled[data-orbita-section="calculadoras"] body:has(.calculator-hero) .calc-intro{display:none!important}
   html.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-main{padding-top:6px!important}
-  /* Reserva exactamente el bloque Paso a paso hasta que el internal.js lo inserta. */
-  html.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-main::before{content:'';display:block;height:131px;min-height:131px}
-  html.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-main:has(> .ml-calc-assistant)::before{display:none;height:0;min-height:0}
+  /* Mejora 2026-11: sin asistente «Paso a paso»; ya no se reserva su altura. */
   .orb-runtime-reserve{width:calc(100% - 28px);margin-block:18px}
   .orb-glossary-reserve{min-height:var(--orb-glossary-reserve-m,178px)!important}
   .orb-visual-reserve{min-height:var(--orb-reserve-m,420px)!important}
@@ -76,3 +74,69 @@ html.ml-orbita-enabled :is(.ml-premium-reveal,.career-reveal,.route-reveal){opac
 
 /* Inicio en tablet: sin hueco de 56px sobre el panel crema y con margen interior para el texto. */
 @media(min-width:621px) and (max-width:900px){html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="inicio"] .hero-grid{padding-top:0!important}html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="inicio"] .hero-copy{padding:24px 22px!important;border-radius:22px}}
+/* Teléfono: la primera pregunta y «Siguiente» caben en la primera pantalla; la foto queda para tablet y escritorio. */
+@media(max-width:620px){html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-hero .calculator-hero-media{display:none!important}}
+/* Mejora 2026-11 — calculadora visible sin scroll en celular: arriba solo título y una línea. */
+@media(max-width:760px){
+  html[data-orbita-section="calculadoras"] .calculator-hero nav,
+  html[data-orbita-section="calculadoras"] .calculator-hero .calculator-hero-icon{display:none!important}
+  html[data-orbita-section="calculadoras"] .calculator-hero{padding:12px 0 6px!important;min-height:0!important}
+  html[data-orbita-section="calculadoras"] .calculator-hero h1{font-size:28px!important;line-height:1.15!important;margin:0!important}
+  html[data-orbita-section="calculadoras"] .calculator-hero .calculator-purpose{font-size:15px!important;line-height:1.4!important;margin:4px 0 0!important}
+  html[data-orbita-section="calculadoras"] .calculator-main{padding-top:4px!important}
+}
+/* Calculadoras con asistente: React pinta el formulario completo ~45ms antes de que el asistente lo reduzca
+   a una pregunta; se veían todos los campos destellar. Se oculta (conservando su espacio) hasta que el asistente
+   existe. Si el script no llegara, el formulario aparece igual a los 1.5s. Pensión no carga este archivo. */
+@keyframes orbFormReveal{to{visibility:visible}}
+html.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-main:not(:has(> .ml-calc-assistant)) > form > :not(p:first-child){visibility:hidden;animation:orbFormReveal 0s linear 1.5s forwards}
+/* Inicio: las listas estáticas para buscadores se veían ~100ms bajo el hero antes de que React las reemplazara.
+   Conservan su espacio; si el arranque falla (aviso de error) vuelven a verse como respaldo. */
+html.js.ml-orbita-enabled #root:not(:has([data-startup-error])) [data-startup-links]{visibility:hidden}
+/* Teléfono: sin la foto hay espacio; la frase de propósito va completa desde el primer pintado (antes se recortaba
+   a 2 líneas y se expandía después, lo que movía el texto y retrasaba el LCP). */
+@media(max-width:620px){html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="calculadoras"] .calculator-purpose{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}}
+/* Mejora 2026-11 — Inicio sin foto de stock: una sola columna con todas las situaciones, sin altura reservada para la imagen. */
+html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="inicio"] .hero{min-height:0!important;height:auto!important}
+html[data-orbita-section="inicio"] .hero-grid{display:block!important;min-height:0!important;max-width:880px}
+html[data-orbita-section="inicio"] .hero-media-wrap{display:none!important}
+html[data-orbita-section="inicio"] .orb-home-route-grid-todas{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+@media(min-width:621px){html[data-orbita-section="inicio"] .orb-home-route-grid-todas{grid-template-columns:1fr 1fr!important}}
+html[data-orbita-section="inicio"] .orb-home-route-temporada{border:2px solid #c2410c!important}
+.orb-home-route .orb-home-route-badge{display:inline-block!important;margin-left:8px;padding:2px 8px;border-radius:999px;background:#9a3412!important;color:#fff!important;font-size:12px!important;font-weight:700;line-height:1.4;vertical-align:middle}
+@media(min-width:901px){html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="inicio"] .hero-copy{max-width:880px!important;width:100%!important;grid-column:1/-1!important}html.ml-orbita-enabled.ml-orbita-enabled[data-orbita-section="inicio"] .hero-grid{display:block!important}}
+/* Página limpia (2026-11-14), todo el sitio: menos bloques a la vista, sin perder contenido.
+   - «En pocas palabras» (glosario) solo vive dentro del desplegable de información de las calculadoras.
+   - Inicio: fuera lo que repite las situaciones de arriba (rejilla de calculadoras, «¿No sabes por dónde
+     empezar?», rutas por tema) y la banda de confianza; quedan situaciones, buscador, seis temas y guías. */
+.orb-glossary:not([data-mas-info-cuerpo] .orb-glossary),.orb-glossary-reserve{display:none!important;min-height:0!important}
+/* Inicio V5 (2026-12): su hub (#calculadoras, #situaciones) y su banda de confianza (#fuentes) sí se muestran;
+   la regla solo sigue ocultando esos bloques fuera del Inicio V5 ([data-home-v5]). */
+html[data-orbita-section="inicio"] #calculadoras:not([data-home-v5] *),
+html[data-orbita-section="inicio"] #fuentes:not([data-home-v5] *),
+html[data-orbita-section="inicio"] #situaciones:not([data-home-v5] *),
+html[data-orbita-section="inicio"] .ml-start-strip{display:none!important}
+html[data-orbita-section="inicio"] #aprende .learn-copy>p:not(.eyebrow){display:none!important}
+/* Página limpia (2026-11-15): secciones secundarias plegadas bajo su título (public/pagina-limpia.js). */
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"]{padding-block:0!important;min-height:0!important;background:none!important;margin-block:0!important}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-nivel]{padding-block:0!important;display:block!important;min-height:0!important}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-nivel]>:not([data-pl-cabeza]){display:none!important}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-cabeza]{display:block!important;margin:0!important;padding:0!important}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-cabeza] *:not([data-pl-titulo]):not([data-pl-titulo] *):not(:has([data-pl-titulo])){display:none!important}
+[data-pl-titulo]{cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+[data-pl-titulo]::after{content:'–';flex:none;font:400 24px/1 system-ui,sans-serif;color:#5E6B78}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-titulo]{margin:0!important;padding:16px 0!important;border-top:1px solid #D9E1E8;font-size:17px!important;line-height:1.3!important;letter-spacing:0!important;font-family:inherit!important;font-weight:650!important;color:#13263B!important;max-width:none!important}
+html:is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root):is(.js,.ml-orbita-enabled,:root) [data-pl="1"][data-pl="1"][data-pl="1"] [data-pl-titulo]::after{content:'+'}
+[data-pl-titulo]:focus-visible{outline:3px solid #2D6CAA;outline-offset:3px}
+/* Herramientas de finanzas: sin tarjetas de resultado vacías antes de escribir. */
+.finance-tool-section[data-sin-datos] .finance-results{display:none!important}
+/* Página limpia (2026-11-15, segunda ronda). */
+/* Inversión: el mapa «falta dato» no aparece hasta que la persona escribe algo. */
+.investment-tool[data-sin-datos] .investment-output{display:none!important}
+/* Finanzas y ficha de estado: sin la gráfica genérica ni su hueco reservado. */
+html[data-orbita-section="finanzas"] :is(.orb-section-visual,.orb-visual-reserve),
+html[data-orbita-section="estados"]:has(.state-detail-hero) :is(.orb-section-visual,.orb-visual-reserve){display:none!important;min-height:0!important}
+/* Match por categoría: cada tarjeta muestra nombre y dato principal; lo demás está en «Ver ficha completa». */
+.match-group .match-card :is(.match-card-entity,.match-card-partial,.match-dato-secundario){display:none!important}
+/* El «siguiente paso» de una herramienta de finanzas aparece cuando ya hay un resultado. */
+body:has(:is(.finance-tool-section,.investment-tool)[data-sin-datos]) .ml-next-step-band{display:none!important}

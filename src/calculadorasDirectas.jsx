@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { calcularISR } from './lib/calculos-revisados.mjs';
-import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, minimoVacacionesLey, errorDeCampo } from './lib/calculos-laborales-2026.mjs';
+import { calcularISR, nombreMes, periodoISRVigente } from './lib/calculos-revisados.mjs';
+import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, salariosMinimosDe, minimoVacacionesLey, errorDeCampo } from './lib/calculos-laborales-2026.mjs';
 import { calcularRESICO, calcularPTUTotal, calcularVacaciones, calcularCredito, revisarPension, semanasMinimasPension, sbcEstimado, FACTOR_INTEGRACION_MINIMO } from './lib/calculos-directos.mjs';
 import ResultadoClaro, { fmtMx, fmtFecha } from './resultadoClaro.jsx';
 import {
@@ -210,11 +210,12 @@ export function CalcLiquidacionDirecta() {
 export function CalcISRDirecta() {
   const sueldo = useSueldo();
   const [minimo, setMinimo] = useState(false);
-  const mes = `2026-${String(Math.min(Math.max(new Date().getMonth() + 1, 2), 12)).padStart(2, '0')}`;
+  const { periodo, pendiente } = periodoISRVigente();
+  const minimos = salariosMinimosDe(Number(periodo.slice(0, 4))).valores;
   const c = useResultadoEstable(useMemo(() => {
     if (!sueldo.mensual) return { r: null, error: '' };
-    return intentar(() => calcularISR({ ingreso: sueldo.mensual, soloMinimo: minimo, periodo: new Date().getFullYear() === 2026 ? mes : '2026-11' }));
-  }, [sueldo.mensual, minimo, mes]));
+    return intentar(() => calcularISR({ ingreso: sueldo.mensual, soloMinimo: minimo, periodo }));
+  }, [sueldo.mensual, minimo, periodo]));
   const { r } = c;
   const errorSueldo = c.error ? 'Escribe tu sueldo con números, por ejemplo 20,000.' : '';
   useEventoResultado('isr', Boolean(c.fresco), minimo ? 'salario_minimo' : 'mensual');
@@ -222,18 +223,18 @@ export function CalcISRDirecta() {
     <Formulario>
       <CampoSueldo sueldo={sueldo} opciones={['quincena', 'mes']} placeholder="20,000" ayuda="Si parte de tu sueldo no paga impuesto (vales, por ejemplo), escribe solo la parte que sí paga." error={errorSueldo} />
       <MasOpciones texto="¿Ganas el salario mínimo? Más opciones">
-        <Casilla checked={minimo} onChange={setMinimo}>Solo gano el salario mínimo (${SALARIOS_MINIMOS_2026.general.toFixed(2)} diarios; ${SALARIOS_MINIMOS_2026.frontera.toFixed(2)} en la frontera norte)</Casilla>
+        <Casilla checked={minimo} onChange={setMinimo}>Solo gano el salario mínimo (${minimos.general.toFixed(2)} diarios; ${minimos.frontera.toFixed(2)} en la frontera norte)</Casilla>
       </MasOpciones>
       <BotonVerResultado />
     </Formulario>
-    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="isr" valoresDe={2026}
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="isr" avisoValores={pendiente ? nombreMes(periodo) : null}
       etiqueta="Te retienen de ISR al mes"
       monto={fmtMx(r.retenido)}
       linea={`Te quedan ${fmtMx(r.despuesISR)} antes de IMSS y otros descuentos.`}
       secundarios={[['ISR según la tabla', fmtMx(r.causado)], ['Subsidio al empleo', r.subsidio > 0 ? `− ${fmtMx(r.subsidio)}` : fmtMx(0)], ['ISR que te retienen', fmtMx(r.retenido)]]}
       detalle={<ul>
-        <li>Se usa la tabla mensual de ISR 2026 del SAT (Anexo 8 de la Resolución Miscelánea Fiscal).</li>
-        <li>El subsidio al empleo baja tu ISR si ganas hasta $11,492.66 al mes: hasta $535.65 (15.02% de la UMA mensual).</li>
+        <li>Valores oficiales de {nombreMes(periodo)}: tabla mensual de ISR del SAT (Anexo 8 de la Resolución Miscelánea Fiscal {periodo.slice(0, 4)}).</li>
+        <li>El subsidio al empleo baja tu ISR si ganas hasta {fmtMx(r.limiteSubsidio)} al mes: hasta {fmtMx(r.subsidioMaximo)} ({(r.tasaSubsidio * 100).toFixed(2)}% de la UMA mensual). Nunca es mayor que tu ISR ni se paga aparte.</li>
         {r.soloMinimo && <li>Si solo ganas el salario mínimo, no te retienen ISR (Ley del ISR, artículo 96).</li>}
         <li>Supone un mes completo con un solo empleador.</li>
       </ul>}
@@ -250,8 +251,10 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
   const [minimo, setMinimo] = useState(false);
   const [fronteraSbc, setFronteraSbc] = useState(false);
   const [detallado, setDetallado] = useState(false);
+  const { periodo, pendiente } = periodoISRVigente();
+  const minimos = salariosMinimosDe(Number(periodo.slice(0, 4))).valores;
   // Bloque 2 (B4): el SBC no puede ser menor al salario mínimo diario de la zona.
-  const minimoDiario = fronteraSbc ? SALARIOS_MINIMOS_2026.frontera : SALARIOS_MINIMOS_2026.general;
+  const minimoDiario = fronteraSbc ? minimos.frontera : minimos.general;
   const c = useResultadoEstable(useMemo(() => {
     const bruto = sueldo.mensual;
     if (!bruto) return { r: null, error: '' };
@@ -263,14 +266,14 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
       const sbcUsado = sbcEscrito || String(sbcEstimado(bruto));
       return { ...calcularBrutoNeto2026({
         brutoMensual: bruto, ingresoGravableISR: bruto, seguridadSocial: 'imss', sbcDiario: sbcUsado, diasCotizados: '30',
-        soloMinimo: minimo, periodo: '2026-11', empleadorUnico: true,
+        soloMinimo: minimo, periodo, empleadorUnico: true,
       }), sbcUsado };
     });
-  }, [sueldo.mensual, sbc, minimo, minimoDiario]));
+  }, [sueldo.mensual, sbc, minimo, minimoDiario, periodo]));
   const { r } = c;
   const sbcUsado = r?.sbcUsado || '';
   const m = marcador(c, {
-    sbcMinimo: { coincide: es('SBC bajo el mínimo'), armar: () => ({ error: `Tu SBC no puede ser menor al salario mínimo diario: ${fmtMx(minimoDiario)}${fronteraSbc ? ' en la frontera norte' : ` (${fmtMx(SALARIOS_MINIMOS_2026.frontera)} en la frontera norte)`}. Revisa tu recibo.`, accion: { texto: 'Ajustar al mínimo legal', onClick: () => setSbc(minimoDiario.toFixed(2)) } }) },
+    sbcMinimo: { coincide: es('SBC bajo el mínimo'), armar: () => ({ error: `Tu SBC no puede ser menor al salario mínimo diario: ${fmtMx(minimoDiario)}${fronteraSbc ? ' en la frontera norte' : ` (${fmtMx(minimos.frontera)} en la frontera norte)`}. Revisa tu recibo.`, accion: { texto: 'Ajustar al mínimo legal', onClick: () => setSbc(minimoDiario.toFixed(2)) } }) },
     sbc: { coincide: es('SBC diario'), armar: () => ({ error: 'Escribe tu SBC diario con números (por ejemplo 700.50) o déjalo vacío para estimarlo.', accion: { texto: 'Estimarlo por mí', onClick: () => setSbc('') } }) },
     sueldo: { coincide: es('Percepciones brutas del mes', 'Ingreso gravable para ISR', 'Sueldo'), armar: () => ({ error: 'Escribe tu sueldo con números, por ejemplo 20,000.' }) },
   });
@@ -291,13 +294,13 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
       {ModoDetallado && <p className="cc-mas"><button type="button" className="cc-enlace" onClick={() => setDetallado(true)}>¿Trabajas en gobierno o SEP (ISSSTE)?</button></p>}
       <BotonVerResultado />
     </Formulario>
-    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="bruto-neto" valoresDe={2026}
+    <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="bruto-neto" avisoValores={pendiente ? nombreMes(periodo) : null}
       etiqueta="Te llegan al mes aproximadamente"
       monto={fmtMx(r.netoDespuesISRSeguridadSocial)}
       linea={`De ${fmtMx(r.bruto)} se descuentan ${fmtMx(r.retenido)} de ISR y ${fmtMx(r.cuotaObrera)} de IMSS.`}
       secundarios={[['Sueldo bruto', fmtMx(r.bruto)], ['ISR', `− ${fmtMx(r.retenido)}`], ['IMSS', `− ${fmtMx(r.cuotaObrera)}`], ['Te llega (neto)', fmtMx(r.netoDespuesISRSeguridadSocial)]]}
       detalle={<ul>
-        <li>ISR con la tabla mensual 2026 del SAT y el subsidio al empleo cuando aplica.</li>
+        <li>ISR con la tabla mensual del SAT y el subsidio al empleo de {nombreMes(periodo)}, cuando aplica.</li>
         <li>IMSS: 2.375% de tu salario base de cotización por 30 días, más 0.40% de lo que pase de 3 UMA diarias.</li>
         <li>Salario base de cotización {limpiarNumero(sbc) ? 'que escribiste' : `estimado: sueldo diario × ${FACTOR_INTEGRACION_MINIMO.toFixed(4)} (aguinaldo de 15 días y prima vacacional de ley)`}: {fmtMx(Number(sbcUsado))} diarios.</li>
         <li>No incluye Infonavit, Fonacot, préstamos ni otros descuentos de tu recibo.</li>

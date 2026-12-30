@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, salariosMinimosDe } from '../lib/calculos-laborales-2026.mjs';
+import { calcularBrutoNeto2026, salariosMinimosDe } from '../lib/calculos-laborales-2026.mjs';
+import { nombreMes, periodoISRVigente } from '../lib/calculos-revisados.mjs';
 import { sbcEstimado, FACTOR_INTEGRACION_MINIMO } from '../lib/calculos-directos.mjs';
 import { guardarIngresoTemporal } from '../lib/netIncomeHandoff.js';
 import { CETES_REFERENCE } from '../data/cetes-reference.js';
@@ -32,6 +33,9 @@ const MINIMOS_AVISO = MINIMOS_HOY.anio === 2026 ? null : MINIMOS_HOY;
 const MINIMOS_PROXIMO = salariosMinimosDe(ANIO_HOY + 1);
 const SMG_ENERO = MINIMOS_PROXIMO.pendiente ? SMG_2026 : MINIMOS_PROXIMO.valores.general;
 const ZFN_ENERO = MINIMOS_PROXIMO.pendiente ? ZFN_2026 : MINIMOS_PROXIMO.valores.frontera;
+// Mes con el que calcula la vista rápida: el actual o, si faltan datos oficiales, el último completo.
+const PERIODO_HOY = periodoISRVigente();
+const MINIMOS_CALCULO = salariosMinimosDe(Number(PERIODO_HOY.periodo.slice(0, 4)));
 const UMA_2026 = PARAMS.UMA_DIARIA?.valor ?? 117.31;
 const CETES_28 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-28') || CETES_REFERENCE.products[0];
 const CETES_364 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-364') || CETES_REFERENCE.products[3];
@@ -208,7 +212,7 @@ export default function HomeV5({
   // M3 (2026-12): «salario mínimo» fija el sueldo al mínimo mensual vigente (general × 30 días) y se
   // desmarca sola si se escribe un sueldo mayor. El SBC exprés usa el factor de integración mínimo de ley,
   // igual que /calculadoras/bruto-a-neto, para que ambos den el mismo neto al centavo.
-  const minimoMensual = Math.round(SALARIOS_MINIMOS_2026.general * 30 * 100) / 100;
+  const minimoMensual = Math.round(MINIMOS_CALCULO.valores.general * 30 * 100) / 100;
   const cambiarBruto = (texto) => {
     setBrutoTexto(texto);
     const valor = Number(String(texto).replace(/[^0-9.]/g, ''));
@@ -221,7 +225,7 @@ export default function HomeV5({
     setSoloMinimo(marcado);
     if (marcado) {
       setBrutoTexto(minimoMensual.toFixed(2));
-      setNotaMinimo(`Usamos el salario mínimo general 2026: ${fmtMXNExact(SALARIOS_MINIMOS_2026.general)} diarios × 30 = ${fmtMXNExact(minimoMensual)} al mes.`);
+      setNotaMinimo(`Usamos el salario mínimo general ${MINIMOS_CALCULO.anio}: ${fmtMXNExact(MINIMOS_CALCULO.valores.general)} diarios × 30 = ${fmtMXNExact(minimoMensual)} al mes.`);
     } else {
       setNotaMinimo('');
     }
@@ -241,7 +245,7 @@ export default function HomeV5({
         sueldoBasicoISSSTE: Number(bruto.toFixed(2)),
         seguridadSocial: regimen,
         soloMinimo: Boolean(soloMinimo),
-        periodo: '2026-11',
+        periodo: PERIODO_HOY.periodo,
         empleadorUnico: true,
       });
       return { data, error: null };
@@ -501,7 +505,7 @@ export default function HomeV5({
                       <li className="ml-receipt-row">
                         <div>
                           <strong>ISR retenido {resultadoExpress.data.subsidio > 0 ? '(con subsidio)' : ''}</strong>
-                          <small>Impuesto federal calculado con tabla mensual 2026 (Art. 96 LISR).</small>
+                          <small>Impuesto federal con la tabla mensual de {nombreMes(PERIODO_HOY.periodo)} (Art. 96 LISR){PERIODO_HOY.pendiente ? ', el último mes con datos oficiales completos' : ''}.</small>
                         </div>
                         <strong>-{fmtMXNExact(resultadoExpress.data.retenido)}</strong>
                       </li>

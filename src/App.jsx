@@ -1,6 +1,6 @@
 import SiteHeader from './siteHeader.jsx';
 import Detalle, { primeraOracion } from './Detalle.jsx';
-import { calcularISR, calcularAguinaldo, calcularAguinaldoSEPEMS2026, ISR_MENSUAL_2026 } from "./lib/calculos-revisados.mjs";
+import { calcularISR, calcularAguinaldo, calcularAguinaldoSEPEMS2026, ISR_MENSUAL_2026, MESES_ISR, nombreMes, periodoISRVigente } from "./lib/calculos-revisados.mjs";
 import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026 } from "./lib/calculos-laborales-2026.mjs";
 import { useEffect, useState, useId } from "react";
 import "./design-home.css";
@@ -129,7 +129,7 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
   const [regimenAguinaldo, setRegimenAguinaldo] = useState(regimenInicial);
   const [fecha, setFecha] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState(() => periodoISRVigente().periodo);
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -150,7 +150,7 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
     } catch (err) { setError(err.message); }
   };
   return <form onSubmit={calcular} noValidate>
-    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario de febrero a diciembre de 2026, con un solo empleador.' : 'Aguinaldo bruto proyectado al cierre de 2026. Primero identifica tu régimen: en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
+    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario de febrero de 2026 a enero de 2027, con un solo empleador.' : 'Aguinaldo bruto proyectado al cierre de 2026. Primero identifica tu régimen: en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
     {!isISR && <>
       <label style={styles.fieldLabel} htmlFor="agu-regimen">Régimen / tipo de plaza</label>
       <select id="agu-regimen" value={regimenAguinaldo} onChange={e => { const v=e.target.value; editar(setRegimenAguinaldo)(v); if (['lftse','sep-basica','sep-ems'].includes(v)) setDias('40'); else if (v === 'lft') setDias('15'); }} style={styles.select}>
@@ -163,11 +163,11 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
     </>}
     <Field label={isISR ? 'Ingreso mensual gravable para ISR (MXN)' : regimenAguinaldo === 'sep-ems' ? 'Salario convencional mensual computable (MXN)' : ['lftse','sep-basica'].includes(regimenAguinaldo) ? 'Sueldo base / conceptos mensuales computables (MXN)' : 'Salario mensual fijo (MXN)'} type="number" value={importe} onChange={editar(setImporte)} help={isISR ? 'Captura la parte gravada de tus percepciones; puede ser distinta de tu sueldo bruto.' : regimenAguinaldo === 'sep-basica' ? 'SEP puede integrar conceptos específicos además del sueldo base; captura la suma mensual computable de tu nómina.' : 'No incluye incidencias ni cambios de salario.'} error={error} errorId={errorId} />
     {isISR ? <>
-      <label htmlFor="isr-periodo">Mes completo de 2026</label>
+      <label htmlFor="isr-periodo">Mes completo</label>
       <select id="isr-periodo" value={periodo} onChange={e=>editar(setPeriodo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={error ? errorId : undefined}>
-        {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={`2026-${String(i+2).padStart(2,'0')}`}>{mes}</option>)}
+        {MESES_ISR.map((mes)=><option key={mes} value={mes}>{nombreMes(mes)}</option>)}
       </select>
-      <p>Enero, nóminas parciales y pagos por separación no están incluidos.</p>
+      <p>Enero de 2026, nóminas parciales y pagos por separación no están incluidos. Febrero de 2027 se agrega cuando el INEGI publique la UMA.</p>
       <label htmlFor="isr-minimo">¿En este mes percibiste únicamente el salario mínimo general de tu zona?</label>
       <select id="isr-minimo" value={minimo} onChange={e=>editar(setMinimo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={`isr-minimo-ayuda ${error ? errorId : ''}`}>
         <option value="">Selecciona una respuesta</option><option value="si">Sí</option><option value="no">No</option>
@@ -210,7 +210,7 @@ function CalcBrutoNeto() {
   const [dias, setDias] = useState('30');
   const [sueldoBasicoISSSTE, setSueldoBasicoISSSTE] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState(() => periodoISRVigente().periodo);
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -249,9 +249,9 @@ function CalcBrutoNeto() {
         <Field label="Días cotizados en el mes" value={dias} onChange={editar(setDias)} type="number" placeholder="30" error={error} errorId={errorId} />
       </> : <Field label="Sueldo Básico mensual reportado al ISSSTE (MXN)" value={sueldoBasicoISSSTE} onChange={editar(setSueldoBasicoISSSTE)} type="number" placeholder="Ej: 25000" help="No captures aquí toda tu percepción bruta: usa el Sueldo Básico de cotización de tu recibo. MiLana aplica el tope de 10 UMA mensuales." error={error} errorId={errorId} />}
     </div>
-    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes completo de 2026</label>
+    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes completo</label>
     <select id="bn-periodo" value={periodo} onChange={e => editar(setPeriodo)(e.target.value)} style={styles.select}>
-      {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={'2026-' + String(i+2).padStart(2,'0')}>{mes}</option>)}
+      {MESES_ISR.map((mes)=><option key={mes} value={mes}>{nombreMes(mes)}</option>)}
     </select>
     <label style={styles.fieldLabel} htmlFor="bn-minimo">¿Percibiste únicamente el salario mínimo general aplicable a tu zona?</label>
     <select id="bn-minimo" value={minimo} onChange={e => editar(setMinimo)(e.target.value)} style={styles.select}>

@@ -26,5 +26,5 @@ test('R-15: el resultado avisa a la vista cuando usa valores de un año anterior
 
 test('R-15: ISR y sueldo neto declaran el año de sus valores', () => {
   const s = readFileSync('src/calculadorasDirectas.jsx', 'utf8');
-  for (const calc of ['isr', 'bruto-neto']) assert.match(s, new RegExp(`<ResultadoClaro calculadora="${calc}" valoresDe=\\{2026\\}`), calc);
+  for (const calc of ['isr', 'bruto-neto']) assert.match(s, new RegExp(`<ResultadoClaro calculadora="${calc}" avisoValores=\\{pendiente \\? nombreMes\\(periodo\\) : null\\}`), calc);
 });

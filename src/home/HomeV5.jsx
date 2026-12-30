@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { calcularBrutoNeto2026, SALARIOS_MINIMOS_2026 } from '../lib/calculos-laborales-2026.mjs';
+import { calcularBrutoNeto2026, SALARIOS_MINIMOS_2026, salariosMinimosDe } from '../lib/calculos-laborales-2026.mjs';
 import { sbcEstimado, FACTOR_INTEGRACION_MINIMO } from '../lib/calculos-directos.mjs';
 import { guardarIngresoTemporal } from '../lib/netIncomeHandoff.js';
 import { CETES_REFERENCE } from '../data/cetes-reference.js';
@@ -23,8 +23,15 @@ const fmtMXNExact = (n) =>
   }).format(Number.isFinite(n) ? n : 0);
 
 const PARAMS = regulatoryData.parametrosCompartidos?.valores || {};
-const SMG_2026 = PARAMS.SALARIO_MINIMO_GENERAL?.valor ?? 315.04;
-const ZFN_2026 = PARAMS.SALARIO_MINIMO_FRONTERA?.valor ?? 440.87;
+// El salario mínimo de la portada cambia solo el 1 de enero, según el año del reloj (ver salariosMinimosDe).
+const ANIO_HOY = new Date().getFullYear();
+const MINIMOS_HOY = salariosMinimosDe(ANIO_HOY);
+const SMG_2026 = MINIMOS_HOY.valores.general;
+const ZFN_2026 = MINIMOS_HOY.valores.frontera;
+const MINIMOS_AVISO = MINIMOS_HOY.anio === 2026 ? null : MINIMOS_HOY;
+const MINIMOS_PROXIMO = salariosMinimosDe(ANIO_HOY + 1);
+const SMG_ENERO = MINIMOS_PROXIMO.pendiente ? SMG_2026 : MINIMOS_PROXIMO.valores.general;
+const ZFN_ENERO = MINIMOS_PROXIMO.pendiente ? ZFN_2026 : MINIMOS_PROXIMO.valores.frontera;
 const UMA_2026 = PARAMS.UMA_DIARIA?.valor ?? 117.31;
 const CETES_28 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-28') || CETES_REFERENCE.products[0];
 const CETES_364 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-364') || CETES_REFERENCE.products[3];
@@ -34,18 +41,18 @@ const INDICADORES_HOY = [
     id: 'smg',
     etiqueta: 'Salario mínimo',
     valor: `$${SMG_2026.toFixed(2)}/día`,
-    fuente: 'CONASAMI / DOF 2026',
-    url: PARAMS.SALARIO_MINIMO_GENERAL?.sources?.[0]?.url || '/economia',
-    fecha: PARAMS.SALARIO_MINIMO_GENERAL?.verifiedAt || '2026-09-14',
+    fuente: `CONASAMI / DOF ${MINIMOS_HOY.anio}`,
+    url: MINIMOS_AVISO ? '/economia' : (PARAMS.SALARIO_MINIMO_GENERAL?.sources?.[0]?.url || '/economia'),
+    fecha: MINIMOS_AVISO ? `${MINIMOS_HOY.anio}-01-01` : (PARAMS.SALARIO_MINIMO_GENERAL?.verifiedAt || '2026-09-14'),
     explicacion: 'Base mínima legal en la Zona General. Sirve para revisar nómina, aguinaldo y topes exentos.',
   },
   {
     id: 'zfn',
     etiqueta: 'Frontera Norte',
     valor: `$${ZFN_2026.toFixed(2)}/día`,
-    fuente: 'CONASAMI / DOF 2026',
-    url: PARAMS.SALARIO_MINIMO_FRONTERA?.sources?.[0]?.url || '/economia',
-    fecha: PARAMS.SALARIO_MINIMO_FRONTERA?.verifiedAt || '2026-09-14',
+    fuente: `CONASAMI / DOF ${MINIMOS_HOY.anio}`,
+    url: MINIMOS_AVISO ? '/economia' : (PARAMS.SALARIO_MINIMO_FRONTERA?.sources?.[0]?.url || '/economia'),
+    fecha: MINIMOS_AVISO ? `${MINIMOS_HOY.anio}-01-01` : (PARAMS.SALARIO_MINIMO_FRONTERA?.verifiedAt || '2026-09-14'),
     explicacion: 'Salario mínimo vigente en municipios de la Zona Libre de la Frontera Norte.',
   },
   {
@@ -87,7 +94,7 @@ const ACCESOS_URGENTES = [
 ];
 
 const CALENDARIO_2026 = [
-  { fecha: '1 Ene', titulo: 'Nuevo Salario Mínimo', desc: `Aplica SMG $${SMG_2026.toFixed(2)} y ZFN $${ZFN_2026.toFixed(2)} diarios.`, href: '/calculadoras/bruto-a-neto', cta: 'Revisar sueldo' },
+  { fecha: '1 Ene', titulo: 'Nuevo Salario Mínimo', desc: `Aplica SMG $${SMG_ENERO.toFixed(2)} y ZFN $${ZFN_ENERO.toFixed(2)} diarios.`, href: '/calculadoras/bruto-a-neto', cta: 'Revisar sueldo' },
   { fecha: '1 Feb', titulo: 'Actualización de UMA', desc: `Entra en vigor UMA $${UMA_2026.toFixed(2)} para topes exentos de ISR e IMSS.`, href: '/calculadoras/isr', cta: 'Calcular ISR' },
   { fecha: 'Abril', titulo: 'Declaración Anual SAT', desc: 'Personas físicas revisan saldo a favor y deducciones personales.', href: '/calculadoras/resico', cta: 'Ver impuestos' },
   { fecha: 'May–Jun', titulo: 'Reparto de utilidades (PTU)', desc: 'Límite 30 de mayo (empresas) y 29 de junio (patrón persona física).', href: '/calculadoras/ptu', cta: 'Estimar PTU' },
@@ -140,7 +147,7 @@ export function SiteFooterV5() {
               Dinero claro para decidir mejor. Calculadoras laborales, fiscales y de finanzas personales para México con alcance y fuentes oficiales visibles.
             </p>
             <p className="ml-v5-num" style={{ margin: 0, fontSize: '12px', color: '#94A3B8' }}>
-              Parámetros 2026: SMG ${SMG_2026.toFixed(2)} · ZFN ${ZFN_2026.toFixed(2)} · UMA ${UMA_2026.toFixed(2)} · CETES 28d {CETES_28.grossAnnualRatePct.toFixed(2)}%
+              Parámetros: SMG {MINIMOS_HOY.anio} ${SMG_2026.toFixed(2)} · ZFN ${ZFN_2026.toFixed(2)} · UMA ${UMA_2026.toFixed(2)} · CETES 28d {CETES_28.grossAnnualRatePct.toFixed(2)}%
             </p>
           </div>
           <div>

@@ -17,7 +17,7 @@ test('Comparar estados prioriza cifras principales y conserva empleo y vivienda 
  assert.equal((code.match(/className="sc-more-dimensions"/g)||[]).length,2);
  assert.match(code,/Explorar empleo e informalidad/);
  assert.match(code,/Explorar vivienda/);
- for(const token of ['Ingreso profesional promedio mensual','Profesionistas ocupados','Participación económica','Desocupación','Informalidad laboral','Subocupación','Trabajo asalariado','Condiciones críticas','Mediana de avalúo','Promedio de avalúo','Apreciación interanual 2026-II','sin declarar ganador','precisión engañosa'])assert.ok(code.includes(token),token);
+ for(const token of ['Ingreso profesional promedio mensual','Profesionistas ocupados','Participación económica','Desocupación','Informalidad laboral','Subocupación','Trabajo asalariado','Condiciones críticas','Mediana de avalúo','Promedio de avalúo','Apreciación interanual ${viviendaData.trimestreCorto}','sin declarar ganador','precisión engañosa'])assert.ok(code.includes(token),token);
  assert.match(code,/className="sc-differences"/);
  assert.match(code,/className="sc-rules"/);
  assert.match(readFileSync('src/state-compare.css','utf8'),/\.sc-more-dimensions>summary:focus-visible/);

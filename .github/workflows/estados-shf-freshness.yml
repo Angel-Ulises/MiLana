@@ -56,7 +56,7 @@ jobs:
 
           - **Nuevo periodo detectado:** ${PERIOD}
           - **Página oficial:** ${SOURCE_URL}
-          - **Archivo vigente en MiLana:** \`src/data/viviendaEstados.json\` (2026-T2)
+          - **Archivo vigente en MiLana:** \`src/data/viviendaEstados.json\` (2026-T3)
           - **Acción:** localizar boletín, anexo y datos abiertos oficiales; validar fila nacional y las 32 entidades; actualizar mediante PR.
           - **Regla:** esta alerta **no cambia, no publica y no infiere cifras automáticamente**.
 

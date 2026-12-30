@@ -20,7 +20,7 @@ test('muestra las tres capas públicas sin inventar costo de vida', () => {
   assert.match(componente, /Desocupación/);
   assert.match(componente, /Informalidad/);
   assert.match(componente, /Mediana avalúo hipotecario/);
-  assert.match(componente, /Apreciación vivienda 2026-II/);
+  assert.match(componente, /Apreciación vivienda \{vivienda\.trimestreCorto\}/);
   assert.doesNotMatch(componente, /costo de vida estimado|asequibilidad|precio\/ingreso/i);
 });
 

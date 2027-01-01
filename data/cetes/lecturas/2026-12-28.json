@@ -1,0 +1,94 @@
+{
+  "fuente": "https://www.cetesdirecto.com/tablas/valores_gubernamentales/cetes.html",
+  "fechaTabla": "2026-12-28",
+  "fechaLectura": "2026-12-28",
+  "fechaSubasta": null,
+  "notaFechaSubasta": "La tabla de cetesdirecto no publica fecha de subasta y Banco de México publica la de colocación; no se infiere.",
+  "procedencia": "Lectura automática del monitor cetes-reference-watch (GitHub Actions, ejecución 52408636892, 2026-12-28T23:29:33Z). La sesión que preparó el cambio recibió HTTP 403 de cetesdirecto y tomó la lectura del registro del monitor.",
+  "plazos": [
+    {
+      "plazo": "1 mes",
+      "dias": 28,
+      "precio": 9.95,
+      "tasa": 6.35
+    },
+    {
+      "plazo": "3 meses",
+      "dias": 91,
+      "precio": 9.84,
+      "tasa": 6.5
+    },
+    {
+      "plazo": "6 meses",
+      "dias": 182,
+      "precio": 9.67,
+      "tasa": 6.7
+    },
+    {
+      "plazo": "1 año",
+      "dias": 364,
+      "precio": 9.36,
+      "tasa": 7.03
+    },
+    {
+      "plazo": "2 años",
+      "dias": 728,
+      "precio": 8.67,
+      "tasa": 7.78
+    }
+  ],
+  "cotejo": {
+    "fuente": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?sector=22&accion=consultarCuadro&idCuadro=CF107&locale=es",
+    "consultado": "2026-12-29",
+    "colocaciones": [
+      {
+        "dias": 28,
+        "fechaColocacion": "2026-12-24",
+        "plazoEnDias": 28,
+        "tasa": 6.35
+      },
+      {
+        "dias": 91,
+        "fechaColocacion": "2026-12-24",
+        "plazoEnDias": 90,
+        "tasa": 6.5
+      },
+      {
+        "dias": 182,
+        "fechaColocacion": "2026-12-24",
+        "plazoEnDias": 182,
+        "tasa": 6.7
+      },
+      {
+        "dias": 364,
+        "fechaColocacion": "2026-12-24",
+        "plazoEnDias": 350,
+        "tasa": 7.03
+      },
+      {
+        "dias": 728,
+        "fechaColocacion": "2026-12-17",
+        "plazoEnDias": 707,
+        "tasa": 7.78
+      }
+    ]
+  },
+  "autorizacion": "Ángel pidió actualizar la tabla con la subasta más reciente el 2026-12-28.",
+  "corteAnteriorEnProduccion": {
+    "fechaTabla": "2026-12-03",
+    "tasas": [
+      6.2,
+      6.48,
+      6.65,
+      6.88,
+      7.77
+    ],
+    "precios": [
+      9.95,
+      9.83,
+      9.68,
+      9.34,
+      8.65
+    ]
+  }
+}

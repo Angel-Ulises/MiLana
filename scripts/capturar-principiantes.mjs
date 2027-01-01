@@ -50,7 +50,7 @@ try {
           manifest.screenshots.push({file,viewport,description,path:await evaluate('location.pathname+location.hash')});save();
           await check(name+' sin desbordamiento','document.documentElement.scrollWidth <= innerWidth + 2');
         };
-        await capture('01-entrada','Tres preguntas existentes y acceso voluntario a la práctica.');
+        await capture('01-entrada','Tres preguntas existentes y acceso voluntario a la práctica.','.ml-decision');
         await click('.ml-practice-entry','ejemplo');
         await capture('02-ingreso','Paso 1: ingreso neto hipotético, sin pedir datos.');
         await click('.ml-practice-primary','se va');

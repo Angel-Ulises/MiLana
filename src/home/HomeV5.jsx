@@ -1,18 +1,12 @@
 import { useMemo, useState } from 'react';
-import { calcularBrutoNeto2026, SALARIOS_MINIMOS_2026 } from '../lib/calculos-laborales-2026.mjs';
+import { calcularBrutoNeto2026, salariosMinimosDe } from '../lib/calculos-laborales-2026.mjs';
+import { nombreMes, periodoISRVigente } from '../lib/calculos-revisados.mjs';
 import { sbcEstimado, FACTOR_INTEGRACION_MINIMO } from '../lib/calculos-directos.mjs';
 import { guardarIngresoTemporal } from '../lib/netIncomeHandoff.js';
-import { CETES_REFERENCE } from '../data/cetes-reference.js';
-import regulatoryData from '../data/regulatory-data.json';
+import { SUBASTA } from '../data/subasta.js';
+import { AbrirInversion } from '../planControls.jsx';
 import { SituationCard } from '../homeRoutes.jsx';
 import './home-v5.css';
-
-const fmtMXN = (n) =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    maximumFractionDigits: 0,
-  }).format(Number.isFinite(n) ? n : 0);
 
 const fmtMXNExact = (n) =>
   new Intl.NumberFormat('es-MX', {
@@ -22,113 +16,99 @@ const fmtMXNExact = (n) =>
     maximumFractionDigits: 2,
   }).format(Number.isFinite(n) ? n : 0);
 
-const PARAMS = regulatoryData.parametrosCompartidos?.valores || {};
-const SMG_2026 = PARAMS.SALARIO_MINIMO_GENERAL?.valor ?? 315.04;
-const ZFN_2026 = PARAMS.SALARIO_MINIMO_FRONTERA?.valor ?? 440.87;
-const UMA_2026 = PARAMS.UMA_DIARIA?.valor ?? 117.31;
-const CETES_28 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-28') || CETES_REFERENCE.products[0];
-const CETES_364 = CETES_REFERENCE.products.find((p) => p.id === 'cetes-364') || CETES_REFERENCE.products[3];
-
-const INDICADORES_HOY = [
-  {
-    id: 'smg',
-    etiqueta: 'Salario mínimo',
-    valor: `$${SMG_2026.toFixed(2)}/día`,
-    fuente: 'CONASAMI / DOF 2026',
-    url: PARAMS.SALARIO_MINIMO_GENERAL?.sources?.[0]?.url || '/economia',
-    fecha: PARAMS.SALARIO_MINIMO_GENERAL?.verifiedAt || '2026-09-14',
-    explicacion: 'Base mínima legal en la Zona General. Sirve para revisar nómina, aguinaldo y topes exentos.',
-  },
-  {
-    id: 'zfn',
-    etiqueta: 'Frontera Norte',
-    valor: `$${ZFN_2026.toFixed(2)}/día`,
-    fuente: 'CONASAMI / DOF 2026',
-    url: PARAMS.SALARIO_MINIMO_FRONTERA?.sources?.[0]?.url || '/economia',
-    fecha: PARAMS.SALARIO_MINIMO_FRONTERA?.verifiedAt || '2026-09-14',
-    explicacion: 'Salario mínimo vigente en municipios de la Zona Libre de la Frontera Norte.',
-  },
-  {
-    id: 'uma',
-    etiqueta: 'UMA 2026',
-    valor: `$${UMA_2026.toFixed(2)}`,
-    fuente: 'INEGI (vigente 01/02/2026)',
-    url: PARAMS.UMA_DIARIA?.sources?.[0]?.url || '/economia',
-    fecha: PARAMS.UMA_DIARIA?.verifiedAt || '2026-09-14',
-    explicacion: 'Define montos exentos de aguinaldo (30 UMAs), prima vacacional (15 UMAs), PTU y tope IMSS.',
-  },
-  {
-    id: 'cetes28',
-    etiqueta: 'CETES 28 días',
-    valor: `${CETES_28.grossAnnualRatePct.toFixed(2)}%`,
-    fuente: CETES_REFERENCE.sourceLabel,
-    url: CETES_REFERENCE.sourceUrl,
-    fecha: CETES_REFERENCE.checkedAt,
-    explicacion: 'Tasa bruta anual indicativa a 1 mes publicada por cetesdirecto (antes de ISR).',
-  },
-  {
-    id: 'cetes364',
-    etiqueta: 'CETES 1 año',
-    valor: `${CETES_364.grossAnnualRatePct.toFixed(2)}%`,
-    fuente: CETES_REFERENCE.sourceLabel,
-    url: CETES_REFERENCE.sourceUrl,
-    fecha: CETES_REFERENCE.checkedAt,
-    explicacion: 'Referencia de tasa fija anual gubernamental para comparar contra bancos y SOFIPOS.',
-  },
+// El salario mínimo de la portada cambia solo el 1 de enero, según el año del reloj (ver salariosMinimosDe).
+const ANIO_HOY = new Date().getFullYear();
+const MINIMOS_HOY = salariosMinimosDe(ANIO_HOY);
+const SMG_ACTUAL = MINIMOS_HOY.valores.general;
+const ZFN_ACTUAL = MINIMOS_HOY.valores.frontera;
+// Mes con el que calcula la vista rápida: el actual o, si faltan datos oficiales, el último completo.
+const PERIODO_HOY = periodoISRVigente();
+const MINIMOS_CALCULO = salariosMinimosDe(Number(PERIODO_HOY.periodo.slice(0, 4)));
+const actions = [
+  ['Sueldo', 'Calcular mi sueldo neto', 'De bruto a neto', '/calculadoras/bruto-a-neto'],
+  ['Gastos', 'Organizar mis gastos', 'Presupuesto y deudas', '/finanzas'],
+  ['Invertir', 'Simular una inversión', 'Proyección y rendimientos', '/invertir'],
+  ['Trabajo', 'Me despidieron', 'Liquidación', '/calculadoras/liquidacion'],
+  ['Meta', 'Quiero ahorrar', 'Meta de ahorro', '/finanzas/ahorro'],
+  ['Carrera', 'Estoy eligiendo carrera', 'Empleo y salarios', '/carreras'],
 ];
-
-const ACCESOS_URGENTES = [
-  { titulo: 'Voy a cobrar aguinaldo', sub: 'Cuánto te toca y qué parte no paga ISR', href: '/calculadoras/aguinaldo', calcId: 'aguinaldo', temporada: true },
-  { titulo: 'Me despidieron', sub: 'Liquidación: 3 meses, prima y proporcionales', href: '/calculadoras/liquidacion', calcId: 'liquidacion' },
-  { titulo: 'Renuncié o terminó mi trabajo', sub: 'Finiquito exacto antes de firmar', href: '/calculadoras/finiquito', calcId: 'finiquito' },
-  { titulo: '¿Cuánto me llega de sueldo?', sub: 'Bruto a neto con IMSS o ISSSTE 2026', href: '/calculadoras/bruto-a-neto', calcId: 'bruto-neto' },
-  { titulo: 'Vacaciones y prima vacacional', sub: 'Días por ley (Vacaciones Dignas) y pago', href: '/calculadoras/vacaciones', calcId: 'vacaciones' },
-  { titulo: 'Trabajo por mi cuenta (RESICO)', sub: 'Cálculo mensual de ISR del 1% al 2.5%', href: '/calculadoras/resico', calcId: 'resico' },
-];
-
-const CALENDARIO_2026 = [
-  { fecha: '1 Ene', titulo: 'Nuevo Salario Mínimo', desc: `Aplica SMG $${SMG_2026.toFixed(2)} y ZFN $${ZFN_2026.toFixed(2)} diarios.`, href: '/calculadoras/bruto-a-neto', cta: 'Revisar sueldo' },
-  { fecha: '1 Feb', titulo: 'Actualización de UMA', desc: `Entra en vigor UMA $${UMA_2026.toFixed(2)} para topes exentos de ISR e IMSS.`, href: '/calculadoras/isr', cta: 'Calcular ISR' },
-  { fecha: 'Abril', titulo: 'Declaración Anual SAT', desc: 'Personas físicas revisan saldo a favor y deducciones personales.', href: '/calculadoras/resico', cta: 'Ver impuestos' },
-  { fecha: 'May–Jun', titulo: 'Reparto de utilidades (PTU)', desc: 'Límite 30 de mayo (empresas) y 29 de junio (patrón persona física).', href: '/calculadoras/ptu', cta: 'Estimar PTU' },
-  { fecha: 'Antes 20 Dic', titulo: 'Pago de aguinaldo', desc: 'Mínimo 15 días de salario por año trabajado (Art. 87 LFT).', href: '/calculadoras/aguinaldo', cta: 'Calcular aguinaldo' },
-];
-
-const GLOSARIO_HUMANO = [
-  {
-    termino: 'ISR',
-    corto: 'Impuesto federal que se descuenta de tu sueldo según una tabla progresiva por rangos.',
-    profundo: 'En nómina se calcula con la tarifa mensual del Art. 96 de la LISR (Anexo 8 RMF 2026). Si ganas el salario mínimo, la ley impide retener ISR sobre ese mínimo.',
-  },
-  {
-    termino: 'UMA',
-    corto: `Unidad de referencia ($${UMA_2026.toFixed(2)} diarios en 2026) que define cuánto de tus prestaciones queda libre de impuestos.`,
-    profundo: 'Por ejemplo, el aguinaldo está exento de ISR hasta 30 UMAs y la prima vacacional hasta 15 UMAs. La publica el INEGI cada enero y entra en vigor el 1 de febrero.',
-  },
-  {
-    termino: 'RESICO',
-    corto: 'Régimen fiscal para quienes trabajan por su cuenta y facturan hasta $3.5 millones al año, con tasas de 1% a 2.5%.',
-    profundo: 'Aplica sobre ingresos efectivamente cobrados (sin deducciones para ISR). Conviene compararlo con Actividad Empresarial cuando tienes gastos deducibles altos.',
-  },
-  {
-    termino: 'PTU',
-    corto: 'Reparto del 10% de las utilidades fiscales de tu empresa entre quienes trabajaron al menos 60 días en el año.',
-    profundo: 'Tiene tope legal de 3 meses de salario o el promedio de la PTU recibida en los últimos 3 años (lo que más beneficie al trabajador, Art. 127 LFT).',
-  },
-];
-
-function abrirBuscadorOrbita() {
-  if (typeof document === 'undefined') return;
-  // Mismo disparador real que la lupa del encabezado Órbita; bajar al hub solo es el respaldo.
-  const trigger = document.querySelector('[data-orbita-search-open]');
-  if (trigger) {
-    trigger.click();
-    return;
-  }
-  const el = document.getElementById('calculadoras');
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
+const icons = {
+  Sueldo: 'M3 5h18v14H3z M6 9h2m8 6h2 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  Gastos: 'M19 8V5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h15V8H5a2 2 0 0 1-2-2 M21 11h-5a1 1 0 0 0 0 5h5z',
+  Invertir: 'M3 20V4m0 16h18M6 15l5-6 4 3 6-8m-6 0h6v6',
+  Trabajo: 'M4 7h16v13H4z M9 7V4h6v3M4 12q8 3 16 0M12 12v3',
+  Meta: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 12l8-8',
+  Carrera: 'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6M22 9v7',
+  Buscar: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  Ir: 'M4 12h15m-6-6 6 6-6 6',
+};
+function Icon({name}) {
+  return <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>;
 }
-
+const tools = [
+  ['Finiquito', 'Renuncié o terminó mi contrato', '/calculadoras/finiquito','Trabajo','Trabajo'],
+  ['Liquidación', 'Me despidieron', '/calculadoras/liquidacion','Trabajo','Trabajo'],
+  ['Aguinaldo', 'Neto de 2026 o bruto de 2027', '/calculadoras/aguinaldo','Sueldo','Trabajo'],
+  ['Vacaciones', 'Días y prima vacacional', '/calculadoras/vacaciones','Carrera','Trabajo'],
+  ['Sueldo neto', 'Descuentos de nómina', '/calculadoras/bruto-a-neto','Sueldo','Trabajo'],
+  ['ISR mensual', 'Revisar el impuesto retenido', '/calculadoras/isr','Gastos','Trabajo'],
+  ['RESICO', 'Trabajo por mi cuenta', '/calculadoras/resico','Trabajo','Trabajo'],
+  ['Utilidades (PTU)', 'Monto total a repartir', '/calculadoras/ptu','Sueldo','Trabajo'],
+  ['Infonavit', 'Ver pagos e intereses', '/calculadoras/infonavit','Gastos','Trabajo'],
+  ['Pensión IMSS', 'Edad y semanas de la Ley 97', '/calculadoras/pension-imss','Meta','Trabajo'],
+  ['Presupuesto', '¿Cuánto me queda cada mes?', '/finanzas','Gastos','Finanzas'],
+  ['Pagar una deuda', 'Simular abonos extra', '/finanzas#deuda','Sueldo','Finanzas'],
+  ['Fondo de emergencia', 'Meses que cubre mi ahorro', '/finanzas/fondo-emergencia','Meta','Finanzas'],
+  ['Meta de ahorro', 'Cuándo llegaría a mi meta', '/finanzas/ahorro','Meta','Finanzas'],
+  ['Vivienda', 'Rentar o comprar', '/finanzas/vivienda','Trabajo','Finanzas'],
+  ['Comparar productos', 'Cuentas, créditos y seguros', '/finanzas/match','Gastos','Finanzas'],
+  ['Interés compuesto', 'Proyectar mi inversión', '/invertir','Invertir','Inversión'],
+  ['CETES', 'Plazos, tasas y ganancias', '/finanzas/inversion/cetes','Sueldo','Inversión'],
+  ['Comparar inversiones', 'CETES, acciones, ETF y fondos', '/finanzas/inversion/comparar','Invertir','Inversión'],
+  ['Fondos de inversión', 'Datos de la CNBV', '/finanzas/inversion/fondos','Gastos','Inversión'],
+  ['Antes de invertir', 'Liquidez y riesgo', '/finanzas/inversion','Meta','Inversión'],
+];
+const guides = [
+  ['¿Me toca finiquito o liquidación?', '/aprende/finiquito-vs-liquidacion'],
+  ['¿Por qué me depositaron menos?', '/aprende/leer-recibo-nomina'],
+  ['¿Una mensualidad más baja me conviene?', '/aprende/mensualidad-y-costo-del-credito'],
+  ['¿Qué diferencia hay entre CAT y GAT?', '/aprende/cat-y-gat-que-comparan'],
+  ['¿Cómo reviso una oferta financiera?', '/aprende/leer-fuentes-comparador-financiero'],
+  ['¿Cómo se paga la prima vacacional?', '/aprende/vacaciones-prima-vacacional'],
+];
+const mx = n => n.toLocaleString('es-MX', {style:'currency', currency:'MXN',maximumFractionDigits:0});
+function Example() {
+  const [amount,setAmount] = useState(500);
+  return <div className="m6-photo">
+    <img src="/images/gen/inicio-768.webp" srcSet="/images/gen/inicio-480.webp 480w, /images/gen/inicio-768.webp 768w, /images/gen/inicio-1024.webp 1024w, /images/gen/inicio-1440.webp 1440w" sizes="(max-width: 760px) 95vw, 50vw" width="768" height="512" fetchpriority="high" alt="" />
+    <div className="m6-sample">
+      <div><label htmlFor="m6-amount">Si ahorro <b>{mx(amount)}</b> al mes</label><span>En un año, sin intereses</span>
+        <output htmlFor="m6-amount">{mx(amount*12)}</output>
+      </div>
+      <div className="m6-bars" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{height: (i+1)/12*(33+amount/50)+'%'}}/>)}</div>
+      <input type="range" id="m6-amount" aria-label="Ahorro mensual de ejemplo" aria-valuetext={mx(amount)+' al mes'} min="100" max="3000" step="50" value={amount} onChange={e=>setAmount(+e.target.value)} />
+      <div className="m6-cta"><span>Desliza para ajustar</span><AbrirInversion cantidad={amount}>Probar con interés</AbrirInversion></div>
+    </div>
+  </div>;
+}
+function options(items) {
+  return items.map(([key,label,desc,link])=><a key={link} className="orb-home-route" href={link}>
+    <i className={'m6-icon m6-'+key}><Icon name={key}/></i><span>{label}<small>{desc}</small></span><Icon name="Ir"/>
+  </a>);
+}
+function Directory() {
+  const [group,setGroup] = useState('Trabajo');
+  const [more,setMore] = useState(false);
+  const all = tools.filter(t=>t[4]===group);
+  return <section className="m6-wrap m6-section" id="calculadoras">
+    <div className="m6-head"><h2>Elige una herramienta</h2><div className="m6-toggle" role="group" aria-label="Filtrar herramientas">
+      {['Trabajo','Finanzas','Inversión'].map(t=><button type="button" key={t} aria-pressed={t===group} onClick={()=>{setGroup(t);setMore(false)}}>{t}</button>)}
+    </div></div>
+    <div className="m6-tools">{(more?all:all.slice(0,4)).map(([title,sub,href,icon])=>
+      <a key={href} href={href}><i className="m6-icon"><Icon name={icon}/></i><strong>{title}</strong><small>{sub}</small><Icon name="Ir"/></a>)}</div>
+    <button className="m6-more" type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'Ver menos −':'Ver las '+all.length+' herramientas de '+group.toLowerCase()+' +'}</button>
+  </section>;
+}
 export function SiteFooterV5() {
   return (
     <footer className="site-footer ml-footer-v5">
@@ -140,14 +120,14 @@ export function SiteFooterV5() {
               Dinero claro para decidir mejor. Calculadoras laborales, fiscales y de finanzas personales para México con alcance y fuentes oficiales visibles.
             </p>
             <p className="ml-v5-num" style={{ margin: 0, fontSize: '12px', color: '#94A3B8' }}>
-              Parámetros 2026: SMG ${SMG_2026.toFixed(2)} · ZFN ${ZFN_2026.toFixed(2)} · UMA ${UMA_2026.toFixed(2)} · CETES 28d {CETES_28.grossAnnualRatePct.toFixed(2)}%
+              CETES a 28 días · {SUBASTA.tasas[0].toFixed(2)}% anual · Subasta del {SUBASTA.fecha}.
             </p>
           </div>
           <div>
             <h3>Herramientas</h3>
             <ul className="ml-footer-links">
               <li><a href="/calculadoras/bruto-a-neto">Sueldo bruto a neto</a></li>
-              <li><a href="/calculadoras/aguinaldo">Aguinaldo 2026</a></li>
+              <li><a href="/calculadoras/aguinaldo">Aguinaldo</a></li>
               <li><a href="/calculadoras/finiquito">Finiquito y liquidación</a></li>
               <li><a href="/invertir">Invertir y CETES</a></li>
               <li><a href="/carreras">Carreras y sueldos</a></li>
@@ -161,47 +141,39 @@ export function SiteFooterV5() {
               <li><a href="/metodo">Método editorial y fuentes</a></li>
               <li><a href="/aprende">Guías y explicaciones</a></li>
               <li><a href="/financiamiento">Cómo nos financiamos</a></li>
+              <li><a href="/financiamiento#colaborar">Anúnciate</a></li>
+              <li><a href="/terminos">Términos</a></li>
               <li><a href="/contacto">Contacto</a></li>
               <li><a href="/privacidad">Política de privacidad</a></li>
             </ul>
           </div>
         </div>
         <div className="ml-footer-bottom">
-          <span>Los cálculos son estimaciones informativas basadas en Anexo 8 RMF 2026, LFT, CONASAMI e INEGI. No sustituyen asesoría fiscal o laboral.</span>
-          <span>MiLana © 2026 · Hecho en México</span>
+          <span>Los cálculos son estimaciones informativas basadas en tarifas del SAT, LFT, CONASAMI e INEGI. No sustituyen asesoría fiscal o laboral.</span>
+          <span>MiLana © 2027 · Hecho en México</span>
         </div>
       </div>
     </footer>
   );
 }
 
-export default function HomeV5({
-  calculadoras = [],
-  calcMeta = {},
-  situaciones = [],
-  lecturas = [],
-  onSelectCalculadora,
-  onSelectSituacion,
-}) {
-  const [indicadorActivo, setIndicadorActivo] = useState(null);
+export default function HomeV5({ onSelectCalculadora }) {
   const [modoExpress, setModoExpress] = useState('neto'); // 'neto' | 'recibo'
   const [brutoTexto, setBrutoTexto] = useState('18000');
   const [regimen, setRegimen] = useState('imss');
   const [soloMinimo, setSoloMinimo] = useState(false);
   const [notaMinimo, setNotaMinimo] = useState('');
-  const [hubTab, setHubTab] = useState('calculadoras'); // 'calculadoras' | 'momentos' | 'ecosistema'
 
   // Simulador rápido Sal de tu deuda
   const [deudaSaldo, setDeudaSaldo] = useState('25000');
   const [deudaTasa, setDeudaTasa] = useState('45');
   const [deudaPago, setDeudaPago] = useState('1800');
 
-  const indicadorSeleccionado = INDICADORES_HOY.find((i) => i.id === indicadorActivo) || null;
 
   // M3 (2026-12): «salario mínimo» fija el sueldo al mínimo mensual vigente (general × 30 días) y se
   // desmarca sola si se escribe un sueldo mayor. El SBC exprés usa el factor de integración mínimo de ley,
   // igual que /calculadoras/bruto-a-neto, para que ambos den el mismo neto al centavo.
-  const minimoMensual = Math.round(SALARIOS_MINIMOS_2026.general * 30 * 100) / 100;
+  const minimoMensual = Math.round(MINIMOS_CALCULO.valores.general * 30 * 100) / 100;
   const cambiarBruto = (texto) => {
     setBrutoTexto(texto);
     const valor = Number(String(texto).replace(/[^0-9.]/g, ''));
@@ -214,7 +186,7 @@ export default function HomeV5({
     setSoloMinimo(marcado);
     if (marcado) {
       setBrutoTexto(minimoMensual.toFixed(2));
-      setNotaMinimo(`Usamos el salario mínimo general 2026: ${fmtMXNExact(SALARIOS_MINIMOS_2026.general)} diarios × 30 = ${fmtMXNExact(minimoMensual)} al mes.`);
+      setNotaMinimo(`Usamos el salario mínimo general ${MINIMOS_CALCULO.anio}: ${fmtMXNExact(MINIMOS_CALCULO.valores.general)} diarios × 30 = ${fmtMXNExact(minimoMensual)} al mes.`);
     } else {
       setNotaMinimo('');
     }
@@ -234,7 +206,7 @@ export default function HomeV5({
         sueldoBasicoISSSTE: Number(bruto.toFixed(2)),
         seguridadSocial: regimen,
         soloMinimo: Boolean(soloMinimo),
-        periodo: '2026-11',
+        periodo: PERIODO_HOY.periodo,
         empleadorUnico: true,
       });
       return { data, error: null };
@@ -295,97 +267,36 @@ export default function HomeV5({
     }
   };
 
-  const navegarSituacion = (e, slug) => {
-    if (typeof onSelectSituacion === 'function') {
-      e.preventDefault();
-      onSelectSituacion(slug);
-    }
-  };
-
   const transferirNeto = (destino) => {
     const neto = resultadoExpress.data?.netoDespuesISRSeguridadSocial;
     if (neto) guardarIngresoTemporal(neto, destino);
     if (typeof window !== 'undefined') window.location.assign(destino);
   };
 
-  return (
-    <div className="ml-home-v5" data-home-v5="1">
-      <main id="contenido-principal">
-        {/* IMPORTANTE: <section className="hero"> sin atributos extra para compatibilidad exacta con scripts/prerender-home.mjs */}
-        <section className="hero">
-          <div className="ml-ticker" aria-label="Tu dinero hoy: indicadores oficiales 2026">
-            <div className="ml-v5-wrap ml-ticker-inner">
-              <span className="ml-ticker-label">
-                <span className="ml-ticker-dot" aria-hidden="true" />
-                Tu dinero hoy
-              </span>
-              {INDICADORES_HOY.map((ind) => (
-                <button
-                  key={ind.id}
-                  type="button"
-                  className="ml-ticker-chip ml-v5-num"
-                  aria-expanded={indicadorActivo === ind.id}
-                  onClick={() => setIndicadorActivo((prev) => (prev === ind.id ? null : ind.id))}
-                >
-                  <span>{ind.etiqueta}:</span>
-                  <strong>{ind.valor}</strong>
-                </button>
-              ))}
-            </div>
-            {indicadorSeleccionado && (
-              <div className="ml-ticker-detail">
-                <div className="ml-v5-wrap ml-ticker-detail-row">
-                  <span>
-                    <strong>{indicadorSeleccionado.etiqueta} ({indicadorSeleccionado.valor}):</strong>{' '}
-                    {indicadorSeleccionado.explicacion}
-                  </span>
-                  <span>
-                    Verificado {indicadorSeleccionado.fecha} ·{' '}
-                    <a href={indicadorSeleccionado.url} target="_blank" rel="noopener noreferrer">
-                      {indicadorSeleccionado.fuente}
-                    </a>
-                  </span>
-                </div>
-              </div>
-            )}
+  const guide = ([title,url])=><a className="mlq-card" key={url} href={url}>{title}<Icon name="Ir"/></a>;
+  return <div className="m6-home ml-home-v5" data-home-v5="1">
+    <main id="contenido-principal">
+      <section className="hero">
+        <div className="m6-wrap m6-intro">
+          <div className="m6-opening orb-home-routes">
+            <div className="m6-kicker">México · Gratis y sin registro</div>
+            <h1>Entiende tu dinero.<br/><em>¿Por dónde empiezas?</em></h1>
+            <div className="orb-home-route-grid">{options(actions.slice(0,3))}</div>
+            <details className="orb-home-extra"><summary>Ver otras 3 situaciones <span aria-hidden="true">+</span></summary>
+              <div className="orb-home-extra-grid">{options(actions.slice(3))}</div>
+            </details>
+            <button type="button" className="orb-home-search" onClick={()=>{
+              const trigger=document.querySelector('[data-orbita-search-open]');
+              if(trigger) trigger.click(); else location.hash='calculadoras';
+            }}><Icon name="Buscar"/> Buscar otra herramienta</button>
           </div>
-
-          <div className="ml-v5-wrap ml-hero-body">
-            <div>
-              <span className="ml-kicker">Gratis · Sin registro · Datos oficiales 2026</span>
-              <h1>Calcula y entiende tu lana con cifras oficiales de México</h1>
-              <p className="ml-hero-sub">
-                Elige tu situación laboral o prueba tu sueldo neto en segundos. Cada resultado explica qué significa y de qué ley salió.
-              </p>
-
-              <button
-                type="button"
-                className="ml-search-trigger orb-home-search"
-                onClick={abrirBuscadorOrbita}
-              >
-                <span>Buscar: aguinaldo, despido, CETES, sueldo en tu estado...</span>
-                <span className="ml-search-badge">Buscar</span>
-              </button>
-
-              <p className="ml-quick-title">¿Qué estás viviendo hoy?</p>
-              <div className="ml-quick-grid">
-                {ACCESOS_URGENTES.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    className="ml-quick-card"
-                    onClick={(e) => navegarCalculadora(e, item.calcId)}
-                  >
-                    <span className="ml-quick-card-top">
-                      <strong>{item.titulo}</strong>
-                      {item.temporada && <span className="ml-tag-season">Temporada</span>}
-                    </span>
-                    <span>{item.sub}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
+          <Example/>
+        </div>
+      </section>
+      <SituationCard/>
+      <div className="m6-wrap m6-quick">
+        <details><summary>Calcular mi sueldo sin salir de aquí</summary>
+          <p>Mes del cálculo · {nombreMes(PERIODO_HOY.periodo)}{PERIODO_HOY.pendiente?' (último mes con datos completos)':''}</p>
             <div className="ml-express" aria-label="Calculadora rápida de sueldo neto y recibo de nómina">
               <div className="ml-express-tabs" role="tablist" aria-label="Modo de cálculo rápido">
                 <button
@@ -494,7 +405,7 @@ export default function HomeV5({
                       <li className="ml-receipt-row">
                         <div>
                           <strong>ISR retenido {resultadoExpress.data.subsidio > 0 ? '(con subsidio)' : ''}</strong>
-                          <small>Impuesto federal calculado con tabla mensual 2026 (Art. 96 LISR).</small>
+                          <small>Impuesto federal con la tabla mensual de {nombreMes(PERIODO_HOY.periodo)} (Art. 96 LISR){PERIODO_HOY.pendiente ? ', el último mes con datos oficiales completos' : ''}.</small>
                         </div>
                         <strong>-{fmtMXNExact(resultadoExpress.data.retenido)}</strong>
                       </li>
@@ -538,162 +449,12 @@ export default function HomeV5({
                 </p>
               </div>
             </div>
-          </div>
-        </section>
-
-        <SituationCard />
-
-        {/* HUB UNIFICADO SIN REPETICIONES (conserva id="calculadoras" e id="situaciones") */}
-        <section className="ml-band" id="calculadoras">
-          <div className="ml-v5-wrap">
-            <div className="ml-band-head">
-              <div>
-                <h2>Todas las herramientas y rutas en un solo lugar</h2>
-                <p>Cambia de vista sin desplazarte por secciones repetidas.</p>
-              </div>
-              <div className="ml-hub-tabs" role="tablist" aria-label="Explorar MiLana">
-                <button
-                  type="button"
-                  role="tab"
-                  className="ml-hub-tab"
-                  aria-selected={hubTab === 'calculadoras'}
-                  onClick={() => setHubTab('calculadoras')}
-                >
-                  Las 10 calculadoras
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  className="ml-hub-tab"
-                  aria-selected={hubTab === 'momentos'}
-                  onClick={() => setHubTab('momentos')}
-                >
-                  Rutas por momento de vida
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  className="ml-hub-tab"
-                  aria-selected={hubTab === 'ecosistema'}
-                  onClick={() => setHubTab('ecosistema')}
-                >
-                  Inversión, carreras y estados
-                </button>
-              </div>
-            </div>
-
-            <div className="ml-grid-3" role="tabpanel" hidden={hubTab !== 'calculadoras'}>
-              {calculadoras.map((calc) => {
-                const meta = calcMeta[calc.id] || {};
-                const slug = calc.slug || (calc.id === 'bruto-neto' ? 'bruto-a-neto' : calc.id === 'pension' ? 'pension-imss' : calc.id);
-                return (
-                  <a
-                    key={calc.id}
-                    href={`/calculadoras/${slug}`}
-                    className="ml-card"
-                    data-home-calc={calc.id}
-                    onClick={(e) => navegarCalculadora(e, calc.id)}
-                  >
-                    <span className="ml-card-meta">{meta.tag || 'Calculadora 2026'}</span>
-                    <h3>{calc.nombre}</h3>
-                    <p>{calc.desc}</p>
-                    <span className="ml-card-link">Abrir calculadora →</span>
-                  </a>
-                );
-              })}
-            </div>
-
-            <div id="situaciones" className="ml-grid-3" role="tabpanel" hidden={hubTab !== 'momentos'}>
-              {situaciones.map((sit, idx) => (
-                <a
-                  key={sit.slug}
-                  href={`/situaciones/${sit.slug}`}
-                  className="ml-card"
-                  onClick={(e) => navegarSituacion(e, sit.slug)}
-                >
-                  <span className="ml-card-meta">Ruta 0{idx + 1}</span>
-                  <h3>{sit.titulo}</h3>
-                  <p>{sit.resumen || sit.descripcion}</p>
-                  <span className="ml-card-link">Seguir ruta paso a paso →</span>
-                </a>
-              ))}
-              <a href="/finanzas/mi-situacion" className="ml-card">
-                <span className="ml-card-meta">Diagnóstico guiado</span>
-                <h3>Revisar mi situación financiera completa</h3>
-                <p>Cruza tus ingresos, gastos, fondo de emergencia y deudas con reglas visibles.</p>
-                <span className="ml-card-link">Ir a Mi situación →</span>
-              </a>
-            </div>
-
-            <div className="ml-grid-3" role="tabpanel" hidden={hubTab !== 'ecosistema'}>
-              <a href="/invertir" className="ml-card">
-                <span className="ml-card-meta">Inversión · CETES {CETES_28.grossAnnualRatePct.toFixed(2)}%</span>
-                <h3>Invertir y comparar instrumentos</h3>
-                <p>Tabla oficial de CETES, fondos CNBV, riesgos reales y escenarios de ahorro.</p>
-                <span className="ml-card-link">Explorar inversión →</span>
-              </a>
-              <a href="/finanzas" className="ml-card">
-                <span className="ml-card-meta">Finanzas personales</span>
-                <h3>Presupuesto, ahorro y vivienda</h3>
-                <p>Organiza lo que te queda libre después de impuestos y planea metas concretas.</p>
-                <span className="ml-card-link">Ir a Finanzas →</span>
-              </a>
-              <a href="/carreras" className="ml-card">
-                <span className="ml-card-meta">Mercado laboral</span>
-                <h3>Carreras y ocupaciones</h3>
-                <p>Cuánto gana cada profesión en México y cómo se compara antes de elegir o cambiar.</p>
-                <span className="ml-card-link">Comparar carreras →</span>
-              </a>
-              <a href="/estados" className="ml-card">
-                <span className="ml-card-meta">32 entidades</span>
-                <h3>Sueldos y vivienda por estado</h3>
-                <p>Revisa ingresos, costo de vivienda y empleo formal en cada estado del país.</p>
-                <span className="ml-card-link">Ver estados →</span>
-              </a>
-              <a href="/economia" className="ml-card">
-                <span className="ml-card-meta">Datos oficiales</span>
-                <h3>Economía en español claro</h3>
-                <p>Inflación, tasas de referencia e indicadores explicados por cómo cambian tu bolsillo.</p>
-                <span className="ml-card-link">Ver indicadores →</span>
-              </a>
-              <a href="/calculadoras/pension-imss" className="ml-card" onClick={(e) => navegarCalculadora(e, 'pension')}>
-                <span className="ml-card-meta">Retiro y Afore</span>
-                <h3>Pensión IMSS Ley 97 y retiro</h3>
-                <p>Semanas cotizadas 2026, requisitos vigentes y proyección de ahorro para el retiro.</p>
-                <span className="ml-card-link">Revisar pensión →</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ECOSISTEMA PRÁCTICO: CALENDARIO FINANCIERO 2026 + SAL DE TU DEUDA */}
-        <section className="ml-band ml-band--alt">
-          <div className="ml-v5-wrap ml-grid-2">
-            <div>
-              <div className="ml-band-head" style={{ marginBottom: '14px' }}>
-                <div>
-                  <h2>Calendario financiero de México 2026</h2>
-                  <p>Fechas clave que mueven tu nómina, tus prestaciones y tus impuestos.</p>
-                </div>
-              </div>
-              <div className="ml-cal-list">
-                {CALENDARIO_2026.map((ev) => (
-                  <div key={ev.titulo} className="ml-cal-item">
-                    <span className="ml-cal-date">{ev.fecha}</span>
-                    <div>
-                      <strong style={{ display: 'block', fontSize: '14.5px', color: '#13263B' }}>{ev.titulo}</strong>
-                      <span style={{ fontSize: '13px', color: '#4B5A69' }}>{ev.desc}</span>
-                    </div>
-                    <a href={ev.href} className="ml-btn ml-btn-ghost">{ev.cta}</a>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+        </details>
+        <details><summary>Ver cuánto tardaría en pagar una deuda</summary>
             <div className="ml-card" style={{ padding: '20px' }}>
               <span className="ml-card-meta">Simulador rápido · Deudas</span>
               <h2 style={{ margin: '2px 0 4px', fontFamily: '"Newsreader", Georgia, serif', fontSize: '26px', color: '#13263B' }}>
-                Sal de tu deuda: costo real
+                ¿Cuándo acabaría de pagar?
               </h2>
               <p>Descubre cuántos meses y cuánto interés terminas pagando si solo das el pago habitual.</p>
 
@@ -722,10 +483,10 @@ export default function HomeV5({
                     <>
                       <p style={{ margin: '0 0 6px', color: '#13263B' }}>
                         Tardarías <strong>{resultadoDeuda.base.meses} meses</strong> y pagarías{' '}
-                        <strong>{fmtMXN(resultadoDeuda.base.intereses)}</strong> solo de intereses (total {fmtMXN(resultadoDeuda.base.total)}).
+                        <strong>{mx(resultadoDeuda.base.intereses)}</strong> solo de intereses (total {mx(resultadoDeuda.base.total)}).
                       </p>
                       <p style={{ margin: 0, color: '#14532D', fontWeight: 600 }}>
-                        Si abonas $500 extra al mes: sales {resultadoDeuda.mesesMenos} meses antes y ahorras {fmtMXN(resultadoDeuda.ahorroExtra)} en intereses.
+                        Si abonas $500 extra al mes: sales {resultadoDeuda.mesesMenos} meses antes y ahorras {mx(resultadoDeuda.ahorroExtra)} en intereses.
                       </p>
                     </>
                   )}
@@ -733,91 +494,28 @@ export default function HomeV5({
               )}
 
               <div className="ml-express-actions">
-                <a href="/finanzas" className="ml-btn ml-btn-primary">Planear presupuesto y deudas →</a>
+                <a href="/finanzas#deuda" className="ml-btn ml-btn-primary">Comparar abonos extra →</a>
                 <a href="/aprende/mensualidad-y-costo-del-credito" className="ml-btn ml-btn-ghost">Cómo leer el CAT</a>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* APRENDE + GLOSARIO HUMANO (conserva id="aprende") */}
-        <section className="ml-band" id="aprende">
-          <div className="ml-v5-wrap ml-grid-2">
-            <div>
-              <div className="ml-band-head" style={{ marginBottom: '14px' }}>
-                <div>
-                  <h2>Aprende antes de decidir</h2>
-                  <p>Guías breves para saber qué hacer justo después de obtener tu cifra.</p>
-                </div>
-                <a href="/aprende" className="ml-btn ml-btn-ghost">Ver todas las guías</a>
-              </div>
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {lecturas.map((item) => (
-                  <a key={item.href} href={item.href} className="ml-card">
-                    <span className="ml-card-meta">{item.tema || 'Guía práctica'}{item.tiempo ? ` · ${item.tiempo}` : ''}</span>
-                    <h3>{item.titulo}</h3>
-                    {item.resumen && <p>{item.resumen}</p>}
-                    <span className="ml-card-link">Leer guía →</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="ml-band-head" style={{ marginBottom: '14px' }}>
-                <div>
-                  <h2>Glosario en español claro</h2>
-                  <p>Lo esencial en una frase; toca cualquier término para ver la regla oficial.</p>
-                </div>
-              </div>
-              <div style={{ display: 'grid', gap: '10px' }}>
-                {GLOSARIO_HUMANO.map((g) => (
-                  <details key={g.termino} className="ml-gloss-item">
-                    <summary>
-                      <span>{g.termino}</span>
-                      <span style={{ fontSize: '12px', color: '#1F5386', fontWeight: 600 }}>Ver regla oficial</span>
-                    </summary>
-                    <p className="ml-gloss-short">{g.corto}</p>
-                    <p className="ml-gloss-deep">{g.profundo}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CONFIANZA VISIBLE (conserva id="fuentes") */}
-        <section className="ml-band ml-band--alt" id="fuentes">
-          <div className="ml-v5-wrap">
-            <div className="ml-band-head">
-              <div>
-                <h2>Cada número dice de dónde salió</h2>
-                <p>Transparencia editorial y respaldo oficial en cada cálculo de MiLana.</p>
-              </div>
-              <a href="/metodo" className="ml-btn ml-btn-ghost">Leer método editorial →</a>
-            </div>
-            <div className="ml-trust-grid">
-              <div className="ml-card">
-                <span className="ml-card-meta">01 · Fuentes primarias</span>
-                <h3>Leyes y organismos oficiales</h3>
-                <p>Anexo 8 RMF 2026 (SAT/DOF), Ley Federal del Trabajo, CONASAMI, INEGI y cetesdirecto enlazados en cada herramienta.</p>
-              </div>
-              <div className="ml-card">
-                <span className="ml-card-meta">02 · Fecha visible</span>
-                <h3>Última comprobación declarada</h3>
-                <p>Cada parámetro muestra cuándo se verificó (ej. CETES {CETES_REFERENCE.checkedAt}, parámetros fiscales {regulatoryData.meta?.lastReview || '2026-09-14'}).</p>
-              </div>
-              <div className="ml-card">
-                <span className="ml-card-meta">03 · Alcance explícito</span>
-                <h3>Sin letra chiquita ni registro</h3>
-                <p>Declaramos qué incluye y qué no incluye cada cálculo. Tus montos nunca se guardan en servidores ni se venden.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <SiteFooterV5 />
-    </div>
-  );
+        </details>
+      </div>
+      <Directory/>
+      <section className="m6-guides" id="aprende"><div className="m6-wrap m6-section">
+        <div id="situaciones"><div className="m6-kicker">Guías rápidas</div><h2>Resuelve una duda</h2>
+          <nav aria-label="Más temas"><a href="/carreras">Carreras</a><a href="/estados/comparar">Comparar estados</a><a href="/economia">Economía</a></nav>
+        </div>
+        <div className="m6-guide-list">{guides.slice(0,3).map(guide)}
+          <details className="ml-more-questions"><summary>Más preguntas</summary>{guides.slice(3).map(guide)}<a href="/aprende">Todas las guías →</a></details>
+        </div>
+      </div></section>
+      <div id="fuentes" className="m6-wrap m6-info"><details><summary>¿Cómo uso MiLana?</summary><p>Elige una situación o escribe una frase como “renuncié” en el buscador. Cambia los datos del ejemplo y revisa el desglose del resultado. <a href="/calculadoras">Ver todas las calculadoras →</a></p></details>
+        <details><summary>Salario mínimo y CETES en México</summary>
+          <p>Para {MINIMOS_HOY.anio}, el salario mínimo diario general es de ${SMG_ACTUAL} y en la Zona Libre de la Frontera Norte es de ${ZFN_ACTUAL}. <a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5808309">Consultar el DOF</a></p>
+          <p>CETES a 28 días · {SUBASTA.tasas[0].toFixed(2)}% anual en la subasta del {SUBASTA.fecha}. <a href="/finanzas/inversion/cetes">Ver tasas y plazos</a></p>
+        </details>
+      </div>
+    </main>
+    <SiteFooterV5/>
+  </div>;
 }

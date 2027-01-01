@@ -10,13 +10,13 @@ import FinanceContinueActions, { FinanceContextNotice } from './financeContinuat
 import datos from './data/finanzas.json';
 import AdReserve from './AdReserve.jsx';
 import { estadoPresupuesto } from './lib/financeResultStates.js';
+import PlanPersonal from './planPersonal.jsx';
 import DecisionExplorer, { ReadingExtrasAfterTask } from './decisionExplorer.jsx';
 import SavingsScenarios from './savingsScenarios.jsx';
 import MeaningOnDemand from './MeaningOnDemand.jsx';
 import { BudgetPracticeHelp } from './budgetPractice.jsx';
 
-const FOTO_ID = '6963848';
-const foto = (width = 1400) => `https://images.pexels.com/photos/${FOTO_ID}/pexels-photo-${FOTO_ID}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+const foto = width => `/images/gen/isr-${width}.webp`;
 const dinero = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(Number.isFinite(n) ? n : 0);
 const valor = (v) => Math.max(0, Number(v) || 0);
 
@@ -36,7 +36,7 @@ function Header() {
 }
 
 function Footer() {
-  return <><NextStep /><AdReserve size="970x90" /><footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>{datos.nota}</p></div><p>MiLana © 2026 · Hecho en México</p></div></footer></>;
+  return <><NextStep /><AdReserve size="970x90" /><footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>{datos.nota}</p></div><p>MiLana © 2027 · Hecho en México</p></div></footer></>;
 }
 
 function Fuente({ tipo }) {
@@ -46,7 +46,7 @@ function Fuente({ tipo }) {
 }
 
 function Hero({ eyebrow, title, lede, photo = true, compact = false, tool = false }) {
-  return <section className={`finance-page-hero${tool ? ' finance-page-hero-tool' : ''}`}><div className="shell finance-page-hero-grid"><div className="finance-page-hero-copy"><nav aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/finanzas">Finanzas</a></nav><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="finance-page-lede">{lede}</p><div className="finance-page-proof"><span>Sin registro</span><span>Todo en tu navegador</span><span>Supuestos visibles</span></div>{compact && <a className="ecosystem-hero-link" href="#explorar">Explorar mis opciones <span aria-hidden="true">↓</span></a>}{tool && <a className="finance-start-link" href="#mis-numeros">Empezar con mis datos <span aria-hidden="true">↓</span></a>}</div>{photo && <figure className="finance-page-photo"><img src={foto(1400)} srcSet={`${foto(720)} 720w, ${foto(1400)} 1400w`} sizes="(max-width: 900px) 100vw, 46vw" alt="Persona organizando un presupuesto con laptop y calculadora" loading={tool ? 'lazy' : 'eager'} /></figure>}</div></section>;
+  return <section className={`finance-page-hero${tool ? ' finance-page-hero-tool' : ''}`}><div className="shell finance-page-hero-grid"><div className="finance-page-hero-copy"><nav aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/finanzas">Finanzas</a></nav><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="finance-page-lede">{lede}</p><div className="finance-page-proof"><span>Sin registro</span><span>Todo en tu navegador</span><span>Supuestos visibles</span></div>{compact && <a className="ecosystem-hero-link" href="#explorar">Explorar mis opciones <span aria-hidden="true">↓</span></a>}{tool && <a className="finance-start-link" href="#mis-numeros">Empezar con mis datos <span aria-hidden="true">↓</span></a>}</div>{photo && <figure className="finance-page-photo"><img src={foto(1440)} srcSet={`${foto(768)} 768w, ${foto(1440)} 1440w`} sizes="(max-width: 900px) 100vw, 46vw" alt="" loading={tool ? 'lazy' : 'eager'} /></figure>}</div></section>;
 }
 
 function Campo({ label, value, onChange, help, placeholder = '0' }) {
@@ -72,8 +72,8 @@ function Hub() {
     ['Comparar productos', 'MiLana Match: costos, rendimientos y condiciones con fuente', '/finanzas/match'],
   ];
   return <div className="finance-hub-page">
-    <Hero compact eyebrow="Finanzas personales · México" title="Tu dinero, paso a paso." lede="Elige una pregunta o entra directo a una herramienta." />
     <main>
+      <PlanPersonal/>
       <section className="finance-hub ecosystem-hub" id="explorar" aria-label="Explora herramientas conectadas">
         <div className="shell">
           <DecisionExplorer initialTopic="dinero" />

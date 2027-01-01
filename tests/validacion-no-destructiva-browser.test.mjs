@@ -83,6 +83,7 @@ test('Chrome: Inicio V5 — el neto exprés coincide con bruto a neto, la casill
       until: "!!document.querySelector('#ml-bruto-express')",
       interact: async (send, sessionId) => {
         await send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async () => { ${AYUDAS}
+          document.querySelectorAll('.m6-quick details').forEach(el=>el.open=true);
           const neto = () => document.querySelector('.ml-result-big')?.textContent;
           poner(document.querySelector('#ml-bruto-express'), '25000'); await espera(200);
           marca('neto25', neto());
@@ -101,7 +102,8 @@ test('Chrome: Inicio V5 — el neto exprés coincide con bruto a neto, la casill
     const dato = leer(html);
     assert.equal(dato('fin'), 'listo');
     assert.equal(dato('neto25'), '$20,862.62', 'igual al centavo que /calculadoras/bruto-a-neto con $25,000');
-    assert.match(dato('minimo'), /^9451\.20\|true\|Usamos el salario mínimo general 2026/);
+    const anio = Number(new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',year:'numeric'}).format(new Date()));
+    assert.match(dato('minimo'), anio>=2027 ? /^10443\.60\|true\|Usamos el salario mínimo general 2027/ : /^9451\.20\|true\|Usamos el salario mínimo general 2026/);
     assert.match(dato('suelta'), /^false\|Desmarcamos «salario mínimo»/);
     assert.match(dato('deuda-igual'), /no cubres ni el interés del primer mes.*la deuda no se liquida\. Necesitas pagar al menos \$1,501\.00 al mes\./s);
     assert.match(dato('deuda-larga'), /supera 30 años sin liquidarse\. Necesitas pagar al menos \$264\.00 al mes\./);

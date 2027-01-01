@@ -54,19 +54,22 @@ run().catch(error=>{document.body.dataset.error=error.message;document.body.data
   }
 });
 
-test('navegador: el Inicio V5 muestra 6 accesos urgentes enfocables, botón primario blanco y pie oscuro', async (t) => {
+test('navegador: el Inicio V5 muestra 3 accesos principales y 3 desplegables enfocables, botón primario blanco y pie oscuro', async (t) => {
   if (!browserReady(t, chrome)) return;
   const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});
   await server.listen();
   try {
     const url=`http://127.0.0.1:${server.httpServer.address().port}/`;
     const medir=`(() => {
-      const cards=[...document.querySelectorAll('.ml-quick-grid > a.ml-quick-card')];
+      const extra=document.querySelector('.orb-home-extra');
+      const initial=[...document.querySelectorAll('.m6-intro .orb-home-route')].filter(el=>el.getBoundingClientRect().height>0).length;
+      extra.querySelector('summary').click();
+      const cards=[...document.querySelectorAll('.m6-intro .orb-home-route')];
       const visible=(e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';};
-      const primario=document.querySelector('.ml-home-v5 a.ml-btn-primary');
+      const primario=document.querySelector('.m6-quick a.ml-btn-primary');
       const pie=document.querySelector('footer.ml-footer-v5');
       const m={
-        total:cards.length,
+        initial,total:cards.length,
         visibles:cards.filter(visible).length,
         enfocables:cards.filter((a)=>a.tabIndex>=0 && a.hasAttribute('href')).length,
         minAlto:Math.min(...cards.map((a)=>Math.round(a.getBoundingClientRect().height))),
@@ -79,11 +82,11 @@ test('navegador: el Inicio V5 muestra 6 accesos urgentes enfocables, botón prim
       document.body.setAttribute('data-v5',encodeURIComponent(JSON.stringify(m)));
       return true;
     })()`;
-    const html=await renderDom(chrome,url,{ waitMs:7500, until:"!!document.querySelector('.ml-quick-grid > a.ml-quick-card')", evaluate:medir });
+    const html=await renderDom(chrome,url,{ waitMs:7500, until:"!!document.querySelector('.m6-home .orb-home-extra')", evaluate:medir });
     const m=JSON.parse(decodeURIComponent(html.match(/data-v5="([^"]+)"/)[1]));
-    assert.equal(m.total,6); assert.equal(m.visibles,6); assert.equal(m.enfocables,6);
+    assert.equal(m.initial,3); assert.equal(m.total,6); assert.equal(m.visibles,6); assert.equal(m.enfocables,6);
     assert.ok(m.minAlto>=44,`objetivo táctil de al menos 44 px (${m.minAlto})`);
-    assert.equal(m.primero,'/calculadoras/aguinaldo');
+    assert.equal(m.primero,'/calculadoras/bruto-a-neto');
     assert.equal(m.h1,1);
     assert.equal(m.primario,'rgb(255, 255, 255)');
     assert.equal(m.pie,'rgb(19, 38, 59)');

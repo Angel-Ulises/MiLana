@@ -62,10 +62,10 @@ try {
           saveManifest();
         };
         const click = expression => evaluate(expression + '.click()');
-        await capture('01-entrada', 'Primera pantalla de Finanzas, sin selección previa.');
+        await capture('01-entrada', 'Presupuesto editable de ejemplo al entrar en Finanzas.');
         if (viewport.width === 390) {
-          const visible = await evaluate("(() => { const r=document.querySelector('.ml-decision-need').getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight; })()");
-          if (!visible) throw Error('La primera pregunta de Finanzas queda fuera del primer viewport móvil');
+          const visible = await evaluate("(() => { const r=document.querySelector('.mp-form input').getBoundingClientRect(); return r.top>=0 && r.bottom<=innerHeight && r.height>0; })()");
+          if (!visible) throw Error('El primer campo de Finanzas queda fuera del primer viewport móvil');
         }
         const extrasAfter = await evaluate("[...document.querySelectorAll('.orb-glossary,.orb-section-visual')].every(el=>!!(document.querySelector('.ecosystem-shortcuts').compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))");
         if (!extrasAfter) throw Error('Un complemento desplaza la elección principal del hub');

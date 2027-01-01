@@ -12,13 +12,14 @@ export const LIF = {
 };
 const fecha = (iso) => { const [a, m, d] = iso.split('-').map(Number); return `${d} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][m - 1]} de ${a}`; };
 const FCETES = { t: CETES_REFERENCE.sourceLabel, u: CETES_REFERENCE.sourceUrl, f: `tabla del ${fecha(CETES_REFERENCE.sourceDate)}` };
+const FBANXICO = { t: CETES_REFERENCE.placementLabel, u: CETES_REFERENCE.placementUrl, f: `colocación del ${fecha(CETES_REFERENCE.products[0].placementDate)}, consultado el 29 de diciembre de 2026` };
 const FCNBV = { t: CNBV_FUND_SAMPLE.sourceLabel, u: CNBV_FUND_SAMPLE.sourceUrl, f: `corte del ${fecha(CNBV_FUND_SAMPLE.sourcePeriod)}, revisado el ${fecha(CNBV_FUND_SAMPLE.checkedAt)}` };
 const INFLACION = 3.88;
 const cete = (d) => CETES_REFERENCE.products.find((p) => p.days === d);
 const c28 = cete(28), c364 = cete(364);
-const k28 = comprarCetes({ monto: 10000, tasa: c28.grossAnnualRatePct, dias: 28, retencion: 0.9 });
-const k27 = comprarCetes({ monto: 10000, tasa: c28.grossAnnualRatePct, dias: 28, retencion: 0.68 });
-const k364 = comprarCetes({ monto: 10000, tasa: c364.grossAnnualRatePct, dias: 364, retencion: 0.68 });
+const k28 = comprarCetes({ monto: 10000, tasa: c28.grossAnnualRatePct, dias: c28.placementDays, retencion: 0.9 });
+const k27 = comprarCetes({ monto: 10000, tasa: c28.grossAnnualRatePct, dias: c28.placementDays, retencion: 0.68 });
+const k364 = comprarCetes({ monto: 10000, tasa: c364.grossAnnualRatePct, dias: c364.placementDays, retencion: 0.68 });
 const com1 = compararComision({ inicial: '50000', mensual: '0', anos: '10', tasa: '7', comision: '0.5' });
 const com2 = compararComision({ inicial: '50000', mensual: '0', anos: '10', tasa: '7', comision: '2' });
 const real364 = ((1 + c364.grossAnnualRatePct / 100) / (1 + INFLACION / 100) - 1) * 100;
@@ -36,7 +37,7 @@ export const EDITORIAL_INVERTIR = {
       '<strong>Real:</strong> lo que creció tu poder de compra, después de la inflación. Fórmula: (1 + rendimiento) ÷ (1 + inflación) − 1.',
     ]] },
     { h: 'Ejemplo con una tasa publicada', b: [
-      `La tabla de cetesdirecto del ${fecha(CETES_REFERENCE.sourceDate)} muestra ${pct(c364.grossAnnualRatePct, 2)} anual bruto para CETES a 364 días. Con la inflación anual de noviembre de 2026, ${pct(INFLACION, 2)}, el rendimiento real antes de impuestos sería de ${pct(real364, 2)}, no de ${pct(c364.grossAnnualRatePct, 2)}. Es una comparación de hoy: nadie conoce la inflación de los próximos doce meses.`,
+      `La tabla de cetesdirecto del ${fecha(CETES_REFERENCE.sourceDate)} muestra ${pct(c364.grossAnnualRatePct, 2)} anual bruto para CETES a un año. Con la inflación anual de noviembre de 2026, ${pct(INFLACION, 2)}, el rendimiento real antes de impuestos sería de ${pct(real364, 2)}, no de ${pct(c364.grossAnnualRatePct, 2)}. Es una comparación de hoy: nadie conoce la inflación de los próximos doce meses.`,
       `Las comisiones también pesan. ${pesos(50000)} durante 10 años a un 7% supuesto terminan en ${pesos(com1.conComision)} con un costo de 0.5% anual y en ${pesos(com2.conComision)} con uno de 2%: ${pesos(com1.conComision - com2.conComision)} menos por la diferencia de costos.`,
     ] },
     { h: 'Errores comunes', b: [[
@@ -96,7 +97,7 @@ export const EDITORIAL_INVERTIR = {
       '<strong>Retención de ISR</strong> = capital × tasa de retención × días ÷ 365. En 2026 la tasa es 0.90% anual y en 2027 baja a 0.68%. Se aplica sobre el capital, no sobre la ganancia.',
     ]] },
     { h: `Ejemplo con ${pesos(10000)}`, b: [
-      { titulo: `Tasas de la tabla del ${fecha(CETES_REFERENCE.sourceDate)}`, cab: ['Concepto', '28 días', '364 días'], filas: [
+      { titulo: `Tasas de la tabla del ${fecha(CETES_REFERENCE.sourceDate)}`, cab: ['Concepto', `1 mes (${c28.placementDays} días)`, `1 año (${c364.placementDays} días)`], filas: [
         ['Tasa bruta anual', pct(c28.grossAnnualRatePct, 2), pct(c364.grossAnnualRatePct, 2)],
         ['Títulos completos', entero(k27.titulos), entero(k364.titulos)],
         ['Interés bruto', pesos(k27.interes, 2), pesos(k364.interes, 2)],
@@ -104,6 +105,7 @@ export const EDITORIAL_INVERTIR = {
         ['Interés después de retención', pesos(k27.neto, 2), pesos(k364.neto, 2)],
       ] },
       `Con la retención de 2026, el CETE a 28 días dejaría ${pesos(k28.neto, 2)}. El interés de 28 días no es ${pct(c28.grossAnnualRatePct, 2)} de tu dinero: es la parte proporcional a ese plazo. El precio calculado puede diferir por centavos del publicado, por redondeo.`,
+      `El plazo real cambia en cada colocación: el CETE a un año colocado el ${fecha(c364.placementDate)} vence a los ${c364.placementDays} días, no a los 364. Por eso el ejemplo usa ${c364.placementDays}.`,
     ] },
     { h: 'Errores comunes', b: [[
       'Multiplicar el monto por la tasa anual en un plazo de un mes.',
@@ -111,7 +113,7 @@ export const EDITORIAL_INVERTIR = {
       'Comprar a un año dinero que puedes necesitar antes. Vender antes del vencimiento depende del precio de ese día.',
       'Olvidar los intereses en tu declaración anual cuando te corresponda presentarla.',
     ]] },
-  ], fuentes: [FCETES, LIF[2026], LIF[2027], { t: 'Ley del Impuesto sobre la Renta, arts. 133 a 135', u: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf', f: `última reforma DOF del 13 de noviembre de 2026, ${C}` }] },
+  ], fuentes: [FCETES, FBANXICO, LIF[2026], LIF[2027], { t: 'Ley del Impuesto sobre la Renta, arts. 133 a 135', u: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf', f: `última reforma DOF del 13 de noviembre de 2026, ${C}` }] },
 
   '/finanzas/inversion/fondos': { secciones: [
     { h: 'Qué resuelve esta página', b: [`Enseña a leer el registro que las operadoras entregan a la CNBV. La muestra tiene ${CNBV_FUND_SAMPLE.records.length} fondos: ${cuenta('Deuda').length} de deuda y ${cuenta('Renta Variable').length} de renta variable.`] },

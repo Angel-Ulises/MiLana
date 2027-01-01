@@ -1,6 +1,8 @@
+import { Descargar, mxn } from './planControls.jsx';
+import { recibirAporte } from './lib/planPersonal.js';
 import Editorial from './Editorial.jsx';
 import { EDITORIAL_INVERTIR } from './data/editorial/invertir.js';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import NextStep from './nextStep.jsx';
 import SiteHeader from './siteHeader.jsx';
 import AdReserve from './AdReserve.jsx';
@@ -52,7 +54,7 @@ function Entender({ nivel }) {
   const actual = investmentInstrumentClasses.find((i) => i.id === producto);
   const simple = lecciones[producto];
   return <section id="entender" className="ml-inv-lesson shell" aria-labelledby="ml-inv-lesson-title">
-    <div className="ml-inv-section-title"><span>01 · Entender</span><h2 id="ml-inv-lesson-title">Toca un instrumento y descubre qué compras.</h2></div>
+    <div className="ml-inv-section-title"><span>02 · Entender</span><h2 id="ml-inv-lesson-title">Toca un instrumento y descubre qué compras.</h2></div>
     <div className="ml-inv-instruments" role="group" aria-label="Tipos de inversión">{investmentInstrumentClasses.map((i) => <button type="button" aria-pressed={producto === i.id} className={producto === i.id ? 'active' : ''} key={i.id} onClick={() => setProducto(i.id)}>{i.nombre}</button>)}</div>
     <article className="ml-inv-explainer" aria-live="polite">
       <div><span className="ml-inv-kicker">Estás explorando</span><h3>{actual.nombre}</h3><p>{nivel === 'inicio' ? simple.inicio : nivel === 'medio' ? simple.medio : actual.resumen}</p></div>
@@ -68,19 +70,76 @@ function Entender({ nivel }) {
     </article>
   </section>;
 }
+function Trayectoria({resultado}) {
+  const [indice, cambiar] = useState(1);
+  const {escenarios, anos} = resultado;
+  const activo = escenarios[indice];
+  const filas = activo.historial.map(({ano, aportado, saldo, real})=>[ano, aportado, saldo, real]);
+  const max = Math.max(...filas.flatMap(f=>[f[1],f[2]]),1);
+  const puntos = columna => filas.map(f=>[f[0]*400/anos, 120-115*f[columna]/max].join(',')).join(' ');
+  return <div className="mp-chart">
+    <div className="m6-toggle" role="group" aria-label="Rendimiento anual hipotético">
+      {escenarios.map(({nombre,tasa},i)=><button key={nombre} type="button" aria-pressed={indice===i} onClick={()=>cambiar(i)}>
+        {nombre}<b>{tasa}%</b>
+      </button>)}
+    </div>
+    <div className="mp-importe" aria-live="polite">
+      <span>Saldo estimado en {anos} {anos===1?'año':'años'}</span>
+      <strong>{mxn(activo.final)}</strong>
+      <span>{activo.diferencia<0?'Pérdida':'Ganancia'} de {mxn(Math.abs(activo.diferencia))} antes de impuestos</span>
+    </div>
+    <svg role="img" viewBox="0 0 400 122" aria-label={'Saldo del escenario '+activo.nombre+' frente a lo aportado. Datos en la tabla por año.'}>
+      {[5,43,81,120].map(y=><path key={y} d={'M0 '+y+'H400'} stroke="#cde0df"/>)}
+      <polygon points={'0,120 '+puntos(2)+' 400,120'} fill="#c9ece0" opacity=".68"/>
+      <polyline points={puntos(2)} fill="none" stroke="#006d60" strokeWidth="3.2"/>
+      <polyline points={puntos(1)} fill="none" stroke="#2c5c91" strokeDasharray="6 4" strokeWidth="2.6"/>
+    </svg>
+    <div className="mp-ticks"><span>Hoy</span><span>Año {anos}</span></div>
+    <dl><div><dt><i/>Saldo final</dt><dd>{mxn(activo.final)}</dd></div>
+      <div><dt><i/>Tu aportación total</dt><dd>{mxn(activo.aportado)}</dd></div>
+      <div><dt>Saldo en pesos de hoy</dt><dd>{mxn(activo.real)}</dd></div>
+    </dl>
+    <details><summary>Ver tabla por año</summary>
+      <div className="mp-scroll" tabIndex="0" role="region" aria-label="Evolución de la inversión">
+        <table><thead><tr><th>Año</th><th>Aportado</th><th>Saldo</th><th>En pesos de hoy</th></tr></thead>
+          <tbody>{filas.map(([ano, aportado, saldo, real])=>
+            <tr key={ano}><th>{ano}</th><td>{mxn(aportado)}</td><td>{mxn(saldo)}</td><td>{mxn(real)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <Descargar nombre={'inversion-'+activo.nombre} columnas={['Año','Aportado MXN','Saldo MXN','Pesos de hoy','Tasa anual %','Costo anual %','Inflación %']}
+        filas={filas.map(f=>[...f,activo.tasa,resultado.costoAnual,resultado.inflation])}/>
+    </details>
+  </div>;
+}
+
 function Simulador() {
   const [inflacionAbierta, setInflacionAbierta] = useState(null);
   const [form, setForm] = useState({ inicial: '10000', mensual: '500', anos: '10', inflacion: '3', costoAnual: '0.5', tasas: ['-5', '5', '10'] });
+  const [traslado,setTraslado] = useState(null);
+  useEffect(()=>{
+    const aporte=recibirAporte();
+    if(aporte){
+      setForm(f=>({...f, inicial:'0', mensual:aporte}));
+      setTraslado(aporte);
+    }
+  },[]);
   const set = (k) => (v) => setForm((x) => ({ ...x, [k]: v }));
   const setTasa = (index) => (v) => setForm((x) => ({ ...x, tasas: x.tasas.map((t, i) => i === index ? v : t) }));
   const resultado = useMemo(() => proyectarInversion(form), [form]);
-  const max = resultado.escenarios ? Math.max(...resultado.escenarios.map((x) => x.final), 1) : 1;
+  const mayor = resultado.escenarios ? Math.max(1,...resultado.escenarios.map(x=>x.final)) : 1;
+
   return <section className="ml-inv-sim" id="simular" aria-labelledby="ml-inv-sim-title"><div className="shell">
-    <div className="ml-inv-section-title"><span>02 · Simular</span><h2 id="ml-inv-sim-title">Mueve los números. Mira qué podría pasar.</h2><p>Empieza con un ejemplo o cambia las cantidades. Son escenarios inventados para aprender, no predicciones.</p></div>
+    <div className="mp-top ml-inv-hero">
+      <div><div className="m6-kicker">Simulador de inversión · MXN</div><h1 id="ml-inv-sim-title">¿Cuánto podría crecer mi dinero?</h1></div>
+      <nav aria-label="Más sobre inversiones"><a href="/finanzas/inversion/cetes">Probar CETES →</a><a href="#guia">Guía rápida ↓</a></nav>
+    </div>
     <div className="ml-inv-sim-grid">
       <div className="ml-inv-form">
-        <Campo label="Dinero inicial (MXN)" value={form.inicial} onChange={set('inicial')} />
-        <Campo label="Aportación mensual (MXN)" value={form.mensual} onChange={set('mensual')} />
+        <div className="mp-form-head"><span>{traslado?'Aportación trasladada':'Simulación editable'}</span>
+          <button type="button" onClick={()=>{setForm({...form,inicial:'',mensual:''});setTraslado(null);}}>Borrar montos</button>
+        </div>
+        <Campo label="Dinero inicial (MXN)" step={0.01} value={form.inicial} onChange={set('inicial')} />
+        <Campo label="Aportación mensual (MXN)" step={0.01} value={form.mensual} onChange={v=>{set('mensual')(v);setTraslado(null);}} />
         <Campo label="Años" value={form.anos} onChange={set('anos')} min={1} max={40} />
         <details className="ml-inv-assumptions"><summary>Ajustar inflación, costos y escenarios</summary>
           <div className="ml-inv-assumption-grid">
@@ -90,21 +149,25 @@ function Simulador() {
           </div>
           <p>Los costos son un porcentaje ilustrativo anual aplicado al saldo. No representan el precio de ningún servicio de MiLana ni de una institución.</p>
         </details>
+        <p className="mp-fine">Tasas hipotéticas. Se descuenta un costo anual de {form.costoAnual||'—'}%. Inflación supuesta de {form.inflacion||'—'}% al año.</p>
       </div>
-      <div className="ml-inv-outcome" aria-live="polite">
+      <div className="ml-inv-outcome">
         {resultado.error ? <p role="alert">{resultado.error}</p> : <>
-          <p className="ml-inv-outcome-label">Total que tú aportarías</p><strong className="ml-inv-capital">{pesos(resultado.aportado)}</strong>
-          <div className="ml-inv-bars">{resultado.escenarios.map((x) => <div className="ml-inv-bar-row" key={x.nombre}>
-            <div><strong>{x.nombre}</strong><span>{x.tasa >= 0 ? '+' : ''}{x.tasa}% anual supuesto</span></div>
-            <div className="ml-inv-bar-track" role="img" aria-label={x.nombre + ': saldo final ' + pesos(x.final)}><span style={{ width: String(Math.max(1, x.final / max * 100)) + '%' }} /></div>
-            <strong className="ml-inv-bar-value">{pesos(x.final)}</strong>
-            <small>{x.diferencia < 0 ? 'Pérdida vs. aportado: ' : 'Diferencia vs. aportado: '}{pesos(x.diferencia)}</small>
-          </div>)}</div>
+          <Trayectoria resultado={resultado}/>
+          <details className="mp-compare"><summary>Comparar los tres resultados</summary>
+            <div className="ml-inv-bars">
+              {resultado.escenarios.map(x=><div className="ml-inv-bar-row" key={x.nombre}>
+                <div><strong>{x.nombre} ({x.tasa}%)</strong><b>{mxn(x.final)}</b></div>
+                <div className="ml-inv-bar-track" aria-hidden="true"><span style={{width:(x.final/mayor*100)+'%'}}/></div>
+                <small>{x.diferencia<0?'Pérdida':'Ganancia'} de {mxn(Math.abs(x.diferencia))} frente a lo aportado</small>
+              </div>)}
+            </div>
+          </details>
           <ReadingDetails className="ml-inv-more" manualOpen={inflacionAbierta} onManualChange={setInflacionAbierta}><summary>¿Y si los precios también suben?</summary><p>Al ajustar por la inflación hipotética del {resultado.inflation}% anual, el poder de compra estimado de los saldos sería:</p><ul>{resultado.escenarios.map((x)=><li key={x.nombre}>{x.nombre}: {pesos(x.real)} en pesos de hoy, aproximadamente.</li>)}</ul></ReadingDetails>
         </>}
       </div>
     </div>
-    <p className="ml-inv-warning"><strong>Importante:</strong> incluso el escenario favorable puede no ocurrir. La simulación supone aportaciones regulares y una tasa constante, algo que no sucede necesariamente en la realidad. No incluye impuestos, diferenciales de compraventa ni costos reales de intermediarios. No es una cotización ni un consejo de inversión.</p>
+    <p className="ml-inv-warning">Son ejemplos, puedes perder dinero. Se asumen tasas efectivas anuales constantes y depósitos al cierre de cada mes. No se incluyen impuestos, diferenciales ni comisiones adicionales.</p>
   </div></section>;
 }
 
@@ -149,16 +212,9 @@ export default function InvestirHomePage() {
   return <div className="ml-invertir">
     <SiteHeader ctaHref="/finanzas/inversion/comparar" ctaLabel="Comparar opciones" />
     <main>
-      <section className="ml-inv-hero"><div className="shell">
-        <nav className="ml-inv-breadcrumb" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span>Invertir</nav>
-        <p className="ml-inv-kicker">MiLana · Inversión sin complicaciones</p>
-        <h1>Descubre cómo funciona invertir. A tu ritmo.</h1>
-        <p>No necesitas saber de finanzas para empezar a entenderlas. Toca, compara y prueba escenarios sin arriesgar dinero.</p>
-        <nav className="ml-inv-hero-actions" aria-label="Qué hacer"><a href="#entender">Entender un instrumento <span aria-hidden="true">→</span></a><a href="#simular">Probar una simulación <span aria-hidden="true">→</span></a><a href="#costos">Ver el peso de las comisiones <span aria-hidden="true">→</span></a></nav>
-      </div></section>
-      <div className="shell"><Profundidad value={nivel} onChange={cambiarNivel} guardado={guardado} /></div>
+      <div className="mp m6-top" data-guided="inversion"><Simulador/></div>
+      <div id="guia" className="shell mp-level"><Profundidad value={nivel} onChange={cambiarNivel} guardado={guardado} /></div>
       <Entender nivel={nivel} />
-      <Simulador />
       <CostoComision />
       <section className="shell ml-inv-paths" id="explorar" aria-labelledby="ml-inv-paths-title">
         <div className="ml-inv-section-title"><span>04 · Seguir explorando</span><h2 id="ml-inv-paths-title">Elige qué quieres revisar ahora.</h2></div>
@@ -169,6 +225,6 @@ export default function InvestirHomePage() {
     </main>
     <AdReserve size="970x90" />
     <NextStep />
-    <footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>Contenido educativo. No constituye asesoría de inversión ni recomendación de compra o venta.</p></div><p>MiLana © 2026 · Hecho en México</p></div></footer>
+    <footer className="site-footer"><div className="shell footer-inner"><div><span className="brand-name">MiLana</span><p>Dinero claro para decidir mejor.</p><p>Contenido educativo. No constituye asesoría de inversión ni recomendación de compra o venta.</p></div><p>MiLana © 2027 · Hecho en México</p></div></footer>
   </div>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { calcularAguinaldoNeto, EXENCION_AGUINALDO_2026, AGUINALDO_ACTUALIZADO } from './lib/calculos-revisados.mjs';
+import { calcularAguinaldo, calcularAguinaldoNeto, EXENCION_AGUINALDO_2026, AGUINALDO_ACTUALIZADO } from './lib/calculos-revisados.mjs';
 import ResultadoClaro, { fmtMx, fmtFecha } from './resultadoClaro.jsx';
 import { registrarResultado, olvidarResultado } from './lib/medicion.js';
 import { CampoSueldo, useSueldo, conMiles, ErrorCampo, intentarCalculo, useResultadoEstable, ResultadoEstable, BotonVerResultado } from './calcComun.jsx';
@@ -11,6 +11,13 @@ import { registrarEvento } from './lib/medicion.js';
 // Gobierno federal y SEP siguen disponibles con su calculadora detallada (`modoGobierno`).
 export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
   const sueldo = useSueldo();
+  const [ejercicio, setEjercicio] = useState(2026);
+  return <AguinaldoPorAnio key={ejercicio} {...{ sueldo, ejercicio, setEjercicio, ModoGobierno }} />;
+}
+
+// Al cambiar de ejercicio se conserva el sueldo y se descartan el período y resultado anteriores.
+function AguinaldoPorAnio({ sueldo, ejercicio, setEjercicio, ModoGobierno }) {
+  const proyeccion = ejercicio === 2027;
   const [todoElAnio, setTodoElAnio] = useState(true);
   const [fecha, setFecha] = useState('');
   const [verDias, setVerDias] = useState(false);
@@ -22,8 +29,11 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
     const limpio = sueldo.mensual;
     if (!limpio) return { r: null, error: '' };
     if (!todoElAnio && !fecha) return { r: null, error: '' };
+    if (proyeccion) return intentarCalculo(() => calcularAguinaldo({
+      salario: limpio, dias: dias || '15', ingreso: todoElAnio ? '' : fecha, anioCompleto: todoElAnio, ejercicio
+    }));
     return intentarCalculo(() => calcularAguinaldoNeto({ sueldoMensual: limpio, fechaIngreso: todoElAnio ? '' : fecha, dias: dias || '15' }));
-  }, [sueldo.mensual, todoElAnio, fecha, dias]));
+  }, [sueldo.mensual, todoElAnio, fecha, dias, ejercicio, proyeccion]));
   const { r } = c;
   // Validación no destructiva (2026-12): el error se marca junto a su campo y el último resultado se conserva.
   const textoDias = String(dias).trim();
@@ -49,15 +59,22 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
     <div data-calc-directo>
       <form className="cc-form" noValidate onSubmit={(e) => e.preventDefault()}>
         <CampoSueldo sueldo={sueldo} placeholder="12,000" error={errorSueldo} />
+        <div className="cc-campo">
+          <label htmlFor="aguinaldo-ejercicio">¿Qué quieres calcular?</label>
+          <select id="aguinaldo-ejercicio" value={ejercicio} onChange={e => setEjercicio(Number(e.target.value))}>
+            <option value="2026">2026 · Después de ISR</option>
+            <option value="2027">2027 · Antes de impuestos</option>
+          </select>
+        </div>
         <fieldset className="cc-opciones">
-          <legend className="cc-legend">¿Trabajaste todo 2026 en esa empresa?</legend>
+          <legend className="cc-legend">{proyeccion ? '¿Trabajarás todo 2027 en esa empresa?' : '¿Trabajaste todo 2026 en esa empresa?'}</legend>
           <label className="cc-opcion"><input type="radio" name="periodo" checked={todoElAnio} onChange={() => setTodoElAnio(true)} /><span>Sí, todo el año</span></label>
-          <label className="cc-opcion"><input type="radio" name="periodo" checked={!todoElAnio} onChange={() => setTodoElAnio(false)} /><span>Entré en 2026</span></label>
+          <label className="cc-opcion"><input type="radio" name="periodo" checked={!todoElAnio} onChange={() => setTodoElAnio(false)} /><span>{proyeccion ? 'Solo parte del año' : 'Entré en 2026'}</span></label>
         </fieldset>
         {!todoElAnio && (
           <div className="cc-campo">
-            <label htmlFor={ids.fecha}>¿Qué día entraste?</label>
-            <input id={ids.fecha} type="date" min="2026-01-01" max="2026-12-31" value={fecha} onChange={(e) => setFecha(e.target.value)}
+            <label htmlFor={ids.fecha}>{proyeccion ? 'Fecha de ingreso en 2027' : '¿Qué día entraste?'}</label>
+            <input id={ids.fecha} type="date" min={ejercicio+"-01-01"} max={ejercicio+"-12-31"} value={fecha} onChange={(e) => setFecha(e.target.value)}
               aria-invalid={errorFecha ? 'true' : undefined} aria-describedby={errorFecha ? `${ids.fecha}-e` : undefined} />
             <ErrorCampo id={`${ids.fecha}-e`} error={errorFecha} />
           </div>
@@ -73,13 +90,24 @@ export default function CalcAguinaldo({ modoGobierno: ModoGobierno }) {
         )}
         <p className="cc-mas">
           {!verDias && <button type="button" className="cc-enlace" onClick={() => setVerDias(true)}>¿Te dan más de 15 días?</button>}
-          {ModoGobierno && <button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button>}
+          {!proyeccion && ModoGobierno && <button type="button" className="cc-enlace" onClick={() => setGobierno(true)}>¿Trabajas en gobierno o SEP?</button>}
         </p>
         <BotonVerResultado />
       </form>
 
       <ResultadoEstable desactualizado={c.desactualizado}>
-        {r && (
+        {r && proyeccion && <ResultadoClaro
+          calculadora="aguinaldo"
+          etiqueta="Aguinaldo bruto de 2027"
+          monto={fmtMx(r.bruto)}
+          linea="Proyección al 31 de diciembre para una empresa privada. Falta descontar el ISR."
+          secundarios={[[ 'Salario diario', fmtMx(r.salarioDiario) ], ['Días trabajados en 2027', r.diasPeriodo]]}
+          detalle={<p>El sueldo mensual se divide entre 30 y se multiplica por {r.diasPrestacion} días de aguinaldo. Se paga la proporción de {r.diasPeriodo} días de trabajo sobre 365. No se estima el depósito neto de diciembre de 2027.</p>}
+          siguiente={{ texto: 'Planear una meta de ahorro', href: '/finanzas#meta' }}
+          compartir={`Mi aguinaldo bruto estimado de 2027 es de ${fmtMx(r.bruto)} antes de impuestos.`}
+          reclamo="general"
+        />}
+        {r && !proyeccion && (
           <ResultadoClaro
             calculadora="aguinaldo"
             etiqueta="Te llegan aproximadamente"

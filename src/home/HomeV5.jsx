@@ -1,3 +1,4 @@
+import Cambio from '../Cambio.jsx';
 import { useMemo, useState } from 'react';
 import { calcularBrutoNeto2026, salariosMinimosDe } from '../lib/calculos-laborales-2026.mjs';
 import { nombreMes, periodoISRVigente } from '../lib/calculos-revisados.mjs';
@@ -57,6 +58,7 @@ const tools = [
   ['Infonavit', 'Ver pagos e intereses', '/calculadoras/infonavit','Gastos','Trabajo'],
   ['Pensión IMSS', 'Edad y semanas de la Ley 97', '/calculadoras/pension-imss','Meta','Trabajo'],
   ['Presupuesto', '¿Cuánto me queda cada mes?', '/finanzas','Gastos','Finanzas'],
+  ['Agenda de pagos', 'Organizar mi quincena', '/finanzas#agenda','Meta','Finanzas'],
   ['Pagar una deuda', 'Simular abonos extra', '/finanzas#deuda','Sueldo','Finanzas'],
   ['Fondo de emergencia', 'Meses que cubre mi ahorro', '/finanzas/fondo-emergencia','Meta','Finanzas'],
   ['Meta de ahorro', 'Cuándo llegaría a mi meta', '/finanzas/ahorro','Meta','Finanzas'],
@@ -99,13 +101,15 @@ function options(items) {
 function Directory() {
   const [group,setGroup] = useState('Trabajo');
   const [more,setMore] = useState(false);
+  const secciones=['Trabajo','Finanzas','Inversión'];
+  const posicion=secciones.indexOf(group);
   const all = tools.filter(t=>t[4]===group);
   return <section className="m6-wrap m6-section" id="calculadoras">
-    <div className="m6-head"><h2>Elige una herramienta</h2><div className="m6-toggle" role="group" aria-label="Filtrar herramientas">
-      {['Trabajo','Finanzas','Inversión'].map(t=><button type="button" key={t} aria-pressed={t===group} onClick={()=>{setGroup(t);setMore(false)}}>{t}</button>)}
+    <div className="m6-head"><h2>Elige una herramienta</h2><div className="m6-toggle ml-pestanas" style={{'--elegida':posicion}} role="group" aria-label="Filtrar herramientas">
+      {secciones.map(t=><button type="button" key={t} aria-pressed={t===group} onClick={()=>{setGroup(t);setMore(false)}}>{t}</button>)}
     </div></div>
-    <div className="m6-tools">{(more?all:all.slice(0,4)).map(([title,sub,href,icon])=>
-      <a key={href} href={href}><i className="m6-icon"><Icon name={icon}/></i><strong>{title}</strong><small>{sub}</small><Icon name="Ir"/></a>)}</div>
+    <Cambio opcion={posicion+(more?3:0)}><div className="m6-tools">{(more?all:all.slice(0,4)).map(([title,sub,href,icon])=>
+      <a key={href} href={href}><i className="m6-icon"><Icon name={icon}/></i><strong>{title}</strong><small>{sub}</small><Icon name="Ir"/></a>)}</div></Cambio>
     <button className="m6-more" type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'Ver menos −':'Ver las '+all.length+' herramientas de '+group.toLowerCase()+' +'}</button>
   </section>;
 }
@@ -365,7 +369,7 @@ export default function HomeV5({ onSelectCalculadora }) {
               </label>
               {notaMinimo && <p className="ml-min-nota" role="status">{notaMinimo}</p>}
 
-              <div className="ml-express-result">
+              <Cambio className="ml-express-result" opcion={modoExpress+regimen}>
                 {resultadoExpress.error ? (
                   <p style={{ margin: 0, fontSize: '13.5px', color: '#991B1B' }}>{resultadoExpress.error}</p>
                 ) : modoExpress === 'neto' ? (
@@ -447,7 +451,7 @@ export default function HomeV5({ onSelectCalculadora }) {
                 <p className="ml-assumption">
                   Supuesto exprés: empleador único, 30 días cotizados y SBC estimado con el factor de integración mínimo de ley ({FACTOR_INTEGRACION_MINIMO.toFixed(4)}: aguinaldo de 15 días y prima vacacional de 25%). Para prestaciones superiores a la ley usa la calculadora completa.
                 </p>
-              </div>
+              </Cambio>
             </div>
         </details>
         <details><summary>Ver cuánto tardaría en pagar una deuda</summary>

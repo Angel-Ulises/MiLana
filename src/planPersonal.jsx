@@ -1,3 +1,5 @@
+import Cambio from './Cambio.jsx';
+import Agenda, { useAgenda } from './Agenda.jsx';
 import { useEffect, useState } from 'react';
 import { presupuesto, compararDeuda, metaAhorro } from './lib/planPersonal.js';
 import { CampoPlan, Barra, AbrirInversion, Descargar, mxn } from './planControls.jsx';
@@ -9,8 +11,9 @@ const ejemplos = {
 };
 const opciones = [
   ['mes','Mi mes','¿Cuánto me queda?'],
-  ['deuda','Deuda','¿Cuándo termino de pagar?'],
-  ['meta','Ahorro','¿Cuánto necesito ahorrar?'],
+  ['deuda','Deuda','¿Cuándo liquido?'],
+  ['meta','Ahorro','¿Cuánto aparto?'],
+  ['agenda','Agenda','¿Cuándo cobro y pago?'],
 ];
 const entrada = () => opciones.find(([id])=>typeof location!=='undefined' && location.hash==='#'+id)?.[0] || 'mes';
 
@@ -95,40 +98,60 @@ export default function PlanPersonal() {
   const [vista,setVista]=useState(entrada);
   const [valores,setValores]=useState(ejemplos);
   const [saldo,setSaldo]=useState(null);
+  const control=useAgenda();
+  const [fuente,setFuente]=useState('');
+  const posicion=opciones.findIndex(([id])=>id===vista);
   const datos=valores[vista];
   useEffect(()=>{
     const leer=()=>setVista(entrada());
     window.addEventListener('hashchange',leer);
     return ()=>window.removeEventListener('hashchange',leer);
   },[]);
-  function ir(id) {
+  function ir(id, subir=false) {
     setVista(id);
     window.history.replaceState(window.history.state,'','#'+id);
+    if(subir) {
+      const titulo=document.querySelector('[data-guided="plan"] h1');
+      titulo?.focus({preventScroll:true});
+      titulo?.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+  }
+  function llevar(totales,mes,demo) {
+    setValores(prev=>({...prev,mes:Object.fromEntries(Object.entries(totales).map(([k,n])=>[k,String(n)]))}));
+    setSaldo(null);
+    setFuente((demo?'Ejemplo de la agenda':'Agenda')+' · '+mes.slice(5)+'/'+mes.slice(0,4));
+    ir('mes',true);
   }
   function poner(nuevos) {
-    if (vista==='mes') setSaldo(null);
+    if (vista==='mes') {setSaldo(null);setFuente('');}
     setValores({...valores,[vista]:nuevos});
   }
   const campo=(id,label,props)=><CampoPlan label={label} valor={datos[id]} cambiar={v=>poner({...datos,[id]:v})} {...props}/>;
   return <section className="mp m6-top" data-guided="plan">
     <div className="m6-wrap">
       <div className="mp-top">
-        <div><div className="m6-kicker">Finanzas personales · MXN</div><h1>{opciones.find(([id])=>id===vista)[2]}</h1></div>
-        <div className="m6-toggle" role="group" aria-label="Elige un cálculo">
+        <div><div className="m6-kicker">Finanzas personales · MXN</div><Cambio opcion={posicion}><h1 tabIndex="-1" aria-live="polite">{opciones[posicion][2]}</h1></Cambio></div>
+        <div className="m6-toggle ml-pestanas ml-cuatro" style={{'--elegida':posicion}} role="group" aria-label="Elige un cálculo">
           {opciones.map(([id,etiqueta])=><button key={id} type="button" aria-pressed={vista===id} onClick={()=>ir(id)}>{etiqueta}</button>)}
         </div>
       </div>
-      <div className="mp-panel">
+      <Cambio opcion={posicion}>
+      {vista==='agenda' ? <Agenda control={control} llevar={llevar}/> : <div className="mp-panel" key={vista}>
         <div className="mp-form">
           <div className="mp-form-head">
-            <span>{datos===ejemplos[vista]?'Ejemplo editable':'Cambia tus cifras'}</span>
+            <span>{datos===ejemplos[vista]?'Ejemplo editable':(vista==='mes' && fuente)||'Cambia tus cifras'}</span>
             {datos===ejemplos[vista]?<button type="button" onClick={()=>poner(Object.fromEntries(Object.keys(datos).map(k=>[k,''])))}>Usar mis datos</button>:
               <button type="button" onClick={()=>poner(ejemplos[vista])}>Restaurar ejemplo</button>}
           </div>
           {vista==='mes' ? <>
             {campo('ingreso','Ingreso neto mensual')}
-            {campo('gastos','Gastos sin incluir deudas')}
+            {campo('gastos','Gastos y apartados sin deudas')}
             {campo('pagos','Pagos de deudas al mes')}
+            {fuente && <p>Incluye los apartados de ahorro en gastos. El saldo inicial de la agenda queda fuera del ingreso mensual.</p>}
+            <button type="button" className="ag-acceso" onClick={()=>ir('agenda',true)}>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>
+              <span>Organizar cobros y pagos por fecha</span><b aria-hidden="true">→</b>
+            </button>
           </> : vista==='deuda'?<>
             {campo('saldo','Saldo pendiente',{min:.01})}
             {campo('tasa','Tasa anual fija de tu crédito',{unidad:'%',max:300})}
@@ -142,10 +165,11 @@ export default function PlanPersonal() {
           </>}
         </div>
         <div className="mp-result">
-          {vista==='mes'?<Mes datos={datos} usarSaldo={cantidad=>{setSaldo(cantidad);ir('meta');}}/>:
+          {vista==='mes'?<Mes datos={datos} usarSaldo={cantidad=>{setSaldo(cantidad);ir('meta',true);}}/>:
             vista==='deuda'?<Deuda datos={datos}/>:<Meta datos={datos} saldo={saldo}/>}
         </div>
-      </div>
+      </div>}
+      </Cambio>
       <p className="mp-disclaimer">Las cifras se calculan en tu navegador. <a href="#explorar">Ver más herramientas ↓</a></p>
     </div>
   </section>;

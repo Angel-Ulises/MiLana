@@ -1,0 +1,83 @@
+#root .ag-acceso{display:flex;align-items:center;gap:11px;background:#eef7f6;color:#075d56;
+ border:1px solid #d3e8e3;border-radius:15px;min-height:48px;font-size:14px;text-align:left;font-weight:650;padding:12px 14px;cursor:pointer}
+#root .ag-acceso svg{flex-shrink:0}
+#root .ag-acceso b{margin-left:auto}
+#root .ag{position:relative}
+#root .ag button{cursor:pointer}
+#root .ag button:disabled{cursor:default;opacity:.6}
+#root .ag .ag-nav,#root .ag :is(.ag-aviso,.ag-botones,.ag-linea,.ag-pie,.ag-inicial,.ag-curva>div:not(.ag-trazo)){
+ display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+#root .ag .ag-nav{justify-content:flex-start;gap:12px;position:relative;z-index:1;width:fit-content}
+#root .ag-nav button{background:white;border:1px solid #c8dcd8;border-radius:50%;width:40px;height:40px;padding:0;font-size:25px;color:var(--deep);line-height:1}
+#root .ag-nav strong{font-size:17px;font-weight:700;min-width:148px;text-align:center}
+#root .ag .ag-aviso{justify-content:flex-end;min-height:46px;margin:-43px 0 17px 275px}
+#root .ag-aviso>span,#root .ag-curva span,#root .ag .ag-pie p,#root .ag .ag-ayuda{font-size:13px;color:var(--mute)}
+#root .ag .ag-aviso button,#root .ag .ag-linea .mp-action{font-size:14px;padding:9px 17px;min-height:42px}
+#root .ag .ag-columnas{align-items:start}
+#root .ag .ag-saldo{background:#fff}
+#root .ag .ag-inicial{font-size:14px;font-weight:600;gap:7px}
+#root .ag-inicial>span{display:flex;gap:5px;align-items:center;padding:0 10px;border:1px solid #bed4dd;background:#f7fbfc;border-radius:12px;color:var(--mute)}
+#root .ag .ag-inicial input{max-width:125px;width:100%;padding:0;font-size:16px;color:var(--deep);font-weight:600;
+ min-height:41px;background:transparent;border:none;box-shadow:none;font-variant-numeric:tabular-nums}
+#root .ag-totales{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0;font-size:13px;color:var(--mute)}
+#root .ag-totales strong{display:block;color:var(--deep);font-weight:730;line-height:1.3;font-size:clamp(22px,2.1vw,28px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#root .ag-totales>div+div strong,#root .ag .ag-verde{color:var(--sea)}
+#root .ag .ag-rojo{color:#a73724!important}
+#root .ag-curva{margin:16px 0;color:var(--deep);font-size:13px}
+#root .ag-trazo{margin:7px 0;width:100%;height:126px;position:relative}
+#root .ag-trazo svg{width:100%;height:100%;display:block}
+#root .ag-trazo input[type=range]{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#root .ag-trazo:focus-within{outline:2px solid #2872a1;border-radius:9px}
+#root .ag-eje span{font-size:12px}
+#root .ag .ag-nota{background:#e7f7f1;border-radius:14px;color:#15584c;font-size:14px;line-height:1.55;padding:13px 15px;margin:10px 0}
+#root .ag .ag-faltante{color:#8a341c;background:#fff2e7}
+#root .ag .ag-pie{margin-top:10px}
+#root .ag .ag-pie p{margin:3px 0;max-width:76ch}
+#root .ag .ag-movs{gap:9px}
+#root .ag h2{font:700 21px/1.22 Inter,system-ui,sans-serif;color:var(--deep);letter-spacing:-.04em;margin:0}
+#root .ag .ag-ayuda{margin:0}
+#root .ag-filtros{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#root .ag-filtros button{font-size:13px;border:0;border-radius:22px;padding:9px 12px;font-weight:600;color:var(--mute);background:#f1f5f6;min-height:40px}
+#root .ag-filtros [aria-pressed=true]{background:#d9f1e9;color:#07594d}
+#root .ag .ag-lista{list-style:none;padding:0;margin:0}
+#root .ag .ag-lista li{display:flex;align-items:center;border-top:1px solid var(--line);margin:0;padding:2px 0;gap:0}
+#root .ag-lista button{display:flex;background:none;color:var(--deep);border:0;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:48px}
+#root .ag .ag-marca{width:36px;min-height:48px;display:flex;align-items:center;cursor:pointer;flex-shrink:0}
+#root .ag .ag-marca input,#root .ag .ag-check input{width:21px;height:21px;margin:0;padding:0;accent-color:var(--sea);cursor:pointer}
+#root .ag-lista .ag-concepto{flex:1;padding:8px 0;font-size:14px;line-height:1.4;flex-wrap:wrap}
+#root .ag-lista small{display:block;font-size:12px;color:var(--mute)}
+#root .ag-lista strong{font-weight:650;font-size:15px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#root .ag-lista .ag-quitar{justify-content:center;width:36px;padding:0;font-size:20px;color:var(--mute);flex-shrink:0}
+#root .ag .ag-dialogo{width:min(420px,93%);margin:auto;padding:24px;border:0;border-radius:23px;color:var(--deep);background:white;max-height:87dvh}
+#root .ag .ag-dialogo::backdrop{background:#0e253c80;backdrop-filter:blur(4px)}
+#root .ag-editor{display:grid;gap:15px}
+#root .ag-par{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+#root .ag-editor label{display:grid;align-items:center;gap:6px;font-size:14px;font-weight:600}
+#root .ag-editor :is(input[type=number],select){border:1px solid #adc6cd;background:#f9fbfc;color:var(--deep);font:inherit;font-size:16px;border-radius:12px;min-height:47px;width:100%;padding:8px}
+#root .ag-editor .ag-check{display:flex;min-height:38px;cursor:pointer}
+@media (max-width:800px){
+ #root .ag .ag-nav{width:100%;justify-content:space-between}
+ #root .ag .ag-aviso{justify-content:space-between;margin:9px 0 12px}
+ #root .ag .ag-totales{margin:16px 0;gap:7px}
+ #root .ag .ag-totales strong{font-size:clamp(18px,5.3vw,25px)}
+ #root .ag .ag-inicial input{width:100px}
+ #root .ag .ag-trazo{height:94px}
+ #root .ag h2{font-size:18px}
+ #root .ag-lista .ag-marca{width:30px}
+ #root .ag-lista .ag-quitar{width:30px}
+ #root .ag-lista .ag-concepto,#root .ag-lista strong{font-size:13px}
+ #root .ag .ag-linea .mp-action{padding:8px 12px;font-size:13px}
+}
+@media(max-width:365px){
+ #root .ag .ag-aviso button{padding:7px 12px;font-size:13px}
+ #root .ag .ag-inicial input{width:72px}
+ #root .ag-filtros button{padding:7px 10px}
+ #root .ag-lista .ag-concepto strong{font-size:12px}
+}
+#root .ag .ag-aviso{scroll-margin-top:120px}
+#root .ag .ag-totales.ag-largos{grid-template-columns:1fr}
+#root .ag .ag-totales strong,#root .ag .ag-curva b{overflow-wrap:anywhere}
+#root .ag .ag-regreso{display:none}
+@media(max-width:950px){
+ #root .ag .ag-regreso{display:block;margin:14px auto 0}
+}

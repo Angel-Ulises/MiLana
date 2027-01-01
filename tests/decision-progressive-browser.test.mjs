@@ -162,3 +162,37 @@ test('Chrome 390: con almacenamiento bloqueado se puede elegir, abrir ayuda y na
     assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth + 2'), false);
   }, (send, session) => send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('blocked','SecurityError')}});` }, session));
 });
+
+test('Chrome 390: la agenda conserva borradores, respeta movimiento reducido y pasa solo los totales', async t => {
+  await runSite(t, async ({ evaluate, until, clickText }) => {
+    const tabs='.mp-top .ml-pestanas button';
+    await clickText(tabs, 'Agenda');
+    await until("document.querySelectorAll('.ag-lista li').length === 7");
+    const guardados="Object.keys(localStorage).filter(k=>k.startsWith('ml-agenda-')).length";
+    assert.equal(await evaluate(guardados),0);
+    assert.equal(await evaluate("document.querySelector('.mp').getAnimations({subtree:true}).length"),0);
+    assert.equal(await evaluate("document.querySelector('.ag-faltante').textContent.includes('600.00')"),true);
+    await clickText('.ag-saldo > button', 'Mi mes');
+    await until("location.hash === '#mes' && !!document.querySelector('.mp-field')");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.mp-field input')].map(n=>n.value)"),['18000','12500','3000']);
+    await clickText(tabs, 'Agenda');
+    await clickText('.ag-aviso button', 'Usar mis datos');
+    await clickText('.ag-linea button', 'Agregar');
+    await evaluate(`[...document.querySelectorAll('.ag-par input')].forEach((el,i)=>{
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,['9','1800.25'][i]);
+      el.dispatchEvent(new Event('input',{bubbles:true}));
+    })`);
+    await clickText('.ag-editor button','Agregar movimiento');
+    await until("document.querySelectorAll('.ag-lista li').length===1");
+    await clickText(tabs, 'Deuda');
+    await clickText(tabs, 'Agenda');
+    assert.equal(await evaluate("document.querySelector('.ag-lista').textContent.includes('1,800.25')"),true);
+    assert.equal(await evaluate(guardados),0);
+    await clickText('.ag-aviso button','Guardar mes');
+    assert.equal(await evaluate(guardados),1);
+    assert.equal(await evaluate("location.hash === '#agenda' && !location.search"),true);
+    await clickText('.ag-pie button','Borrar');
+    await clickText('.ag-pie button','Sí, eliminar');
+    assert.equal(await evaluate(guardados),0);
+  }, (send,session)=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},session));
+});

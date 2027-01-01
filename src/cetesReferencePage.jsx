@@ -1,3 +1,4 @@
+import Cambio from './Cambio.jsx';
 import { useState } from 'react';
 import { estimarCetes } from './lib/planPersonal.js';
 import { CampoPlan, mxn } from './planControls.jsx';
@@ -44,7 +45,7 @@ function SimuladorCetes() {
           </div>
           <p>Tasas de la <a href={SUBASTA.fuente} rel="noreferrer" target="_blank">subasta de Banxico del {SUBASTA.fecha} ↗</a>. La tasa de tu operación puede cambiar.</p>
         </div>
-        <div className="mp-result">
+        <div className="mp-result"><Cambio opcion={index}>
           {r ? <>
             <div className="mp-importe" aria-live="polite">
               <span>Ganancia bruta en {dias} días</span>
@@ -63,7 +64,7 @@ function SimuladorCetes() {
               <a href="https://www.banxico.org.mx/elib/mercado-valores-gub-en/OEBPS/Rsc/anexo0201.pdf#page=3" target="_blank" rel="noreferrer">Metodología de Banxico ↗</a>
             </details>
           </> : <p role="status">Escribe un monto de $10 a $100,000,000, con hasta dos decimales.</p>}
-        </div>
+        </Cambio></div>
       </div>
       <p className="mp-disclaimer">Simulación educativa. No es una cotización en tiempo real, no ordena las opciones ni garantiza un rendimiento.</p>
     </div>

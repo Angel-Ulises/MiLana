@@ -480,8 +480,8 @@ export function CalcPensionDirecta() {
       <BotonVerResultado />
     </Formulario>
     <ResultadoEstable desactualizado={c.desactualizado}>{r && <ResultadoClaro calculadora="pension"
-      etiqueta={r.cumpleSemanas ? 'Semanas cotizadas' : 'Te faltan'}
-      monto={r.cumpleSemanas ? 'Ya cumples' : `${r.faltan.toLocaleString('es-MX')} semanas`}
+      etiqueta={r.cumpleSemanas ? 'Semanas cotizadas' : r.faltan === 1 ? 'Te falta' : 'Te faltan'}
+      monto={r.cumpleSemanas ? 'Ya cumples' : r.faltan === 1 ? '1 semana' : `${r.faltan.toLocaleString('es-MX')} semanas`}
       linea={r.tipo === 'vejez' ? `Por edad ya puedes pedir pensión por vejez (65 años o más). En ${r.anio} se piden ${r.minimo.toLocaleString('es-MX')} semanas.`
         : r.tipo === 'cesantia' ? `Por edad ya puedes pedir pensión por cesantía (de 60 a 64 años). En ${r.anio} se piden ${r.minimo.toLocaleString('es-MX')} semanas.`
         : `Cumples 60 años en ${r.anioReclamo}; ese año se pedirán ${r.minimo.toLocaleString('es-MX')} semanas.`}
@@ -493,7 +493,7 @@ export function CalcPensionDirecta() {
         <li>Aplica a quienes empezaron a cotizar al IMSS desde julio de 1997. No aplica a ISSSTE.</li>
       </ul>}
       siguiente={{ texto: 'Mira cómo ahorrar más para tu retiro', href: '/finanzas/ahorro' }}
-      compartir={r.cumpleSemanas ? 'Según MiLana, ya cumplo las semanas para pensionarme en el IMSS.' : `Según MiLana, me faltan ${r.faltan} semanas para pensionarme en el IMSS.`}
+      compartir={r.cumpleSemanas ? 'Según MiLana, ya cumplo las semanas para pensionarme en el IMSS.' : `Según MiLana, me ${r.faltan === 1 ? 'falta 1 semana' : `faltan ${r.faltan} semanas`} para pensionarme en el IMSS.`}
       actualizado={ACT} />}</ResultadoEstable>
   </Contenedor>;
 }

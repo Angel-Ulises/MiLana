@@ -367,7 +367,7 @@
     },
     "isr": {
       "name": "ISR Mensual",
-      "period": "Febrero–diciembre de 2026; mes completo ordinario",
+      "period": "Febrero de 2026 a enero de 2027; mes completo ordinario",
       "status": "active",
       "verificationStatus": "verified",
       "sources": [
@@ -381,13 +381,29 @@
           "institution": "DOF / SIDOF",
           "document": "Anexo 8 RMF 2026",
           "reference": "Apartado V, publicado 28/12/2025",
-          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777219"
+          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777219",
+          "anio": 2026
         },
         {
           "institution": "DOF / SIDOF",
           "document": "Subsidio para el empleo",
           "reference": "Artículo Segundo, publicado 31/12/2025",
-          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777649"
+          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777649",
+          "anio": 2026
+        },
+        {
+          "institution": "DOF / SAT",
+          "document": "Anexo 8 RMF 2027",
+          "reference": "Apartado B, fracción V, publicado 29/12/2026",
+          "url": "https://dof.gob.mx/nota_detalle.php?codigo=5809324&fecha=29/12/2026",
+          "anio": 2027
+        },
+        {
+          "institution": "DOF / SIDOF",
+          "document": "Subsidio para el empleo 2027",
+          "reference": "Decreto publicado 28/12/2026; enero usa 17.82% de la UMA 2026",
+          "url": "https://sidof.segob.gob.mx/notas/docFuente/5809124",
+          "anio": 2027
         },
         {
           "institution": "INEGI",
@@ -407,7 +423,7 @@
       "verifiedAt": "2026-09-14",
       "verifiedThrough": [],
       "notas": "Alcance publicado y casos de referencia comprobados el 2026-09-14.",
-      "verificationScope": "Retención mensual ordinaria de febrero a diciembre de 2026 para un solo empleador, con declaración explícita sobre salario mínimo.",
+      "verificationScope": "Retención mensual ordinaria de febrero de 2026 a enero de 2027 para un solo empleador, con declaración explícita sobre salario mínimo.",
       "reviewHistory": [
         {
           "recordedAt": "2026-09-06",
@@ -416,17 +432,17 @@
           "notes": "Es la calculadora con mejor trazabilidad de fuente. El monto del subsidio al empleo ($536.22) coincide EXACTAMENTE con el tope oficial 2026 confirmado. Único hueco restante: no se pudo confirmar contra el DOF directamente (403), solo vía compilación. ACTUALIZACIÓN 2026-09-06 (auditoría transversal ChatGPT+Claude, hallazgo T-02): el decreto DOF 31/12/2025 fija el subsidio como UMA mensual por 15.02% (excepto enero 2026) con límite $11,492.66, no un monto fijo de $536.22 con límite ~$10,698.67 como calculaba el código antes. Corregido: ahora el límite y el monto se derivan de la UMA vigente. Esto también corrige a Bruto a Neto, que usa la misma función."
         }
       ],
-      "reviewReason": "Retención mensual ordinaria de febrero a diciembre de 2026 para un solo empleador, con declaración explícita sobre salario mínimo.",
-      "calculationReviewedAt": "2026-09-14",
+      "reviewReason": "Retención mensual ordinaria de febrero de 2026 a enero de 2027 para un solo empleador, con declaración explícita sobre salario mínimo.",
+      "calculationReviewedAt": "2027-01-01",
       "referenceCases": [
         "$11,000: ISR causado $837.82, subsidio $535.65, retención $302.17.",
         "$11,492.67: sin subsidio por superar el límite aplicable."
       ],
       "publicLabel": "Cálculo comprobado",
       "calculationEnabled": true,
-      "sourceCheckedAt": "2026-09-14",
-      "nextReview": "Antes de cambiar de ejercicio, ampliar el alcance o aplicar una modificación normativa.",
-      "calculationCheckedAt": "2026-09-14"
+      "sourceCheckedAt": "2027-01-01",
+      "nextReview": "Cuando el INEGI publique la UMA 2027, para agregar febrero.",
+      "calculationCheckedAt": "2027-01-01"
     },
     "resico": {
       "name": "RESICO",
@@ -522,7 +538,7 @@
     },
     "bruto-neto": {
       "name": "Bruto a Neto",
-      "period": "2026",
+      "period": "Febrero de 2026 a enero de 2027",
       "status": "active",
       "verificationStatus": "verified",
       "sources": [
@@ -542,7 +558,22 @@
           "institution": "DOF / SAT",
           "document": "Anexo 8 RMF 2026 y subsidio para el empleo",
           "reference": "Tarifa mensual y reglas febrero–diciembre",
-          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777219"
+          "url": "https://sidof.segob.gob.mx/notas/docFuente/5777219",
+          "anio": 2026
+        },
+        {
+          "institution": "DOF / SAT",
+          "document": "Anexo 8 RMF 2027",
+          "reference": "Apartado B, fracción V, publicado 29/12/2026",
+          "url": "https://dof.gob.mx/nota_detalle.php?codigo=5809324&fecha=29/12/2026",
+          "anio": 2027
+        },
+        {
+          "institution": "DOF / SIDOF",
+          "document": "Subsidio para el empleo 2027",
+          "reference": "Decreto publicado 28/12/2026; enero usa 17.82% de la UMA 2026",
+          "url": "https://sidof.segob.gob.mx/notas/docFuente/5809124",
+          "anio": 2027
         },
         {
           "institution": "Cámara de Diputados",
@@ -574,7 +605,7 @@
       "verifiedAt": "2026-10-04",
       "verifiedThrough": [],
       "notas": "Alcance IMSS conservado y régimen ISSSTE federal añadido y comprobado el 2026-10-04; Ahorro Solidario, FOVISSSTE y deducciones personales quedan fuera.",
-      "verificationScope": "Estima neto después de ISR y seguridad social para un mes completo ordinario de febrero a diciembre de 2026: IMSS separando bruto, base ISR y SBC; o ISSSTE federal separando bruto, base ISR y Sueldo Básico con cuotas obligatorias y tope de 10 UMA.",
+      "verificationScope": "Estima neto después de ISR y seguridad social para un mes completo ordinario de febrero de 2026 a enero de 2027: IMSS separando bruto, base ISR y SBC; o ISSSTE federal separando bruto, base ISR y Sueldo Básico con cuotas obligatorias y tope de 10 UMA.",
       "reviewHistory": [
         {
           "recordedAt": "2026-09-06",
@@ -589,8 +620,8 @@
           "notes": "Se añadió selección IMSS/ISSSTE. El modo ISSSTE usa las cuatro cuotas obligatorias publicadas por SEP (RCV 6.125%, invalidez y vida 0.625%, servicios sociales y culturales 0.5%, salud 3.375%) sobre Sueldo Básico topado a 10 UMA. Se excluyen Ahorro Solidario y deducciones personales."
         }
       ],
-      "reviewReason": "Estima neto después de ISR y seguridad social para un mes completo ordinario de febrero a diciembre de 2026: IMSS separando bruto, base ISR y SBC; o ISSSTE federal separando bruto, base ISR y Sueldo Básico con cuotas obligatorias y tope de 10 UMA.",
-      "calculationReviewedAt": "2026-10-04",
+      "reviewReason": "Estima neto después de ISR y seguridad social para un mes completo ordinario de febrero de 2026 a enero de 2027: IMSS separando bruto, base ISR y SBC; o ISSSTE federal separando bruto, base ISR y Sueldo Básico con cuotas obligatorias y tope de 10 UMA.",
+      "calculationReviewedAt": "2027-01-01",
       "referenceCases": [
         "IMSS: bruto/gravable $30,000, SBC $1,000 y 30 días conserva el caso de referencia verificado.",
         "ISSSTE: Sueldo Básico $30,000 produce $3,187.50 de cuotas obligatorias (10.625%).",
@@ -598,8 +629,8 @@
       ],
       "publicLabel": "Cálculo comprobado",
       "calculationEnabled": true,
-      "sourceCheckedAt": "2026-10-04",
-      "nextReview": "Antes de cambiar de ejercicio, ampliar el alcance o aplicar una modificación normativa."
+      "sourceCheckedAt": "2027-01-01",
+      "nextReview": "Cuando el INEGI publique la UMA 2027, para agregar febrero."
     },
     "vacaciones": {
       "name": "Vacaciones",

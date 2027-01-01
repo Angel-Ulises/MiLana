@@ -1,3 +1,4 @@
+import { useAvisarPeriodoISR } from './periodoISR.jsx';
 import { useMemo, useState } from 'react';
 import { calcularISR, nombreMes, periodoISRVigente } from './lib/calculos-revisados.mjs';
 import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026, salariosMinimosDe, minimoVacacionesLey, errorDeCampo } from './lib/calculos-laborales-2026.mjs';
@@ -211,6 +212,7 @@ export function CalcISRDirecta() {
   const sueldo = useSueldo();
   const [minimo, setMinimo] = useState(false);
   const { periodo, pendiente } = periodoISRVigente();
+  useAvisarPeriodoISR(periodo);
   const minimos = salariosMinimosDe(Number(periodo.slice(0, 4))).valores;
   const c = useResultadoEstable(useMemo(() => {
     if (!sueldo.mensual) return { r: null, error: '' };
@@ -252,6 +254,7 @@ export function CalcBrutoNetoDirecta({ modoDetallado: ModoDetallado }) {
   const [fronteraSbc, setFronteraSbc] = useState(false);
   const [detallado, setDetallado] = useState(false);
   const { periodo, pendiente } = periodoISRVigente();
+  useAvisarPeriodoISR(periodo);
   const minimos = salariosMinimosDe(Number(periodo.slice(0, 4))).valores;
   // Bloque 2 (B4): el SBC no puede ser menor al salario mínimo diario de la zona.
   const minimoDiario = fronteraSbc ? minimos.frontera : minimos.general;

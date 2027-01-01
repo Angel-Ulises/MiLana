@@ -91,11 +91,19 @@ test('diagnóstico salario mínimo en bruto a neto: el motor ya aplica LISR 96 y
 });
 
 test('las 10 calculadoras usan el resultado común con WhatsApp, siguiente paso y evento GA4', () => {
-  const jsx = readFileSync('src/calculadorasDirectas.jsx', 'utf8') + readFileSync('src/calcAguinaldo.jsx', 'utf8');
+  const directas = readFileSync('src/calculadorasDirectas.jsx', 'utf8');
+  const aguinaldo = readFileSync('src/calcAguinaldo.jsx', 'utf8');
+  const jsx = directas + aguinaldo;
   for (const id of ['finiquito', 'liquidacion', 'aguinaldo', 'isr', 'resico', 'ptu', 'bruto-neto', 'vacaciones', 'infonavit', 'pension']) {
     assert.match(jsx, new RegExp(`calculadora="${id}"`), id);
   }
-  assert.equal((jsx.match(/siguiente=\{/g) || []).length, 10, 'una sola sugerencia por calculadora');
+  // Una sugerencia por resultado. Aguinaldo tiene dos resultados que nunca se ven a la vez (neto 2026 y bruto 2027);
+  // lo que aparece en cada ejercicio se comprueba en tests/aguinaldo-ejercicios-browser.test.mjs.
+  const sugerencias = (texto) => texto.split('<ResultadoClaro').slice(1).map((x) => (x.match(/siguiente=\{/g) || []).length);
+  assert.deepEqual(sugerencias(directas), Array(9).fill(1), 'una sola sugerencia en cada una de las otras nueve');
+  assert.deepEqual(sugerencias(aguinaldo), [1, 1], 'una sola sugerencia en cada ejercicio de aguinaldo');
+  assert.match(aguinaldo, /\{r && proyeccion && <ResultadoClaro/);
+  assert.match(aguinaldo, /\{r && !proyeccion && \(\s*<ResultadoClaro/);
   const comun = readFileSync('src/resultadoClaro.jsx', 'utf8');
   assert.match(comun, /wa\.me\/\?text=/);
   assert.match(comun, /registrarEvento\('compartir_whatsapp'/);

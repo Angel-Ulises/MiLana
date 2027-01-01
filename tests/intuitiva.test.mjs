@@ -47,7 +47,9 @@ test('ayuda para reclamar: gratis, con los plazos de la LFT, solo donde aplica',
   assert.match(resultado, /artículos 516, 518, 530 y 534/);
   assert.match(resultado, /https:\/\/www\.gob\.mx\/profedet/);
   const directas = readFileSync('src/calculadorasDirectas.jsx', 'utf8') + readFileSync('src/calcAguinaldo.jsx', 'utf8');
-  assert.equal((directas.match(/reclamo=/g) || []).length, 4, 'aguinaldo, finiquito, liquidación y vacaciones');
+  const conAyuda = directas.split('<ResultadoClaro').slice(1).filter((x) => /reclamo=/.test(x)).map((x) => x.match(/calculadora="([^"]+)"/)[1]).sort();
+  assert.deepEqual(conAyuda, ['aguinaldo', 'aguinaldo', 'finiquito', 'liquidacion', 'vacaciones'], 'aguinaldo la lleva en sus dos ejercicios, que nunca se ven a la vez');
+  assert.equal((directas.match(/reclamo=/g) || []).length, conAyuda.length, 'una sola ayuda por resultado');
   assert.match(directas, /reclamo="despido"/);
 });
 

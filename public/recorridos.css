@@ -207,3 +207,77 @@ html.ml-orbita-enabled[data-orbita-section="calculadoras"] #root .calculator-her
 #root .m6-quick details>p{padding:0 20px;font-size:14px;color:var(--mute)}
 #root .m6-quick .ml-express{margin:0;box-shadow:none;min-width:0;max-width:100%}
 @media(max-width:780px){#root .m6-quick{grid-template-columns:minmax(0,1fr)}#root .m6-quick summary{font-size:15px;padding:14px}}
+
+/* La navegación conserva enlaces nativos, incluida la vuelta con Atrás. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto }
+  ::view-transition-old(root){animation:ml-salida 155ms ease-out both}
+  ::view-transition-new(root){animation:ml-entrada 265ms cubic-bezier(.2,.74,.24,1) both}
+  @keyframes ml-salida{to{opacity:0;transform:translateY(-4px)}}
+  @keyframes ml-entrada{from{opacity:0;transform:translateY(8px)}}
+  @supports not (view-transition-name:root) {
+    #root main:not([data-static-seo],.ml-route-loading){animation:ml-entrada .24s ease-out}
+  }
+  #root :is(.mp,.m6-section,.m6-quick,.m6-intro,.ml-inv-lesson,.ml-inv-fees,.cc-form) button {
+    transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s;
+  }
+  #root :is(.mp,.m6-section,.m6-quick,.m6-intro) button:active {transform:scale(.975)}
+  #root .ml-pestanas::before {transition:transform .27s cubic-bezier(.2,.74,.24,1)}
+  #root .mp-track i{transition:flex-grow .32s ease-out}
+  #root :is(.ml-inv-fees-bars,.ml-inv-bar-row) i{transition:width .35s ease-out}
+  #root .m6-bars i{transition:height .16s ease-out}
+  #root :is(.mp,.m6-quick,.m6-intro,.m6-guides,.m6-info,.rc-detalle,.ml-inv-more) details[open]>:not(summary),
+  #root :is(.rc-detalle,.ml-inv-more)[open]>:not(summary),
+  #root :is([data-calc-directo] .rc-tarjeta,.cc-form .cc-campo,.mp .ag-dialogo[open]){
+    animation:ml-desplegar .24s cubic-bezier(.2,.74,.24,1);
+  }
+  @supports (interpolate-size:allow-keywords) {
+    #root :is(.mp,.m6-quick,.m6-guides,.m6-info) details::details-content,
+    #root :is(.rc-detalle,.ml-inv-more)::details-content {
+      interpolate-size:allow-keywords;overflow:clip;block-size:0;
+      transition:block-size .25s ease-out,content-visibility .25s allow-discrete;
+    }
+    #root :is(.mp,.m6-quick,.m6-guides,.m6-info) details[open]::details-content,
+    #root :is(.rc-detalle,.ml-inv-more)[open]::details-content{block-size:auto}
+  }
+  @keyframes ml-desplegar{from{opacity:.32;translate:0 -5px}}
+}
+#root .ml-cambio{min-width:0;box-sizing:border-box;display:flow-root}
+#root [data-guided=plan] h1{scroll-margin:108px}
+#root [data-guided=plan] h1:focus{outline:0!important}
+#root .ml-pestanas.m6-toggle{
+  display:grid;grid-template-columns:repeat(var(--num,3),minmax(0,1fr));position:relative;
+  isolation:isolate;gap:0;width:min(100%,380px);border-radius:26px;
+}
+#root .ml-pestanas.ml-cuatro{--num:4;width:min(100%,416px)}
+#root .ml-pestanas::before{
+  content:"";position:absolute;top:4px;bottom:4px;left:4px;z-index:-1;
+  background:var(--deep);border-radius:21px;width:calc((100% - 8px)/var(--num,3));
+  transform:translate3d(calc(100% * var(--elegida,0)),0,0);
+}
+#root .m6-toggle.ml-pestanas button{padding:11px 4px;min-height:44px;font-size:14px;min-width:0}
+#root .m6-toggle.ml-pestanas button[aria-pressed=true]{background:transparent!important}
+#root .mp-chart .ml-pestanas{width:100%;border-radius:20px}
+#root .mp-chart .ml-pestanas::before{border-radius:16px}
+#root .mp-chart .ml-pestanas button{font-size:13px;padding:9px 2px}
+#root .m6-head .ml-pestanas{flex:0 1 355px}
+#root .m6-head .ml-pestanas button{font-size:14px}
+#root .mp .mp-top:has(.ml-cuatro)>div:first-child{flex:1 1 365px}
+@media(max-width:950px){
+  #root .mp .mp-top:has(.ml-cuatro)>div:first-child{flex:1 1 100%}
+  #root .mp .mp-top .ml-pestanas{width:100%}
+}
+@media(max-width:760px){
+  #root .m6-head .ml-pestanas{flex:0 0 auto;width:100%}
+  #root .m6-toggle.ml-pestanas button{font-size:13px}
+  #root .mp-chart .ml-pestanas button{font-size:12px}
+}
+@media(max-width:365px){
+  #root .m6-toggle.ml-pestanas button{padding-inline:1px;font-size:12px}
+  #root .mp-chart .ml-pestanas button{font-size:11px}
+}
+@media(forced-colors:active){#root .ml-pestanas [aria-pressed=true]{outline:2px solid Highlight}}
+@media(prefers-reduced-motion:reduce){
+  #root :is(.mp,.m6-home,.ml-inv-lesson,.ml-inv-fees,[data-calc-directo]) *,
+  #root .ml-pestanas::before{transition:none!important;animation:none!important}
+}

@@ -1,3 +1,4 @@
+import Cambio from './Cambio.jsx';
 import { Descargar, mxn } from './planControls.jsx';
 import { recibirAporte } from './lib/planPersonal.js';
 import Editorial from './Editorial.jsx';
@@ -56,7 +57,7 @@ function Entender({ nivel }) {
   return <section id="entender" className="ml-inv-lesson shell" aria-labelledby="ml-inv-lesson-title">
     <div className="ml-inv-section-title"><span>02 · Entender</span><h2 id="ml-inv-lesson-title">Toca un instrumento y descubre qué compras.</h2></div>
     <div className="ml-inv-instruments" role="group" aria-label="Tipos de inversión">{investmentInstrumentClasses.map((i) => <button type="button" aria-pressed={producto === i.id} className={producto === i.id ? 'active' : ''} key={i.id} onClick={() => setProducto(i.id)}>{i.nombre}</button>)}</div>
-    <article className="ml-inv-explainer" aria-live="polite">
+    <Cambio opcion={producto+nivel}><article className="ml-inv-explainer" aria-live="polite">
       <div><span className="ml-inv-kicker">Estás explorando</span><h3>{actual.nombre}</h3><p>{nivel === 'inicio' ? simple.inicio : nivel === 'medio' ? simple.medio : actual.resumen}</p></div>
       <div className="ml-inv-remember"><strong>Lo que nunca debes olvidar</strong><p>Tu dinero puede perder valor o no estar disponible cuando lo necesites. Comprueba las condiciones del instrumento concreto.</p></div>
       <ReadingDetails className="ml-inv-more"><summary>¿Quieres saber más sobre {actual.nombre}?</summary>
@@ -67,7 +68,7 @@ function Entender({ nivel }) {
         </dl>
         <a href={actual.fuente.url} target="_blank" rel="noopener noreferrer">Consultar fuente oficial ↗</a>
       </ReadingDetails>
-    </article>
+    </article></Cambio>
   </section>;
 }
 function Trayectoria({resultado}) {
@@ -78,12 +79,12 @@ function Trayectoria({resultado}) {
   const max = Math.max(...filas.flatMap(f=>[f[1],f[2]]),1);
   const puntos = columna => filas.map(f=>[f[0]*400/anos, 120-115*f[columna]/max].join(',')).join(' ');
   return <div className="mp-chart">
-    <div className="m6-toggle" role="group" aria-label="Rendimiento anual hipotético">
+    <div className="m6-toggle ml-pestanas" style={{'--elegida':indice}} role="group" aria-label="Rendimiento anual hipotético">
       {escenarios.map(({nombre,tasa},i)=><button key={nombre} type="button" aria-pressed={indice===i} onClick={()=>cambiar(i)}>
         {nombre}<b>{tasa}%</b>
       </button>)}
     </div>
-    <div className="mp-importe" aria-live="polite">
+    <Cambio opcion={indice}><div className="mp-importe" aria-live="polite">
       <span>Saldo estimado en {anos} {anos===1?'año':'años'}</span>
       <strong>{mxn(activo.final)}</strong>
       <span>{activo.diferencia<0?'Pérdida':'Ganancia'} de {mxn(Math.abs(activo.diferencia))} antes de impuestos</span>
@@ -108,7 +109,7 @@ function Trayectoria({resultado}) {
       </div>
       <Descargar nombre={'inversion-'+activo.nombre} columnas={['Año','Aportado MXN','Saldo MXN','Pesos de hoy','Tasa anual %','Costo anual %','Inflación %']}
         filas={filas.map(f=>[...f,activo.tasa,resultado.costoAnual,resultado.inflation])}/>
-    </details>
+    </details></Cambio>
   </div>;
 }
 
@@ -189,7 +190,7 @@ function CostoComision() {
         </label>
         <fieldset className="ml-inv-fees-years"><legend>Plazo</legend><div>{PLAZOS.map((p) => <button type="button" key={p} aria-pressed={anos === p} className={anos === p ? 'active' : ''} onClick={() => setAnos(p)}>{p} años</button>)}</div></fieldset>
       </div>
-      <div className="ml-inv-fees-result">
+      <div className="ml-inv-fees-result"><Cambio opcion={anos}>
         {r.error ? <p role="alert">{r.error}</p> : <>
           <p className="ml-inv-sr" aria-live="polite">{`Con ${comision.toFixed(2)}% anual durante ${anos} años te quedarías con ${r.conservas.toFixed(0)} de cada 100 pesos; la comisión se llevaría ${pesos(r.costo)}.`}</p>
           <p className="ml-inv-fees-big" aria-hidden="true"><span>De cada $100 que tendrías sin comisión, te quedarías con</span><strong>${conservas.toFixed(0)}</strong></p>
@@ -199,7 +200,7 @@ function CostoComision() {
           </div>
           <p className="ml-inv-fees-note" aria-hidden="true">La comisión se llevaría <strong>{pesos(costo)}</strong> en {anos} años. Tú habrías aportado {pesos(r.aportado)}.</p>
         </>}
-        <ReadingDetails className="ml-inv-more"><summary>¿Dónde aparecen estas comisiones?</summary><p>En fondos de inversión se cobran como porcentaje anual del saldo (administración y distribución). En acciones y ETF suele haber comisión por operación, diferencial de compraventa y, en los ETF, un gasto anual propio. Compara siempre el costo total del instrumento y canal concretos; esta cifra es ilustrativa.</p></ReadingDetails>
+        </Cambio><ReadingDetails className="ml-inv-more"><summary>¿Dónde aparecen estas comisiones?</summary><p>En fondos de inversión se cobran como porcentaje anual del saldo (administración y distribución). En acciones y ETF suele haber comisión por operación, diferencial de compraventa y, en los ETF, un gasto anual propio. Compara siempre el costo total del instrumento y canal concretos; esta cifra es ilustrativa.</p></ReadingDetails>
       </div>
     </div>
   </div></section>;

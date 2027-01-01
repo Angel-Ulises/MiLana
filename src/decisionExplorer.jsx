@@ -1,9 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import Cambio from './Cambio.jsx';
+import { useLayoutEffect, useEffect, useId, useRef, useState } from 'react';
 import { TEMAS_EXPLORADOR, obtenerTemaExplorador, resolverDecision } from './lib/decisionRoutes.js';
 import { borrarRutaAcompanamiento, leerEleccionExplorador, recordarRutaAcompanamiento } from './lib/journeyIntent.js';
 import ReadingDetails from './ReadingDetails.jsx';
 import BudgetPractice from './budgetPractice.jsx';
 import './decision-explorer.css';
+
+const useAlPintar=typeof window==='undefined' ? useEffect : useLayoutEffect;
 
 // Una pregunta por pantalla. Los accesos directos del hub siguen fuera de este flujo.
 export default function DecisionExplorer({ initialTopic = '' }) {
@@ -32,15 +35,12 @@ export default function DecisionExplorer({ initialTopic = '' }) {
     return () => window.removeEventListener('pageshow', volver);
   }, [initialTopic]);
 
-  useEffect(() => {
+  useAlPintar(() => {
     // El ancla puede llegar antes del módulo lazy. Resuélvela al montar, sin
     // sustituir la posición que el navegador restaura con Atrás/Adelante.
     if (window.location.hash !== '#explorar' || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
-    const frame = requestAnimationFrame(() => {
-      superficie.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      titulo.current?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+    superficie.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    titulo.current?.focus({ preventScroll: true });
   }, []);
 
   const cambiar = (nuevoTema, nuevaOpcion = '') => {
@@ -68,7 +68,7 @@ export default function DecisionExplorer({ initialTopic = '' }) {
           <p className="ml-decision-kicker">Empieza por tu pregunta</p>
           <h2 id={`${id}-titulo`}>¿Qué quieres resolver hoy?</h2>
         </div>
-        <div className="ml-decision-panel">
+        <Cambio className="ml-decision-panel" opcion={practicando ? 3 : decision ? 2 : tema ? 1 : 0}>
           {practicando ? (
             <BudgetPractice onClose={cerrarPractica} closeLabel={decision ? 'Volver a mi pregunta' : 'Volver a mis preguntas'} continueHref="/finanzas/presupuesto" onContinue={() => recordarRutaAcompanamiento('dinero', 'flujo', '/finanzas/presupuesto', inicio)} />
           ) : decision ? (
@@ -117,7 +117,7 @@ export default function DecisionExplorer({ initialTopic = '' }) {
               </div>
             </div>
           )}
-        </div>
+        </Cambio>
       </div>
     </section>
   );

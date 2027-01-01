@@ -9,14 +9,14 @@
   const HEADER_OFFSET = 82;
   const PURPOSE_MEDIA = matchMedia('(max-width: 760px)');
   const COMPACT_PURPOSES = {
-    finiquito: 'Estima tu finiquito bruto 2026 y separa los conceptos que ya generaste al terminar la relación laboral.',
-    liquidacion: 'Estima un escenario de liquidación 2026 y separa prestaciones e indemnizaciones según el supuesto declarado.',
-    aguinaldo: 'Proyecta tu aguinaldo bruto 2026 según salario, periodo trabajado y días de prestación.',
+    finiquito: 'Estima tu finiquito bruto y separa los conceptos que ya generaste al terminar la relación laboral.',
+    liquidacion: 'Estima un escenario de liquidación y separa prestaciones e indemnizaciones según el supuesto declarado.',
+    aguinaldo: 'Proyecta tu aguinaldo bruto según salario, periodo trabajado y días de prestación.',
     vacaciones: 'Estima tus días de vacaciones y prima vacacional según antigüedad y los datos que captures.',
-    isr: 'Estima la retención mensual de ISR 2026 sobre el ingreso gravable que declares.',
+    isr: 'Estima la retención mensual de ISR sobre el ingreso gravable que declares.',
     resico: 'Estima el ISR mensual de RESICO con ingresos efectivamente cobrados, dentro del alcance indicado.',
-    ptu: 'Estima una participación individual de PTU con utilidad repartible, días trabajados y salario capturados.',
-    'bruto-a-neto': 'Estima tu sueldo neto separando sueldo bruto, base de ISR y SBC para IMSS.',
+    ptu: 'Calcula la bolsa total de utilidades de la empresa. El reparto individual requiere más datos.',
+    'bruto-a-neto': 'Usa tu recibo para descontar ISR y cuotas del IMSS o del ISSSTE.',
     infonavit: 'Simula la evolución de un crédito Infonavit con saldo, pago, tasa y los datos que captures.'
   };
   const QUESTION_SELECTOR = 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea';

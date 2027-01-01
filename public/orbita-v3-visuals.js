@@ -425,6 +425,7 @@
 
   const enhanceVisuals = () => {
     if (!syncContext()) return;
+    if (main.querySelector('[data-guided]')) return;
     bindSavingsChart();
     if (main.querySelector('[data-orbita-section-visual]')) return;
     const visual = builders[section]?.();

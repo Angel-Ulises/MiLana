@@ -145,7 +145,7 @@ function CalcFiniquito() {
     } catch (err) { setError(err.message); }
   };
   return <form onSubmit={calcular} noValidate>
-    <p className="calc-intro">Estima el finiquito bruto de una terminación ocurrida en 2026. Primero identifica tu régimen: la fórmula numérica aplica a relaciones regidas por la LFT y se bloquea en plazas públicas que requieren reglas distintas.</p>
+    <p className="calc-intro">Ten a mano tu sueldo y tus fechas de ingreso y salida. Este cálculo bruto aplica a la Ley Federal del Trabajo (LFT).</p>
     <label style={styles.fieldLabel} htmlFor="fin-regimen">Régimen laboral</label>
     <select id="fin-regimen" value={regimen} onChange={e => editar(setRegimen)(e.target.value)} style={styles.select}>
       <option value="lft">Ley Federal del Trabajo (empresa privada o puesto sujeto a LFT)</option>
@@ -156,7 +156,7 @@ function CalcFiniquito() {
       <Field label="Salario mensual fijo (MXN)" value={salario} onChange={editar(setSalario)} type="number" placeholder="Ej: 18000" error={error} errorId={errorId} />
       <Field label="Días trabajados aún no pagados" value={diasPendientes} onChange={editar(setDiasPendientes)} type="number" placeholder="0" error={error} errorId={errorId} />
       <Field label="Fecha de ingreso" value={ingreso} onChange={editar(setIngreso)} type="date" error={error} errorId={errorId} />
-      <Field label="Último día trabajado en 2026" value={salida} onChange={editar(setSalida)} type="date" error={error} errorId={errorId} />
+      <Field label="Último día trabajado (2026 o 2027)" value={salida} onChange={editar(setSalida)} type="date" error={error} errorId={errorId} />
       <Field label="Vacaciones pendientes ya adquiridas (días)" value={vacPendientes} onChange={editar(setVacPendientes)} type="number" placeholder="0" help="No incluyas aquí la parte proporcional del ciclo actual: MiLana la calcula con tus fechas." error={error} errorId={errorId} />
       <Field label="Días de aguinaldo que te corresponden" value={diasAguinaldo} onChange={editar(setDiasAguinaldo)} type="number" placeholder="15" error={error} errorId={errorId} />
       <Field label="Prima vacacional (%)" value={primaVac} onChange={editar(setPrimaVac)} type="number" placeholder="25" error={error} errorId={errorId} />
@@ -221,7 +221,7 @@ function CalcLiquidacion() {
     } catch (err) { setError(err.message); }
   };
   return <form onSubmit={calcular} noValidate>
-    <p className="calc-intro">Estima un escenario de indemnización por despido injustificado bajo la LFT. Si trabajas en gobierno o SEP, selecciona tu régimen: MiLana no traslada esta indemnización privada a una plaza pública sin fundamento.</p>
+    <p className="calc-intro">Usa tu sueldo fijo y las fechas de tu empleo. El cálculo corresponde a despido injustificado bajo la LFT.</p>
     <label style={styles.fieldLabel} htmlFor="liq-regimen">Régimen laboral</label>
     <select id="liq-regimen" value={regimen} onChange={e => editar(setRegimen)(e.target.value)} style={styles.select}>
       <option value="lft">Ley Federal del Trabajo (empresa privada o puesto sujeto a LFT)</option>
@@ -232,7 +232,7 @@ function CalcLiquidacion() {
       <Field label="Salario mensual fijo (MXN)" value={salario} onChange={editar(setSalario)} type="number" placeholder="Ej: 18000" error={error} errorId={errorId} />
       <Field label="Días trabajados aún no pagados" value={diasPendientes} onChange={editar(setDiasPendientes)} type="number" placeholder="0" error={error} errorId={errorId} />
       <Field label="Fecha de ingreso" value={ingreso} onChange={editar(setIngreso)} type="date" error={error} errorId={errorId} />
-      <Field label="Fecha de despido en 2026" value={salida} onChange={editar(setSalida)} type="date" error={error} errorId={errorId} />
+      <Field label="Fecha de despido (2026 o 2027)" value={salida} onChange={editar(setSalida)} type="date" error={error} errorId={errorId} />
       <Field label="Vacaciones pendientes ya adquiridas (días)" value={vacPendientes} onChange={editar(setVacPendientes)} type="number" placeholder="0" error={error} errorId={errorId} />
       <Field label="Días de aguinaldo que te corresponden" value={diasAguinaldo} onChange={editar(setDiasAguinaldo)} type="number" placeholder="15" error={error} errorId={errorId} />
       <Field label="Prima vacacional (%)" value={primaVac} onChange={editar(setPrimaVac)} type="number" placeholder="25" error={error} errorId={errorId} />
@@ -269,10 +269,12 @@ function CalculoRevisado({ tipo }) {
   const isISR = tipo === 'isr';
   const [importe, setImporte] = useState('');
   const [dias, setDias] = useState('15');
+  const [anio, setAnio] = useState(2027);
   const [regimenAguinaldo, setRegimenAguinaldo] = useState('lft');
+  const ejercicio = regimenAguinaldo === 'lft' ? anio : 2026;
   const [fecha, setFecha] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState('2027-01');
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -288,12 +290,12 @@ function CalculoRevisado({ tipo }) {
         ? calcularISR({ ingreso: importe, soloMinimo: minimo === '' ? undefined : minimo === 'si', periodo })
         : regimenAguinaldo === 'sep-ems'
           ? calcularAguinaldoSEPEMS2026({ salarioConvencional: importe, ingreso: fecha, anioCompleto: confirmado })
-          : calcularAguinaldo({ salario: importe, dias: regimenAguinaldo === 'sep-basica' ? '40' : dias, ingreso: fecha, anioCompleto: confirmado });
+          : calcularAguinaldo({ ejercicio, salario: importe, dias: regimenAguinaldo === 'sep-basica' ? '40' : dias, ingreso: fecha, anioCompleto: confirmado });
       setResultado(r); setError('');
     } catch (err) { setError(err.message); }
   };
   return <form onSubmit={calcular} noValidate>
-    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario de febrero a diciembre de 2026, con un solo empleador.' : 'Aguinaldo bruto proyectado al cierre de 2026. Primero identifica tu régimen: en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
+    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario entre febrero de 2026 y enero de 2027, con un solo empleador.' : 'Aguinaldo bruto al cierre del año. Elige tu régimen porque en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
     {!isISR && <>
       <label style={styles.fieldLabel} htmlFor="agu-regimen">Régimen / tipo de plaza</label>
       <select id="agu-regimen" value={regimenAguinaldo} onChange={e => { const v=e.target.value; editar(setRegimenAguinaldo)(v); if (['lftse','sep-basica','sep-ems'].includes(v)) setDias('40'); else if (v === 'lft') setDias('15'); }} style={styles.select}>
@@ -304,13 +306,19 @@ function CalculoRevisado({ tipo }) {
         <option value="otro-publico">Otro servicio público / régimen especial</option>
       </select>
     </>}
+    {!isISR && (regimenAguinaldo === 'lft'
+      ? <label style={styles.fieldLabel}>Año del aguinaldo<select style={styles.select} value={anio} onChange={e => { editar(setAnio)(Number(e.target.value)); setConfirmado(false); }}>
+        <option value={2027}>2027</option><option value={2026}>2026</option>
+      </select></label>
+      : <p>Para el sector público se conserva el ejercicio 2026.</p>)}
     <Field label={isISR ? 'Ingreso mensual gravable para ISR (MXN)' : regimenAguinaldo === 'sep-ems' ? 'Salario convencional mensual computable (MXN)' : ['lftse','sep-basica'].includes(regimenAguinaldo) ? 'Sueldo base / conceptos mensuales computables (MXN)' : 'Salario mensual fijo (MXN)'} type="number" value={importe} onChange={editar(setImporte)} help={isISR ? 'Captura la parte gravada de tus percepciones; puede ser distinta de tu sueldo bruto.' : regimenAguinaldo === 'sep-basica' ? 'SEP puede integrar conceptos específicos además del sueldo base; captura la suma mensual computable de tu nómina.' : 'No incluye incidencias ni cambios de salario.'} error={error} errorId={errorId} />
     {isISR ? <>
-      <label htmlFor="isr-periodo">Mes completo de 2026</label>
+      <label htmlFor="isr-periodo">Mes de la nómina</label>
       <select id="isr-periodo" value={periodo} onChange={e=>editar(setPeriodo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={error ? errorId : undefined}>
-        {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={`2026-${String(i+2).padStart(2,'0')}`}>{mes}</option>)}
+        <option value="2027-01">Enero 2027</option>
+      {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={`2026-${String(i+2).padStart(2,'0')}`}>{mes} 2026</option>)}
       </select>
-      <p>Enero, nóminas parciales y pagos por separación no están incluidos.</p>
+      <p>Se excluyen las nóminas parciales y los pagos por separación.</p>
       <label htmlFor="isr-minimo">¿En este mes percibiste únicamente el salario mínimo general de tu zona?</label>
       <select id="isr-minimo" value={minimo} onChange={e=>editar(setMinimo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={`isr-minimo-ayuda ${error ? errorId : ''}`}>
         <option value="">Selecciona una respuesta</option><option value="si">Sí</option><option value="no">No</option>
@@ -319,8 +327,8 @@ function CalculoRevisado({ tipo }) {
       <label><input type="checkbox" checked={confirmado} onChange={e=>editar(setConfirmado)(e.target.checked)} aria-describedby={error ? errorId : undefined} /> Confirmo que es un mes completo ordinario con un solo empleador.</label>
     </> : <>
       {['lft','lftse'].includes(regimenAguinaldo) ? <Field label={regimenAguinaldo === 'lft' ? "Días de prestación (al menos 15)" : "Días de prestación (mínimo federal 40)"} type="number" value={dias} onChange={editar(setDias)} help={regimenAguinaldo === 'lft' ? "Se permiten prestaciones superiores, por ejemplo 15.5 días. El valor inicial es 15." : "La LFTSE establece al menos 40 días; una condición específica puede mejorar la prestación."} error={error} errorId={errorId} /> : <p className="calc-help">{regimenAguinaldo === 'sep-ems' ? 'SEP Media Superior: MiLana aplica automáticamente la regla del Manual 2025: 40 días con 6 meses o más; 20 días con más de 3 y menos de 6 meses; hasta 3 meses, proporcional sobre 40 días.' : 'SEP Educación Básica / apoyo: el Manual 2025 fija 40 días y una base integrada por los conceptos que correspondan a tu plaza.'}</p>}
-      <Field label="Fecha de ingreso" type="date" value={fecha} onChange={editar(setFecha)} help="Se supone que continúas hasta el 31 de diciembre de 2026. Para una salida anterior, consulta Finiquito." error={error} errorId={errorId} />
-      {!fecha && <label><input type="checkbox" checked={confirmado} onChange={e=>editar(setConfirmado)(e.target.checked)} aria-describedby={error ? errorId : undefined} /> Confirmo que trabajé todo el año 2026.</label>}
+      <Field label="Fecha de ingreso" type="date" value={fecha} onChange={editar(setFecha)} help={`Se supone que continúas hasta el 31 de diciembre de ${ejercicio}. Para una salida anterior, consulta Finiquito.`} error={error} errorId={errorId} />
+      {!fecha && <label><input type="checkbox" checked={confirmado} onChange={e=>editar(setConfirmado)(e.target.checked)} aria-describedby={error ? errorId : undefined} /> Usar todo el año {ejercicio}.</label>}
       <p>El periodo incluye el día de ingreso y el 31 de diciembre. <a href="/calculadoras/finiquito">Consultar Finiquito</a></p>
     </>}
     <p id={errorId} role="alert" style={{color:'#b42318'}}>{error}</p>
@@ -336,7 +344,7 @@ function CalculoRevisado({ tipo }) {
     </> : <>
       <ResultLine label="Salario diario" value={fmt(resultado.salarioDiario)} />
       <ResultLine label={regimenAguinaldo === 'sep-ems' ? "Días base aplicados" : "Días de prestación"} value={resultado.diasPrestacion} />
-      <ResultLine label="Días del periodo incluido en 2026" value={resultado.diasPeriodo} />
+      <ResultLine label={`Días incluidos en ${ejercicio}`} value={resultado.diasPeriodo} />
       {resultado.reglaSEP && <ResultLine label="Regla SEP aplicada" value={resultado.reglaSEP} />}
       <ResultLine label="Aguinaldo bruto proyectado" value={fmt(resultado.bruto)} bold />
       <Note>{regimenAguinaldo === 'sep-basica' ? 'SEP federal: el Manual de RH 2025 usa 40 días y define los conceptos que integran la base. Verifica que el importe capturado coincida con tu tipo de plaza.' : regimenAguinaldo === 'sep-ems' ? 'SEP Media Superior: la regla se aplica al salario convencional computable capturado y supone que continúas en servicio hasta el 31 de diciembre de 2026.' : 'La retención de ISR no está incluida. La revisión del bruto no certifica la exención fiscal.'}</Note>
@@ -429,7 +437,7 @@ function CalcBrutoNeto() {
   const [dias, setDias] = useState('30');
   const [sueldoBasicoISSSTE, setSueldoBasicoISSSTE] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState('2027-01');
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -468,9 +476,10 @@ function CalcBrutoNeto() {
         <Field label="Días cotizados en el mes" value={dias} onChange={editar(setDias)} type="number" placeholder="30" error={error} errorId={errorId} />
       </> : <Field label="Sueldo Básico mensual reportado al ISSSTE (MXN)" value={sueldoBasicoISSSTE} onChange={editar(setSueldoBasicoISSSTE)} type="number" placeholder="Ej: 25000" help="No captures aquí toda tu percepción bruta: usa el Sueldo Básico de cotización de tu recibo. MiLana aplica el tope de 10 UMA mensuales." error={error} errorId={errorId} />}
     </div>
-    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes completo de 2026</label>
+    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes de la nómina</label>
     <select id="bn-periodo" value={periodo} onChange={e => editar(setPeriodo)(e.target.value)} style={styles.select}>
-      {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={'2026-' + String(i+2).padStart(2,'0')}>{mes}</option>)}
+      <option value="2027-01">Enero 2027</option>
+      {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={'2026-' + String(i+2).padStart(2,'0')}>{mes} 2026</option>)}
     </select>
     <label style={styles.fieldLabel} htmlFor="bn-minimo">¿Percibiste únicamente el salario mínimo general aplicable a tu zona?</label>
     <select id="bn-minimo" value={minimo} onChange={e => editar(setMinimo)(e.target.value)} style={styles.select}>
@@ -744,15 +753,19 @@ function CalcInfonavit() {
 function CalcPension() {
   const [edad, setEdad] = useState('');
   const [semanasCotizadas, setSemanasCotizadas] = useState('');
+  const [anio, setAnio] = useState('2027');
+  const [error, setError] = useState('');
+  const cambiar = setter => valor => { setter(valor); setResult(null); setError(''); };
   const [result, setResult] = useState(null);
 
   const calcular = () => {
-    const ed = parseInt(edad) || 0;
-    const sc = parseInt(semanasCotizadas) || 0;
-    if (ed <= 0) return;
-
-    // Ley 97 (AFORE) — la mayoría de trabajadores actuales
-    const minSemanas = 875; // 2026, sube gradualmente hasta 1000 en 2031
+    const ed = Number(edad), sc = Number(semanasCotizadas);
+    if (!Number.isInteger(ed) || ed <= 0 || ed > 120 || semanasCotizadas === '' ||
+        !Number.isInteger(sc) || sc < 0 || sc > ed * 53) {
+      setError('Revisa la edad y las semanas. Usa números enteros y completa ambos campos.');
+      return;
+    }
+    const minSemanas = anio === '2027' ? 900 : 875;
     const cumpleMinimo = sc >= minSemanas;
     const tipoRetiro = ed >= 65 ? 'vejez' : (ed >= 60 ? 'cesantia' : null);
 
@@ -774,17 +787,22 @@ function CalcPension() {
   return (
     <div>
       <p style={{color:'#5E6B78',marginBottom:20,fontSize:14,lineHeight:1.6}}>
-        Revisa si cumples los requisitos generales de edad y semanas cotizadas para pensionarte bajo el esquema IMSS Ley 97 (AFORE). No aplica a una pensión ISSSTE ni a un instituto estatal. En 2026 se requiere un mínimo de 875 semanas cotizadas.
+        Compara tu edad y semanas reconocidas con los requisitos generales de la Ley 97 del IMSS. No calcula el monto de la pensión.
+        {' '}<a href="https://reposipot.imss.gob.mx/normatividad/DNMR/Procedimiento/9220-003-330.pdf#page=61">Consultar tabla del IMSS</a>
       </p>
       <div style={styles.grid2}>
-        <Field label="Tu edad actual" value={edad} onChange={setEdad} type="number" placeholder="Ej: 35" />
-        <Field label="Semanas cotizadas en IMSS" value={semanasCotizadas} onChange={setSemanasCotizadas} type="number" placeholder="Ej: 520" />
+        <label style={styles.fieldLabel}>Año de referencia<select value={anio} onChange={e => cambiar(setAnio)(e.target.value)} style={styles.select}>
+          <option value="2027">2027 · 900 semanas</option><option value="2026">2026 · 875 semanas</option>
+        </select></label>
+        <Field label="Edad en ese año" value={edad} onChange={cambiar(setEdad)} type="number" placeholder="Ej: 35" />
+        <Field label="Semanas cotizadas en IMSS" value={semanasCotizadas} onChange={cambiar(setSemanasCotizadas)} type="number" placeholder="Ej: 520" />
       </div>
+      {error && <p role="alert">{error}</p>}
       <Btn onClick={calcular}>Revisar Requisitos</Btn>
       {result && (
         <ResultBox>
           <ResultLine label="Semanas cotizadas" value={result.sc} />
-          <ResultLine label={`Mínimo requerido (2026)`} value={`${result.minSemanas} semanas`} />
+          <ResultLine label={`Mínimo requerido (${anio})`} value={`${result.minSemanas} semanas`} />
           <ResultLine label="¿Cumples el mínimo de semanas?" value={result.cumpleMinimo ? 'Sí' : `Faltan ${result.faltanSemanas} semanas`} color={result.cumpleMinimo ? '#28735A' : '#A94442'} />
           <Divider />
           <ResultLine label="Tipo de retiro según tu edad" value={
@@ -931,6 +949,9 @@ function FichaConfianza({ id }) {
   if (!data) return null;
   const primary = (data.sources || []).filter(s => s.url && s.document && s.reference);
   return <section className="calculator-trust" aria-label="Comprobación y fuentes">
+    {['isr','bruto-neto'].includes(id) && <p><strong>Enero de 2027</strong> · La tarifa mensual mantiene los mismos tramos. Hasta $12,699.39 de ingreso gravable, el subsidio se limita al ISR causado y al 17.82% de la UMA mensual de $3,566.22. <a href="https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/anexos/Anexo8_RMF2027_DOF-29122026.pdf">Tarifa SAT</a> · <a href="https://sidof.segob.gob.mx/notas/docFuente/5809124">Decreto del subsidio</a> · <a href="https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/UMA2026.pdf">UMA</a></p>}
+    {['finiquito','liquidacion'].includes(id) && <p><strong>Salidas de 2027</strong> · El tope diario de la prima de antigüedad usa dos veces el salario mínimo de tu zona. <a href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5808309">Salarios mínimos 2027</a></p>}
+    {id === 'aguinaldo' && <p><strong>LFT 2027</strong> · Proyección bruta a diciembre con los días de prestación que indiques. <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf">Art. 87 de la LFT</a></p>}
     <div className="calculator-trust-head">
       <span className="calculator-trust-dot" aria-hidden="true"></span>
       <div><strong>{data.publicLabel || 'Cálculo comprobado'}</strong><span> · {data.period}</span></div>
@@ -1585,8 +1606,7 @@ export default function App() { // Las páginas institucionales (/privacidad, /s
   const [activa, _setActiva] = useState(calculadoraDeLaUrl);
 
   // Navegar cambia la URL de verdad: el usuario puede compartirla, recargarla
-  // y el boton de atras del navegado
-  r funciona.
+  // y el botón de atrás del navegador funciona.
     
   const setActiva = (id) => {
     _setActiva(id);
@@ -1597,7 +1617,7 @@ export default function App() { // Las páginas institucionales (/privacidad, /s
       window.dispatchEvent(new Event('milana:route-change'));
       window.scrollTo({ top: 0 });
       const meta = RUTAS.find(p => p.id === id);
-      document.title = meta ? meta.titulo : 'MiLana — Calculadoras Financieras México 2026';
+      document.title = meta ? meta.titulo : 'MiLana | Sueldo, finanzas e inversión en México';
     }
   };
 
@@ -1614,7 +1634,7 @@ export default function App() { // Las páginas institucionales (/privacidad, /s
       if (window.location.pathname !== destino) window.history.pushState({ slug }, '', destino);
       window.dispatchEvent(new Event('milana:route-change'));
       window.scrollTo({ top: 0 });
-      document.title = s ? s.titulo : 'MiLana — Calculadoras Financieras México 2026';
+      document.title = s ? s.titulo : 'MiLana | Sueldo, finanzas e inversión en México';
     }
     if (aInicio) _setSituacion(null);
   };
@@ -1641,13 +1661,6 @@ export default function App() { // Las páginas institucionales (/privacidad, /s
 
   const Comp = activa ? CALCULADORAS.find(c => c.id === activa)?.comp : null;
   const calc = CALCULADORAS.find(c => c.id === activa);
-
-  const [verTodas, setVerTodas] = useState(false);
-  const [filtro, setFiltro] = useState(null); const calculadorasConSlug = CALCULADORAS.map((c) => { const pag = catalogoPaginas.paginas.find((p) => p.id === c.id); return { ...c, slug: pag ? pag.slug : c.id }; });
-
-  const porId = Object.fromEntries(CALCULADORAS.map(c => [c.id, c]));
-  const idsVisibles = filtro ? filtro : (verTodas ? ORDEN_INICIO : ORDEN_INICIO.slice(0, 5));
-  const visibles = idsVisibles.map(id => ({ ...porId[id], ...CALC_META[id] }));
 
   return (
     <>
@@ -1714,7 +1727,14 @@ export default function App() { // Las páginas institucionales (/privacidad, /s
           </main>
         </div>
       ) : (
-        <HomeV5 calculadoras={calculadorasConSlug} calcMeta={CALC_META} situaciones={SITUACIONES} lecturas={LECTURAS} onSelectCalculadora={(id) => setActiva(id)} onSelectSituacion={(slug) => irASituacion(slug)} />
+        <HomeV5>
+          <details className="ml-how-it-works">
+            <summary>Cómo funciona MiLana</summary>
+            <p><strong>Entender.</strong> Elige lo que quieres calcular. Si no conoces el nombre, busca una frase como “renuncié”.</p>
+            <p><strong>Comparar.</strong> Prueba un monto y cámbialo para ver cómo afecta el resultado.</p>
+            <p><strong>Decidir.</strong> Revisa el desglose y las fuentes antes de usar tu estimación.</p>
+          </details>
+        </HomeV5>
       )}
 
       <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 /> : null}</>

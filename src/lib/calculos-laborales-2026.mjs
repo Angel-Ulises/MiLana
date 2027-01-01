@@ -15,6 +15,9 @@ export const SALARIOS_MINIMOS_2026 = Object.freeze({
   frontera: 440.87,
 });
 
+// CONASAMI, resolución del 21/12/26, tercero. Las salidas de 2026 conservan su propio tope.
+export const SALARIOS_MINIMOS_2027 = Object.freeze({ general: 348.12, frontera: 462.91 });
+
 const DIA = 86_400_000;
 
 function numero(value, nombre, { min = 0, max = Number.MAX_SAFE_INTEGER, decimales = 2, permiteCero = false } = {}) {
@@ -57,7 +60,7 @@ function datosServicio(fechaIngreso, fechaSalida) {
   const ingreso = fechaCivil(fechaIngreso, 'Fecha de ingreso');
   const salida = fechaCivil(fechaSalida, 'Fecha de salida');
   if (salida.ms < ingreso.ms) throw new Error('La fecha de salida no puede ser anterior a la fecha de ingreso.');
-  if (salida.y !== 2026) throw new Error('Este cálculo está acotado a terminaciones ocurridas durante 2026.');
+  if (![2026, 2027].includes(salida.y)) throw new Error('La fecha de salida debe estar en 2026 o 2027.');
 
   let completos = salida.y - ingreso.y;
   if (aniversario(ingreso, ingreso.y + completos) > salida.ms) completos -= 1;
@@ -74,7 +77,7 @@ function datosServicio(fechaIngreso, fechaSalida) {
   const diasServicio = Math.floor((salida.ms - ingreso.ms) / DIA) + 1;
   const aniosEquivalentes = completos + (diasTranscurridosCiclo / diasCiclo);
 
-  const inicioAguinaldo = Math.max(ingreso.ms, Date.UTC(2026, 0, 1));
+  const inicioAguinaldo = Math.max(ingreso.ms, Date.UTC(salida.y, 0, 1));
   const diasAguinaldo = Math.floor((salida.ms - inicioAguinaldo) / DIA) + 1;
 
   return {
@@ -142,7 +145,8 @@ export function calcularFiniquito2026({
   const primaVacacional = pagoVacaciones * (prestaciones.primaPct / 100);
 
   const aplicaPrimaAntiguedad = causa === 'separacion-patron' || (causa === 'renuncia' && datos.aniosCompletos >= 15);
-  const topePrimaDiario = SALARIOS_MINIMOS_2026[zonaOk] * 2;
+  const minimos = datos.salida.y === 2027 ? SALARIOS_MINIMOS_2027 : SALARIOS_MINIMOS_2026;
+  const topePrimaDiario = minimos[zonaOk] * 2;
   const primaAntiguedad = aplicaPrimaAntiguedad
     ? 12 * Math.min(salarioDiario, topePrimaDiario) * datos.aniosEquivalentes
     : 0;

@@ -151,6 +151,8 @@
     const main = document.querySelector('main');
     // El HTML prerenderizado lo reemplaza React: insertar ahí solo mueve el layout y se pierde.
     if (!main || main.hasAttribute('data-static-seo')) return;
+    // Las experiencias guiadas explican cada término donde se usa.
+    if (main.closest('[data-home-v5],.ml-invertir,.finance-hub-page') || main.querySelector('[data-guided]')) return;
     const text = ` ${main.textContent.toUpperCase()} `;
     const detected = Object.keys(TERMS).filter((term) => new RegExp(`(^|[^A-ZÁÉÍÓÚÑ])${term}([^A-ZÁÉÍÓÚÑ]|$)`).test(text));
     if (!detected.length) {

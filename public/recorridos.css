@@ -1,0 +1,100 @@
+/* También se carga antes de React. El primer dibujo y la interfaz usan las mismas medidas. */
+#root{--deep:#122e49;--sea:#006d60;--pale:#e6f7ee;--sky:#e8f2ff;--line:#d6e3e6;--mute:#475f73;--display:"Newsreader",Georgia,serif}
+#root .m6-wrap{width:min(1140px,91%);margin-inline:auto}
+#root .hero:has(.m6-intro){isolation:isolate;background:#f0f8f6!important;display:block!important;min-height:0!important;padding:0!important;overflow:visible!important}
+#root .hero:has(.m6-intro)::before,#root .hero:has(.m6-intro)::after{display:none!important}
+#root .m6-intro{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding-block:clamp(38px,4.5vw,72px);color:var(--deep)}
+#root .m6-opening{padding:0!important;margin:0!important;max-width:none!important;min-width:0;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#root .m6-kicker,#root .m6-label{font:700 12px/1.5 Inter,system-ui,sans-serif!important;letter-spacing:.11em!important;color:var(--sea)!important;text-transform:uppercase;margin:0!important}
+#root .m6-intro h1,#root .m6-section h2,#root .m6-top h1{font:600 clamp(38px,4.4vw,59px)/1.02 var(--display)!important;letter-spacing:-.045em!important;color:var(--deep)!important;text-wrap:balance;margin:16px 0 26px!important;max-width:none!important}
+#root .m6-intro h1 em{color:var(--sea)!important;font-style:italic}
+#root .m6-intro :is(.orb-home-route-grid,.orb-home-extra-grid){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;margin:0!important}
+#root .m6-intro .orb-home-route{padding:11px 18px 11px 13px!important;display:flex!important;gap:15px!important;align-items:center!important;min-height:0!important;background:white!important;border:1px solid var(--line)!important;box-shadow:0 3px 6px #1d545006!important;border-radius:17px!important;line-height:1.3!important;transition:transform .2s,border-color .2s;min-width:0}
+#root .m6-intro .orb-home-route>span{font:650 17px/1.34 Inter,system-ui,sans-serif!important;letter-spacing:-.02em;text-align:left;color:var(--deep)!important}
+#root .m6-intro .orb-home-route small,#root .m6-tools small{display:block;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:1px}
+#root .m6-intro .orb-home-route>svg,#root .m6-guide-list svg{color:var(--sea);margin-left:auto;flex:none}
+#root .m6-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;color:#22578c;background:var(--sky);flex:none}
+#root .m6-Gastos,#root .m6-Meta{color:#885122;background:#fff0d7}
+#root .m6-Invertir,#root .m6-Carrera{color:var(--sea);background:var(--pale)}
+#root .m6-intro .orb-home-extra,#root .m6-intro .orb-home-search{background:none!important;padding:0!important;margin:4px 0 0!important;box-shadow:none!important;border:none!important}
+#root .m6-intro .orb-home-extra{float:left;width:fit-content!important;max-width:100%}
+#root .m6-intro .orb-home-extra[open]{float:none;width:100%!important}
+#root .m6-intro .orb-home-extra>summary,#root .m6-intro .orb-home-search{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:fit-content!important;min-height:44px!important;cursor:pointer;font:600 14px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:0!important;color:#204f78!important;padding:0!important;background:transparent!important;border:0!important}
+#root .m6-intro .orb-home-search{margin-left:auto!important}
+#root .m6-intro .orb-home-search svg{width:18px;height:18px}
+#root .m6-intro .orb-home-extra>summary:after{display:none!important}
+#root .m6-photo{align-self:stretch;position:relative;min-height:440px;isolation:isolate}
+#root .m6-photo img{height:calc(100% - 55px);width:96%;object-fit:cover;object-position:55% 42%;border-radius:120px 28px 85px 28px;margin-left:auto}
+#root .m6-photo:before{content:"";position:absolute;z-index:-1;inset:20px 6% 38px 1%;border:2px solid #91cdbb;border-radius:120px 28px 85px 28px;transform:rotate(-3deg)}
+#root .m6-sample{background:#fff;color:var(--deep);position:absolute;bottom:0;left:-4%;width:min(385px,96%);padding:22px 25px 16px;border-radius:22px;box-shadow:0 16px 40px #12395820;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 18px;font-size:15px;line-height:1.4}
+#root .m6-sample label{display:block;margin:0 0 9px;font-size:15px;font-weight:500;color:var(--deep)}
+#root .m6-sample label b{color:var(--sea)}
+#root .m6-sample span{display:block;color:var(--mute);font-size:12px}
+#root .m6-sample output{display:block;color:var(--deep);font-size:31px;line-height:1.28;letter-spacing:-.04em;font-weight:700}
+#root .m6-bars{display:flex;height:75px;gap:3px;align-items:end;padding-bottom:5px}
+#root .m6-bars i{background:#68bdaa;width:100%;border-radius:4px 4px 0 0;transition:height .2s}
+#root .m6-bars i:nth-last-child(-n+3){background:var(--sea)}
+#root .m6-sample input,#root .m6-box input[type=range]{margin:0;width:100%;min-height:34px;accent-color:var(--sea);cursor:pointer;grid-column:1/-1}
+#root .m6-sample>span{grid-column:1/-1}
+#root .m6-section{padding-block:48px;scroll-margin-top:72px}
+#root .m6-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+#root .m6-section h2{font-size:clamp(30px,3.1vw,42px)!important;margin:0!important}
+#root .m6-toggle{background:#eff3f6;display:flex;gap:2px;border-radius:22px;padding:4px;max-width:100%;flex-wrap:wrap}
+#root .m6-toggle button,#root .m6-more{font:600 14px/1.35 Inter,system-ui,sans-serif;color:#264461;background:none;border:none;padding:11px 17px;border-radius:22px;cursor:pointer}
+#root .m6-toggle button[aria-pressed=true]{color:white!important;background:var(--deep)!important}
+#root .m6-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#root .m6-tools a{position:relative;padding:22px;border:1px solid var(--line);border-radius:18px;color:var(--deep)!important;transition:transform .2s,border-color .2s;line-height:1.4;background:#fff}
+#root .m6-tools a>svg{position:absolute;top:24px;right:16px;color:var(--sea)}
+#root .m6-tools strong{margin:16px 0 3px;display:block;font-size:18px;line-height:1.25}
+#root .m6-more{display:block;margin:10px auto 0;color:#225b88;padding:14px}
+#root .m6-guides{background:#f6f8fb}
+#root .m6-guides .m6-wrap{display:grid;grid-template-columns:2fr 3fr;gap:30px}
+#root .m6-guides h2{margin:9px 0 16px!important}
+#root .m6-guides nav{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+#root .m6-guides nav a,#root .m6-info a{color:#165488;text-decoration:underline;text-underline-offset:3px}
+#root .m6-guide-list .mlq-card{display:flex!important;justify-content:space-between;align-items:center;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important;box-shadow:none!important;color:var(--deep)!important;font:600 16px/1.5 Inter,system-ui,sans-serif!important;margin:0!important;padding:15px 0!important;gap:12px;border-radius:0!important}
+#root .m6-guide-list details,#root .m6-info details{background:none!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0!important;width:100%;max-width:none!important}
+#root .m6-guide-list summary,#root .m6-info summary{cursor:pointer;display:list-item!important;font-size:15px!important;padding:14px 0!important;color:var(--sea)!important;font-weight:600!important}
+#root .m6-info{padding-block:16px;scroll-margin-top:85px}
+#root .m6-info p{font-size:15px;max-width:75ch}
+#root .m6-footer{background:#102e47!important;padding:30px 0!important;color:#fff!important}
+#root .m6-footer .footer-inner{display:flex!important;align-items:start;justify-content:space-between;gap:20px;padding:0!important;flex-wrap:wrap}
+#root .m6-footer strong{font-size:20px;color:white}
+#root .m6-footer p,#root .m6-footer a{color:#e0eef6!important;font-size:14px;max-width:45ch;margin:5px 0 0}
+#root .m6-footer nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+#root .m6-footer a:hover,#root .m6-more:hover,#root .m6-intro .orb-home-search:hover{text-decoration:underline}
+#root :is(.m6-intro,.m6-section,.m6-info,.m6-box,.m6-top) :focus-visible{outline:3px solid #236699!important;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #root .m6-tools a:hover,#root .m6-intro .orb-home-route:hover{transform:translateY(-3px);border-color:#55a895!important;box-shadow:0 6px 18px #095c4f12!important}
+}
+@media(max-width:1000px){
+ #root .m6-intro{gap:5%;grid-template-columns:1.04fr .96fr}
+ #root .m6-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .m6-intro .orb-home-extra>summary,#root .m6-intro .orb-home-search{font-size:13px!important}
+}
+@media(max-width:760px){
+ #root .m6-intro,#root .m6-guides .m6-wrap{grid-template-columns:minmax(0,1fr);gap:18px}
+ #root .m6-intro{padding:27px 0 24px;max-width:560px}
+ #root .m6-intro h1{font-size:clamp(29px,8.8vw,44px)!important;margin:10px 0 19px!important}
+ #root .m6-intro .orb-home-route{padding:9px 12px!important;gap:11px!important;border-radius:14px!important}
+ #root .m6-intro .orb-home-route>span{font-size:16px!important}
+ #root .m6-photo{min-height:0;height:270px}
+ #root .m6-photo img{width:100%;height:219px;border-radius:58px 20px 58px 20px;object-position:50% 28%}
+ #root .m6-photo:before{display:none}
+ #root .m6-sample{width:94%;left:3%;padding:14px 16px;border-radius:17px;gap:0 6px}
+ #root .m6-sample label{font-size:14px;margin-bottom:3px}
+ #root .m6-sample output{font-size:26px}
+ #root .m6-bars{height:59px;gap:2px}
+ #root .m6-section{padding-block:30px}
+ #root .m6-toggle{width:100%;justify-content:space-around}
+ #root .m6-toggle button{padding:11px 6px;font-size:13px;flex:1}
+ #root .m6-tools{gap:10px}
+ #root .m6-tools a{padding:14px}
+ #root .m6-tools strong{font-size:16px}
+ #root .m6-tools a>svg{right:10px;top:20px;width:18px}
+ #root .m6-footer nav{gap:8px 16px}
+ #root .m6-guides nav{margin:12px 0 0}
+ #root .m6-intro .orb-home-extra>summary,#root .m6-intro .orb-home-search{font-size:12px!important;gap:3px!important}
+}
+@media(max-width:370px){#root .m6-intro .orb-home-extra{float:none}#root .m6-intro .orb-home-search{margin:0!important}#root .m6-tools a>svg{display:none}}
+@media(prefers-reduced-motion:reduce){#root .m6-intro *,#root .m6-tools *{transition:none!important}}

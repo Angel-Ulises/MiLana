@@ -17,13 +17,18 @@ function money(value) {
 
 export function calcularISR({ingreso, soloMinimo, periodo='2026-09', empleadorUnico=true}) {
   const bruto=money(ingreso);
-  if (!/^2026-(0[2-9]|1[0-2])$/.test(periodo) || empleadorUnico!==true)
-    throw new Error('Este modo cubre un mes completo de febrero a diciembre de 2026, con un solo empleador.');
+  const enero2027 = periodo === '2027-01';
+  if ((!enero2027 && !/^2026-(0[2-9]|1[0-2])$/.test(periodo)) || empleadorUnico!==true)
+    throw new Error('Este modo cubre un mes completo de febrero de 2026 a enero de 2027, con un solo empleador.');
   if (typeof soloMinimo!=='boolean') throw new Error('Indica si percibiste únicamente el salario mínimo general de tu zona.');
   const rango=ISR_MENSUAL_2026.find(r=>bruto>=r.li&&bruto<=r.ls);
   if (!rango) throw new Error('Revisa el importe capturado.');
   const causado=soloMinimo?0:(bruto-rango.li)*rango.tasa/100+rango.cf;
-  const subsidio=soloMinimo?0:Math.min(causado,bruto<=11492.66?3566.22*0.1502:0);
+  // Anexo 8 RMF 2027, B.V: mismos 11 tramos. DOF 28/12/26, transitorio segundo.
+  // Enero aún usa la UMA mensual de 2026. No extrapolar a febrero.
+  const limite = enero2027 ? 12699.39 : 11492.66;
+  const porcentaje = enero2027 ? 0.1782 : 0.1502;
+  const subsidio = soloMinimo || bruto > limite ? 0 : Math.min(causado, 3566.22 * porcentaje);
   const retenido=Math.max(0,causado-subsidio);
   return {bruto,causado,subsidio,retenido,despuesISR:bruto-retenido,soloMinimo};
 }
@@ -37,14 +42,15 @@ function fechaCivil(text) {
   return date.getTime();
 }
 
-export function calcularAguinaldo({salario,dias='15',ingreso='',anioCompleto=false}) {
+export function calcularAguinaldo({salario,dias='15',ingreso='',anioCompleto=false,ejercicio=2026}) {
   const sm=money(salario);
   const da=money(dias);
   if (da<15) throw new Error('La prestación debe ser de al menos 15 días.');
-  const end=Date.UTC(2026,11,31),start=Date.UTC(2026,0,1);
+  if (![2026, 2027].includes(ejercicio)) throw new Error('Elige 2026 o 2027.');
+  const end=Date.UTC(ejercicio,11,31),start=Date.UTC(ejercicio,0,1);
   if (!ingreso && !anioCompleto) throw new Error('Captura tu fecha de ingreso o confirma el año completo.');
   const entry=ingreso?fechaCivil(ingreso):start;
-  if (entry>end) throw new Error('La fecha de ingreso debe ser anterior al 1 de enero de 2027.');
+  if (entry>end) throw new Error('La fecha de ingreso debe estar dentro del año seleccionado o antes.');
   const diasPeriodo=Math.floor((end-Math.max(entry,start))/86400000)+1;
   const bruto=sm/30*da*diasPeriodo/365;
   if (!Number.isFinite(bruto)) throw new Error('Revisa los importes capturados.');

@@ -47,9 +47,9 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 
 // Inicio V5: los accesos rápidos sustituyen a las once rutas de Órbita.
-const QUICK_CARD_SELECTOR = '.ml-quick-grid > a.ml-quick-card';
-const EXPECTED_QUICK_COUNT = 6;
-const EXPECTED_FIRST_HREF = '/calculadoras/aguinaldo';
+const QUICK_CARD_SELECTOR = '.orb-home-route-grid > a.orb-home-route';
+const EXPECTED_QUICK_COUNT = 3;
+const EXPECTED_FIRST_HREF = '/calculadoras/bruto-a-neto';
 
 const monitor = `(() => {
   window.__startup = { loadingSeen:false, blankAfterTitle:false, firstTitleMs:null, shifts:0, pageShows:[] };
@@ -127,8 +127,8 @@ try {
             assert.equal(result.before.titleVisible,true);
             assert.equal(result.before.static,true);
             assert.equal(result.before.loading,false);
-            assert.equal(result.before.routeCount,EXPECTED_QUICK_COUNT,'Los seis accesos rápidos existen antes de React');
-            assert.equal(result.before.hiddenRoutes,0,'Los seis accesos rápidos están pintados antes de React');
+            assert.equal(result.before.routeCount,EXPECTED_QUICK_COUNT,'Los tres accesos principales existen antes de React');
+            assert.equal(result.before.hiddenRoutes,0,'Los tres accesos principales están pintados antes de React');
             assert.equal(result.before.firstHref,EXPECTED_FIRST_HREF);
             assert.equal(result.before.overflow,false);
             await evaluate(`document.querySelector(${JSON.stringify(QUICK_CARD_SELECTOR)}).focus()`);
@@ -162,7 +162,7 @@ try {
         }
         if(result.before && !testCase.legacy) {
           assert.equal(result.after.routeCount,EXPECTED_QUICK_COUNT);
-          assert.equal(result.after.hiddenRoutes,0,'Los seis accesos rápidos siguen pintados tras montar React');
+          assert.equal(result.after.hiddenRoutes,0,'Los tres accesos principales siguen pintados tras montar React');
           assert.equal(result.after.firstHref,EXPECTED_FIRST_HREF);
           assert.equal(await evaluate("document.activeElement.getAttribute('href')"),result.focusHref,'Conservar foco de la opción elegida antes de React');
           assert.ok(Math.abs(result.before.titleTop-result.after.titleTop)<=2,'El H1 no debe saltar al montar React');

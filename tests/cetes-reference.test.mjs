@@ -12,18 +12,18 @@ const sitemap = readFileSync('scripts/generar-sitemap-final.mjs','utf8');
 const workflow = readFileSync('.github/workflows/cetes-reference-watch.yml','utf8');
 
 test('snapshot CETES conserva fecha, fuente y cinco plazos oficiales verificados', () => {
-  assert.equal(CETES_REFERENCE.sourceDate, '2026-12-03');
-  assert.equal(CETES_REFERENCE.checkedAt, '2026-12-03');
-  assert.match(CETES_REFERENCE.verification, /Lectura delegada/);
+  assert.equal(CETES_REFERENCE.sourceDate, '2026-12-28');
+  assert.equal(CETES_REFERENCE.checkedAt, '2026-12-28');
+  assert.match(CETES_REFERENCE.verification, /Banco de México/);
   assert.equal(CETES_REFERENCE.auctionDate, null, 'la fecha de subasta no se infiere de la fecha de la tabla');
   assert.match(page, /Fecha de subasta/);
   assert.equal(CETES_REFERENCE.products.length, 5);
   assert.deepEqual(CETES_REFERENCE.products.map((p) => [p.days, p.indicativePrice, p.grossAnnualRatePct]), [
-    [28, 9.95, 6.2],
-    [91, 9.83, 6.48],
-    [182, 9.68, 6.65],
-    [364, 9.34, 6.88],
-    [728, 8.65, 7.77],
+    [28, 9.95, 6.35],
+    [91, 9.84, 6.5],
+    [182, 9.67, 6.7],
+    [364, 9.36, 7.03],
+    [728, 8.67, 7.78],
   ]);
   assert.equal(CETES_REFERENCE.sourceUrl, 'https://www.cetesdirecto.com/tablas/valores_gubernamentales/cetes.html');
   assert.equal(CETES_REFERENCE.nominalValueMx, 10);
@@ -79,16 +79,21 @@ test('watcher de frescura no puede escribir contenido ni publicar tasas', () => 
   assert.match(workflow, /No actualizar automáticamente/i);
 });
 
-test('la evidencia de la lectura del 03-12-2026 coincide con el snapshot y no inventa fecha de subasta', () => {
-  const ev = JSON.parse(readFileSync('data/cetes/lecturas/2026-12-03.json', 'utf8'));
+test('la evidencia de la lectura del 28-12-2026 coincide con el snapshot y con Banco de México', () => {
+  const ev = JSON.parse(readFileSync('data/cetes/lecturas/2026-12-28.json', 'utf8'));
   assert.equal(ev.fuente, CETES_REFERENCE.sourceUrl);
-  assert.equal(ev.encabezado, 'CETES 07 Diciembre 2026 (observado en verificación directa del 2026-12-05; encabezado literal del 2026-12-03 no capturado)');
   assert.equal(ev.fechaTabla, CETES_REFERENCE.sourceDate);
   assert.equal(ev.fechaLectura, CETES_REFERENCE.checkedAt);
   assert.equal(ev.fechaSubasta, null);
-  assert.match(ev.procedencia, /[Ll]ectura delegada/);
-  assert.match(ev.autorizacion, /Ángel autorizó la carga el 2026-12-05/);
-  assert.equal(ev.corteAnteriorEnProduccion.fechaTabla, '2026-11-11');
+  assert.equal(ev.corteAnteriorEnProduccion.fechaTabla, '2026-12-03');
   assert.deepEqual(ev.plazos.map((x) => [x.dias, x.precio, x.tasa]), CETES_REFERENCE.products.map((p) => [p.days, p.indicativePrice, p.grossAnnualRatePct]));
+  assert.deepEqual(ev.cotejo.colocaciones.map((x) => [x.dias, x.fechaColocacion, x.plazoEnDias, x.tasa]), CETES_REFERENCE.products.map((p) => [p.days, p.placementDate, p.placementDays, p.grossAnnualRatePct]));
+});
+
+test('los días de la última colocación explican el precio publicado de cada plazo', () => {
+  for (const p of CETES_REFERENCE.products) {
+    const teorico = 10 / (1 + (p.grossAnnualRatePct / 100) * (p.placementDays / 360));
+    assert.ok(Math.abs(teorico - p.indicativePrice) <= 0.01, `${p.id}: ${teorico.toFixed(4)} y publicado ${p.indicativePrice}`);
+  }
 });
 

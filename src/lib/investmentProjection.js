@@ -8,6 +8,8 @@ export function proyectarInversion({ inicial, mensual, anos, inflacion, costoAnu
   if (!Number.isInteger(Number(anos)) || Number(anos) < 1 || Number(anos) > 40) return { error: 'El plazo debe estar entre 1 y 40 años.' };
   if (!porcentajeValido(inflacion, 0, 30) || !porcentajeValido(costoAnual, 0, 25)) return { error: 'Revisa inflación y costos: deben ser porcentajes válidos.' };
   if (!Array.isArray(tasas) || tasas.length !== 3 || tasas.some((t) => !porcentajeValido(t, -95, 100))) return { error: 'Las tres tasas ilustrativas deben estar entre −95% y 100%.' };
+  if (Number(tasas[0]) > Number(tasas[1]) || Number(tasas[1]) > Number(tasas[2]))
+    return { error: 'Ordena las tasas de menor a mayor, de adversa a favorable.' };
   const entrada = Number(inicial), aporte = Number(mensual), years = Number(anos);
   const aportado = entrada + aporte * 12 * years;
   const deflactor = (1 + Number(inflacion) / 100) ** years;
@@ -16,10 +18,18 @@ export function proyectarInversion({ inicial, mensual, anos, inflacion, costoAnu
   const escenarios = tasas.map((tasa, index) => {
     const factorMensual = ((1 + Number(tasa) / 100) ** (1 / 12)) * factorCosto;
     let saldo = entrada;
-    for (let mes = 0; mes < years * 12; mes++) saldo = saldo * factorMensual + aporte;
+    const historial = [{ano:0, aportado:entrada, saldo, real:saldo}];
+    for (let mes = 1; mes <= years * 12; mes++) {
+      saldo = saldo * factorMensual + aporte;
+      if (mes % 12 === 0) {
+        const ano = mes / 12;
+        historial.push({ano, aportado:entrada + aporte * mes, saldo,
+          real:saldo / (1 + Number(inflacion) / 100) ** ano});
+      }
+    }
     const final = Number.isFinite(saldo) ? saldo : 0;
     return {
-      nombre: nombres[index], tasa: Number(tasa), final,
+      historial, nombre: nombres[index], tasa: Number(tasa), final,
       aportado, diferencia: final - aportado, real: final / deflactor,
     };
   });

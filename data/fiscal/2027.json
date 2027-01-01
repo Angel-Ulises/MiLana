@@ -1,0 +1,102 @@
+{
+  "consultado": "2026-12-30",
+  "subsidioEmpleo": {
+    "documento": "Decreto por el que se modifica el diverso que otorga el subsidio para el empleo",
+    "publicacion": "DOF 2026-12-28, edición vespertina, nota 5809124",
+    "url": "https://sidof.segob.gob.mx/notas/docFuente/5809124",
+    "vigencia": "2027-01-01",
+    "limiteMensual": 12699.39,
+    "excluye": "primas de antigüedad, retiro e indemnizaciones u otros pagos por separación",
+    "tasaUmaMensual": 0.1713,
+    "tasaUmaMensualEnero": 0.1782,
+    "maximoEnero": 635.5,
+    "nota": "El considerando menciona $635.38 para 17.13 %: parte de una UMA 2027 que INEGI todavía no publica, por eso no se usa."
+  },
+  "tarifaISR": {
+    "documento": "Resolución Miscelánea Fiscal para 2027 y sus anexos 3, 4, 5, 6, 7, 8, 15 y 25. Anexo 8, apartado B, fracción V",
+    "publicacion": "DOF 2026-12-29, edición vespertina, nota 5809324",
+    "url": "https://dof.gob.mx/nota_detalle.php?codigo=5809324&fecha=29/12/2026",
+    "cotejo": "Los 11 renglones (límites, cuota fija y tasa) son iguales a los del Anexo 8 de la RMF 2026 (DOF 2025-12-28).",
+    "renglones": [
+      [
+        0.01,
+        844.59,
+        0,
+        1.92
+      ],
+      [
+        844.6,
+        7168.51,
+        16.22,
+        6.4
+      ],
+      [
+        7168.52,
+        12598.02,
+        420.95,
+        10.88
+      ],
+      [
+        12598.03,
+        14644.64,
+        1011.68,
+        16
+      ],
+      [
+        14644.65,
+        17533.64,
+        1339.14,
+        17.92
+      ],
+      [
+        17533.65,
+        35362.83,
+        1856.84,
+        21.36
+      ],
+      [
+        35362.84,
+        55736.68,
+        5665.16,
+        23.52
+      ],
+      [
+        55736.69,
+        106410.5,
+        10457.09,
+        30
+      ],
+      [
+        106410.51,
+        141880.66,
+        25659.23,
+        32
+      ],
+      [
+        141880.67,
+        425641.99,
+        37009.69,
+        34
+      ],
+      [
+        425642,
+        null,
+        133488.54,
+        35
+      ]
+    ]
+  },
+  "salarioMinimo": {
+    "publicacion": "DOF 2026-12-21, nota 5808309",
+    "url": "https://sidof.segob.gob.mx/notas/docFuente/5808309",
+    "general": 348.12,
+    "fronteraNorte": 462.91,
+    "vigencia": "2027-01-01"
+  },
+  "uma2027": {
+    "estado": "pendiente",
+    "vigencia": "2027-02-01",
+    "fuente": "https://www.inegi.org.mx/temas/uma/",
+    "nota": "Al completar umaMensual en PERIODOS_ISR se habilitan los meses de febrero a diciembre. Revisar también la UMA diaria de las cuotas IMSS e ISSSTE."
+  }
+}

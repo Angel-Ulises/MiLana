@@ -1,3 +1,4 @@
+import { periodoISRVigente } from '../src/lib/calculos-revisados.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -109,10 +110,13 @@ test('Chrome: bruto-neto avisa si el SBC es menor al mínimo, conserva el result
     const dato = leer(html);
     assert.equal(dato('fin'), 'listo');
     assert.equal(dato('monto'), dato('base'), 'el último resultado válido se conserva');
-    assert.match(dato('error'), /Tu SBC no puede ser menor al salario mínimo diario: \$315\.04 \(\$440\.87 en la frontera norte\)/);
+    const enero2027 = periodoISRVigente().periodo.startsWith('2027');
+    assert.match(dato('error'), enero2027
+      ? /Tu SBC no puede ser menor al salario mínimo diario: \$348\.12 \(\$462\.91 en la frontera norte\)/
+      : /Tu SBC no puede ser menor al salario mínimo diario: \$315\.04 \(\$440\.87 en la frontera norte\)/);
     assert.equal(dato('color'), 'rgb(185, 28, 28)');
-    assert.equal(dato('ajustado'), '315.04|false');
-    assert.match(dato('frontera'), /\$440\.87 en la frontera norte/);
+    assert.equal(dato('ajustado'), enero2027 ? '348.12|false' : '315.04|false');
+    assert.match(dato('frontera'), enero2027 ? /\$462\.91 en la frontera norte/ : /\$440\.87 en la frontera norte/);
   });
 });
 

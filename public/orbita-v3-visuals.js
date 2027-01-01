@@ -430,7 +430,7 @@
   const builders = { carreras: careersVisual, estados: stateVisual, finanzas: financeVisual, economia: economyVisual, aprende: learnVisual };
 
   const enhanceVisuals = () => {
-    if (!syncContext()) return;
+    if (!syncContext() || main.querySelector('[data-guided]')) return;
     bindSavingsChart();
     if (main.querySelector('[data-orbita-section-visual]')) return;
     const visual = builders[section]?.();

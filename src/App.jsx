@@ -1,6 +1,6 @@
 import SiteHeader from './siteHeader.jsx';
 import Detalle, { primeraOracion } from './Detalle.jsx';
-import { calcularISR, calcularAguinaldo, calcularAguinaldoSEPEMS2026, ISR_MENSUAL_2026 } from "./lib/calculos-revisados.mjs";
+import { calcularISR, calcularAguinaldo, calcularAguinaldoSEPEMS2026, ISR_MENSUAL_2026, MESES_ISR, nombreMes, periodoISRVigente } from "./lib/calculos-revisados.mjs";
 import { calcularFiniquito2026, calcularLiquidacion2026, calcularBrutoNeto2026 } from "./lib/calculos-laborales-2026.mjs";
 import { useEffect, useState, useId } from "react";
 import "./design-home.css";
@@ -16,6 +16,7 @@ import NetIncomeTransferActions from './netIncomeTransferActions.jsx';
 import CalcAguinaldoDirecta from './calcAguinaldo.jsx';
 import { CalcFiniquitoDirecta, CalcLiquidacionDirecta, CalcISRDirecta, CalcBrutoNetoDirecta, CalcRESICODirecta, CalcPTUDirecta, CalcVacacionesDirecta, CalcInfonavitDirecta, CalcPensionDirecta } from './calculadorasDirectas.jsx';
 
+import { ContextoPeriodoISR, ETIQUETAS_PERIODO_ISR, useAvisarPeriodoISR } from './periodoISR.jsx';
 import { CalculatorResultContext, ResultNextSteps } from './calculatorResultJourney.jsx';
 import './calculator-result-journey.css';
 
@@ -129,7 +130,7 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
   const [regimenAguinaldo, setRegimenAguinaldo] = useState(regimenInicial);
   const [fecha, setFecha] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState(() => periodoISRVigente().periodo);
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -150,7 +151,7 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
     } catch (err) { setError(err.message); }
   };
   return <form onSubmit={calcular} noValidate>
-    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario de febrero a diciembre de 2026, con un solo empleador.' : 'Aguinaldo bruto proyectado al cierre de 2026. Primero identifica tu régimen: en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
+    <p>{isISR ? 'Estimación de ISR para un mes completo ordinario de febrero de 2026 a enero de 2027, con un solo empleador.' : 'Aguinaldo bruto proyectado al cierre de 2026. Primero identifica tu régimen: en servicio público federal y SEP la base puede ser distinta del sueldo bruto ordinario.'}</p>
     {!isISR && <>
       <label style={styles.fieldLabel} htmlFor="agu-regimen">Régimen / tipo de plaza</label>
       <select id="agu-regimen" value={regimenAguinaldo} onChange={e => { const v=e.target.value; editar(setRegimenAguinaldo)(v); if (['lftse','sep-basica','sep-ems'].includes(v)) setDias('40'); else if (v === 'lft') setDias('15'); }} style={styles.select}>
@@ -163,11 +164,11 @@ function CalculoRevisado({ tipo, regimenInicial = 'lft' }) {
     </>}
     <Field label={isISR ? 'Ingreso mensual gravable para ISR (MXN)' : regimenAguinaldo === 'sep-ems' ? 'Salario convencional mensual computable (MXN)' : ['lftse','sep-basica'].includes(regimenAguinaldo) ? 'Sueldo base / conceptos mensuales computables (MXN)' : 'Salario mensual fijo (MXN)'} type="number" value={importe} onChange={editar(setImporte)} help={isISR ? 'Captura la parte gravada de tus percepciones; puede ser distinta de tu sueldo bruto.' : regimenAguinaldo === 'sep-basica' ? 'SEP puede integrar conceptos específicos además del sueldo base; captura la suma mensual computable de tu nómina.' : 'No incluye incidencias ni cambios de salario.'} error={error} errorId={errorId} />
     {isISR ? <>
-      <label htmlFor="isr-periodo">Mes completo de 2026</label>
+      <label htmlFor="isr-periodo">Mes completo</label>
       <select id="isr-periodo" value={periodo} onChange={e=>editar(setPeriodo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={error ? errorId : undefined}>
-        {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={`2026-${String(i+2).padStart(2,'0')}`}>{mes}</option>)}
+        {MESES_ISR.map((mes)=><option key={mes} value={mes}>{nombreMes(mes)}</option>)}
       </select>
-      <p>Enero, nóminas parciales y pagos por separación no están incluidos.</p>
+      <p>Enero de 2026, nóminas parciales y pagos por separación no están incluidos. Febrero de 2027 se agrega cuando el INEGI publique la UMA.</p>
       <label htmlFor="isr-minimo">¿En este mes percibiste únicamente el salario mínimo general de tu zona?</label>
       <select id="isr-minimo" value={minimo} onChange={e=>editar(setMinimo)(e.target.value)} style={{display:'block',width:'100%',minHeight:48,padding:12,margin:'8px 0 16px',border:'1px solid #64748b',borderRadius:8,fontSize:16}} aria-describedby={`isr-minimo-ayuda ${error ? errorId : ''}`}>
         <option value="">Selecciona una respuesta</option><option value="si">Sí</option><option value="no">No</option>
@@ -210,7 +211,8 @@ function CalcBrutoNeto() {
   const [dias, setDias] = useState('30');
   const [sueldoBasicoISSSTE, setSueldoBasicoISSSTE] = useState('');
   const [minimo, setMinimo] = useState('');
-  const [periodo, setPeriodo] = useState('2026-09');
+  const [periodo, setPeriodo] = useState(() => periodoISRVigente().periodo);
+  useAvisarPeriodoISR(periodo);
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -249,9 +251,9 @@ function CalcBrutoNeto() {
         <Field label="Días cotizados en el mes" value={dias} onChange={editar(setDias)} type="number" placeholder="30" error={error} errorId={errorId} />
       </> : <Field label="Sueldo Básico mensual reportado al ISSSTE (MXN)" value={sueldoBasicoISSSTE} onChange={editar(setSueldoBasicoISSSTE)} type="number" placeholder="Ej: 25000" help="No captures aquí toda tu percepción bruta: usa el Sueldo Básico de cotización de tu recibo. MiLana aplica el tope de 10 UMA mensuales." error={error} errorId={errorId} />}
     </div>
-    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes completo de 2026</label>
+    <label style={styles.fieldLabel} htmlFor="bn-periodo">Mes completo</label>
     <select id="bn-periodo" value={periodo} onChange={e => editar(setPeriodo)(e.target.value)} style={styles.select}>
-      {['Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].map((mes,i)=><option key={mes} value={'2026-' + String(i+2).padStart(2,'0')}>{mes}</option>)}
+      {MESES_ISR.map((mes)=><option key={mes} value={mes}>{nombreMes(mes)}</option>)}
     </select>
     <label style={styles.fieldLabel} htmlFor="bn-minimo">¿Percibiste únicamente el salario mínimo general aplicable a tu zona?</label>
     <select id="bn-minimo" value={minimo} onChange={e => editar(setMinimo)(e.target.value)} style={styles.select}>
@@ -508,14 +510,14 @@ function Note({ children }) {
   );
 }
 
-function FichaConfianza({ id }) {
+function FichaConfianza({ id, periodoISR = null }) {
   const data = regulatoryData.calculators[id];
   if (!data) return null;
-  const primary = (data.sources || []).filter(s => s.url && s.document && s.reference);
+  const primary = (data.sources || []).filter(s => s.url && s.document && s.reference && (!periodoISR || !s.anio || String(s.anio) === periodoISR.slice(0, 4)));
   return <section className="calculator-trust" aria-label="Comprobación y fuentes">
     <div className="calculator-trust-head">
       <span className="calculator-trust-dot" aria-hidden="true"></span>
-      <div><strong>{data.publicLabel || 'Cálculo comprobado'}</strong><span> · {data.period}</span></div>
+      <div><strong>{data.publicLabel || 'Cálculo comprobado'}</strong><span> · {periodoISR ? `${nombreMes(periodoISR)}; mes completo ordinario` : data.period}</span></div>
     </div>
     <p>{data.reviewReason}</p>
     <Details summary="Alcance, comprobación y fuentes">
@@ -1134,18 +1136,17 @@ function situacionDeLaUrl() {
   return m ? (SITUACIONES_HUB.find((s) => s.slug === m[1]) || null) : null;
 }
 
-// H1 de cada calculadora: corto para celular y con la palabra que busca la gente.
+// ISR y bruto a neto muestran el periodo elegido en el encabezado y en sus fuentes.
+// ISR y bruto a neto llevan el mes calculado: ver ETIQUETAS_PERIODO_ISR en periodoISR.jsx.
 const H1_CALCULADORA = {
-  finiquito: 'Calculadora de finiquito 2026',
-  liquidacion: 'Calculadora de liquidación 2026',
-  aguinaldo: 'Calculadora de aguinaldo 2026',
-  isr: 'Impuesto de tu sueldo: calculadora de ISR 2026',
+  finiquito: 'Calculadora de finiquito 2027',
+  liquidacion: 'Calculadora de liquidación 2027',
+  aguinaldo: 'Calculadora de aguinaldo 2026 y 2027',
   resico: 'Impuesto si trabajas por tu cuenta: RESICO 2026',
   ptu: 'Reparto de utilidades: calculadora de PTU 2026',
-  'bruto-neto': 'Cuánto me llega de mi sueldo: bruto a neto 2026',
   vacaciones: 'Calculadora de vacaciones 2026',
   infonavit: 'Simulador de crédito Infonavit',
-  pension: 'Requisitos de pensión IMSS 2026',
+  pension: 'Requisitos de pensión IMSS 2027',
 };
 const CSS_CALCULADORAS = `:root{--ml-blue-700:#245C93;--ml-blue-600:#2D6CAA;--ml-blue-500:#2D6CAA;--ml-blue-100:#DCEAF7;--ml-blue-50:#F2F7FB;--ml-slate-900:#13263B;--ml-slate-600:#5E6B78;--ml-slate-400:#7A8794;--ml-slate-200:#D9E1E8;--ml-white:#FFFFFF;--ml-green-600:#28735A;--ml-green-50:#EAF4EF;--ml-red-600:#A94442;--ml-red-50:#FBF1F1;--ml-amber-600:#9B6723;--ml-radius-input:10px;--ml-radius-control:12px;--ml-radius-card:14px;--ml-radius-pill:999px;--ml-shadow-card:0 2px 10px rgba(15,23,42,0.06);--ml-shadow-btn:0 4px 12px rgba(37,99,235,0.28)}@keyframes mlFadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes mlPopIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}.ml-panel{animation:mlFadeInUp 0.35s ease-out}.ml-result{animation:mlPopIn 0.3s ease-out}.ml-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}@keyframes mlFadeOutDown{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(8px)}}.ml-panel-out{animation:mlFadeOutDown 0.18s ease-in forwards}.ml-grid-heading{font-size:22px;font-weight:600;color:var(--ml-slate-900);margin:0 0 12px 4px}@media (min-width:640px){.ml-grid-heading{font-size:26px}}.ml-calc-grid{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:640px){.ml-calc-grid{grid-template-columns:repeat(2,1fr);gap:20px}}@media (min-width:1024px){.ml-calc-grid{grid-template-columns:repeat(3,1fr)}}.ml-calc-card2{position:relative;display:flex;flex-direction:row;align-items:center;gap:14px;text-align:left;background:var(--ml-white);border:1px solid var(--ml-slate-200);border-radius:14px;box-shadow:var(--ml-shadow-card);padding:20px;padding-right:40px;cursor:pointer;transition:border-color 180ms,box-shadow 180ms,transform 180ms;font-family:inherit}@media (min-width:640px){.ml-calc-card2{flex-direction:column;align-items:flex-start;padding:24px;min-height:176px}}.ml-calc-card2:hover{border-color:var(--ml-blue-500);transform:translateY(-2px);box-shadow:0 10px 26px rgba(37,99,235,0.16)}.ml-calc-card2:focus-visible{outline:2px solid var(--ml-blue-600);outline-offset:3px}.ml-calc-card2 .ml-card-title{display:block;font-size:18px;font-weight:600;color:var(--ml-slate-900)}.ml-calc-card2 .ml-card-desc{display:block;font-size:14px;line-height:1.5;color:var(--ml-slate-600);margin-top:4px}.ml-calc-card2 .ml-card-arrow{position:absolute;color:var(--ml-slate-400);display:flex;right:16px;top:50%;transform:translateY(-50%)}@media (min-width:640px){.ml-calc-card2 .ml-card-arrow{top:16px;transform:none}}@media (prefers-reduced-motion: reduce){.ml-panel,.ml-result,.ml-panel-out{animation:none}.ml-btn:hover{transform:none}.ml-calc-card2{transition:none}.ml-calc-card2:hover{transform:none}}.ml-details{margin-top:10px;padding-top:10px;border-top:1px solid var(--ml-slate-200);background:transparent}.ml-details-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 0;font-size:14px;font-weight:500;color:var(--ml-slate-600);cursor:pointer}.ml-details-summary::-webkit-details-marker{display:none}.ml-details-summary:focus-visible{outline:2px solid var(--ml-blue-600);outline-offset:2px}.ml-details-chevron{flex:none;transition:transform 180ms}.ml-details[open] .ml-details-chevron{transform:rotate(180deg)}.ml-details-body{font-size:14px;line-height:1.6;color:var(--ml-slate-600);padding-bottom:6px}@media (prefers-reduced-motion: reduce){.ml-details-chevron{transition:none}}`;
 
@@ -1195,7 +1196,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
       window.dispatchEvent(new Event('milana:route-change'));
       window.scrollTo({ top: 0 });
       const meta = RUTAS.find(p => p.id === id);
-      document.title = meta ? meta.titulo : 'MiLana — Calculadoras Financieras México 2026';
+      document.title = meta ? meta.titulo : 'MiLana | Calcula tu sueldo, organiza tus gastos y simula inversiones';
     }
   };
 
@@ -1212,7 +1213,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
       if (window.location.pathname !== destino) window.history.pushState({ slug }, '', destino);
       window.dispatchEvent(new Event('milana:route-change'));
       window.scrollTo({ top: 0 });
-      document.title = s ? s.titulo : 'MiLana — Calculadoras Financieras México 2026';
+      document.title = s ? s.titulo : 'MiLana | Calcula tu sueldo, organiza tus gastos y simula inversiones';
     }
     if (aInicio) _setSituacion(null);
   };
@@ -1239,6 +1240,14 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
 
   const Comp = activa ? CALCULADORAS.find(c => c.id === activa)?.comp : null;
   const calc = CALCULADORAS.find(c => c.id === activa);
+
+  // ISR y bruto a neto: las etiquetas de la página siguen al mes que calcula la herramienta.
+  const [periodoCalculado, setPeriodoCalculado] = useState(null);
+  const periodoISR = periodoCalculado || periodoISRVigente().periodo;
+  const etiquetasISR = ETIQUETAS_PERIODO_ISR[activa];
+  useEffect(() => {
+    if (etiquetasISR) document.title = etiquetasISR.titulo(periodoISR);
+  }, [etiquetasISR, periodoISR]);
 
   const [verTodas, setVerTodas] = useState(false);
   const [filtro, setFiltro] = useState(null); const calculadorasConSlug = CALCULADORAS.map((c) => { const pag = catalogoPaginas.paginas.find((p) => p.id === c.id); return { ...c, slug: pag ? pag.slug : c.id }; });
@@ -1278,7 +1287,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
                     {CALC_META[calc.id]?.tag || calc.desc}
                   </span>
                 </div>
-                <h1>{H1_CALCULADORA[calc.id] || calc.nombre}</h1>
+                <h1>{etiquetasISR ? etiquetasISR.h1(periodoISR) : H1_CALCULADORA[calc.id] || calc.nombre}</h1>
                 <Proposito id={calc.id} />
               </div>
 
@@ -1298,15 +1307,17 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
           </header>
 
           <main className="shell calculator-main" style={{maxWidth:720, paddingBottom:64}}>
-            <CalculatorResultContext.Provider value={calc.id}>
-              <Comp />
-            </CalculatorResultContext.Provider>
+            <ContextoPeriodoISR.Provider value={setPeriodoCalculado}>
+              <CalculatorResultContext.Provider value={calc.id}>
+                <Comp />
+              </CalculatorResultContext.Provider>
+            </ContextoPeriodoISR.Provider>
             {/* Página limpia (2026-11-14): arriba solo el formulario y el resultado. Ejemplo, glosario,
                 explicación, fuentes y preguntas quedan en un solo desplegable cerrado. */}
             <details className="calc-mas-info" data-mas-info>
               <summary>Ejemplo, cómo se calcula y fuentes</summary>
               <div className="calc-mas-info-cuerpo" data-mas-info-cuerpo>
-                <FichaConfianza id={calc.id} />
+                <FichaConfianza id={calc.id} periodoISR={etiquetasISR ? periodoISR : null} />
                 <Articulo id={calc.id} />
                 <ContenidoCalculadora id={calc.id} ir={setActiva} />
               </div>
@@ -1322,7 +1333,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
         <HomeV5 calculadoras={calculadorasConSlug} calcMeta={CALC_META} situaciones={SITUACIONES} lecturas={LECTURAS} onSelectCalculadora={(id) => setActiva(id)} onSelectSituacion={(slug) => irASituacion(slug)} />
       )}
 
-      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 /> : null}</>
+      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 anioTarifaISR={etiquetasISR ? periodoISR.slice(0, 4) : null} /> : null}</>
     </>
   );
 }

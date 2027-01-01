@@ -8853,8 +8853,8 @@
      "clave": "tasa_observada",
      "etiqueta": "Tasa observada",
      "grupo": "indicadores",
-     "valor": "6.2 % anual bruto",
-     "numero": 6.2,
+     "valor": "6.35 % anual bruto",
+     "numero": 6.35,
      "estado": {
       "codigo": "instantanea_fechada",
       "tipo": "verificado",
@@ -8864,9 +8864,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-12-03",
-       "corte": "2026-12-03",
-       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
+       "consulta": "2026-12-28",
+       "corte": "2026-12-28",
+       "vigenciaTexto": "Tabla oficial con fecha 28 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8883,9 +8883,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-12-03",
-       "corte": "2026-12-03",
-       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
+       "consulta": "2026-12-28",
+       "corte": "2026-12-28",
+       "vigenciaTexto": "Tabla oficial con fecha 28 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8904,9 +8904,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-12-03",
-       "corte": "2026-12-03",
-       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
+       "consulta": "2026-12-28",
+       "corte": "2026-12-28",
+       "vigenciaTexto": "Tabla oficial con fecha 28 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -8934,10 +8934,10 @@
      "etiqueta": "Tasas de otros plazos",
      "grupo": "indicadores",
      "valor": [
-      "3 meses: 6.48 % anual bruto",
-      "6 meses: 6.65 % anual bruto",
-      "1 año: 6.88 % anual bruto",
-      "2 años: 7.77 % anual bruto"
+      "3 meses: 6.5 % anual bruto",
+      "6 meses: 6.7 % anual bruto",
+      "1 año: 7.03 % anual bruto",
+      "2 años: 7.78 % anual bruto"
      ],
      "estado": {
       "codigo": "instantanea_fechada",
@@ -8948,9 +8948,9 @@
      "fuentes": [
       {
        "f": 182,
-       "consulta": "2026-12-03",
-       "corte": "2026-12-03",
-       "vigenciaTexto": "Tabla oficial con fecha 3 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
+       "consulta": "2026-12-28",
+       "corte": "2026-12-28",
+       "vigenciaTexto": "Tabla oficial con fecha 28 de diciembre de 2026 (encabezado de la tabla; no es fecha de subasta). No es cotización futura ni promesa de reinversión."
       }
      ]
     },
@@ -9074,7 +9074,7 @@
    "discrepancias": [],
    "historial": [],
    "alertas": [
-    "Tasas y precio de la tabla oficial del 3 de diciembre de 2026; no es tasa garantizada para una operación posterior.",
+    "Tasas y precio de la tabla oficial del 28 de diciembre de 2026; no es tasa garantizada para una operación posterior.",
     "No simular reinversión por un año a la misma tasa sin supuesto explícito."
    ],
    "conflictoCat": false,
@@ -9088,11 +9088,11 @@
      "precio_indicativo",
      "otras_tasas_por_plazo"
     ],
-    "fechaTabla": "2026-12-03",
-    "revisado": "2026-12-03",
+    "fechaTabla": "2026-12-28",
+    "revisado": "2026-12-28",
     "fechaSubasta": null,
     "corteAnterior": "2026-10-12",
-    "verificacion": "Lectura delegada del 2026-12-03, corroborada en vivo por Gemini el 2026-12-05 en cetesdirecto; autorizada por Ángel el 2026-12-05; evidencia en data/cetes/lecturas/2026-12-03.json."
+    "verificacion": "Tabla oficial leída por el monitor de MiLana el 2026-12-28; tasas cotejadas el 2026-12-29 con los resultados de subasta de Banco de México (cuadro CF107); evidencia en data/cetes/lecturas/2026-12-28.json."
    },
    "estadoUso": "Ficha informativa; usar exclusivamente campos habilitados y respetar retenciones, ND y escenarios",
    "ofertaIndividualVerificada": false,

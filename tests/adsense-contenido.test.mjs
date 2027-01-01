@@ -74,3 +74,14 @@ test('los gráficos automáticos no toman los ejemplos editoriales como datos', 
   const js = readFileSync(new URL('../public/orbita-v3-visuals.js', import.meta.url), 'utf8');
   assert.match(js, /filter\(\(n\) => !n\.closest\('\.ml-editorial'\)\)/);
 });
+
+test('el ejemplo de CETES usa los días reales de la colocación del 24-12-2026', () => {
+  const html = editorialHTML(EDITORIAL_INVERTIR['/finanzas/inversion/cetes']);
+  // Cuenta independiente: 28 días al 6.35% y 350 días al 7.03%, con la retención de 2027 (0.68%).
+  for (const [tasa, dias] of [[0.0635, 28], [0.0703, 350]]) {
+    const precio = 10 / (1 + tasa * dias / 360), titulos = Math.floor(10000 / precio), pagado = titulos * precio;
+    const neto = titulos * 10 - pagado - pagado * 0.0068 * dias / 365;
+    assert.ok(html.includes(`$${neto.toFixed(2)}`), `${dias} días: ${neto.toFixed(2)}`);
+  }
+  assert.match(html, /1 año \(350 días\)/);
+});

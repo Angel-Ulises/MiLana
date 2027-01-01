@@ -51,13 +51,13 @@ test('App fallido conserva enlaces, informa y recarga una sola vez al pulsar Rei
   assert.equal(root.children.length, 1, 'No duplicar el aviso');
 });
 
-test('El hero estático sale de App (HomeV5): titular, «Tu dinero hoy» y los 6 accesos urgentes, sin scripts', async () => {
+test('El hero estático sale de App (HomeV5): titular y 6 accesos en dos niveles, sin scripts', async () => {
   const html = await prerenderHomeHero();
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  assert.match(html, /Calcula y entiende tu lana con cifras oficiales de México/);
-  assert.match(html, /Tu dinero hoy/);
-  assert.equal((html.match(/class="ml-quick-card"/g) || []).length, 6);
-  for (const href of ['/calculadoras/aguinaldo', '/calculadoras/liquidacion', '/calculadoras/finiquito']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.match(html, /Entiende tu dinero/);
+  assert.match(html, /Ver otras 3 situaciones/);
+  assert.equal((html.match(/class="orb-home-route"/g) || []).length, 6);
+  for (const href of ['/calculadoras/bruto-a-neto', '/finanzas', '/invertir', '/calculadoras/liquidacion', '/finanzas/ahorro', '/carreras']) assert.ok(html.includes(`href="${href}"`), href);
   assert.doesNotMatch(html, /Cargando contenido|<script/);
 });
 

@@ -7,13 +7,14 @@ const advisor=readFileSync('src/advisorPage.jsx','utf8');
 const css=readFileSync('src/finance-tool-first.css','utf8');
 const main=readFileSync('src/main.jsx','utf8');
 
-test('cuatro herramientas de Finanzas empiezan en formularios identificables, hub mantiene foto',()=>{
+test('cuatro herramientas de Finanzas empiezan en formularios identificables, el hub presenta el plan antes del directorio',()=>{
   assert.equal((finance.match(/<Hero tool eyebrow="Herramienta ·/g)||[]).length,4);
   assert.equal((finance.match(/className="finance-tool-section" id="mis-numeros"/g)||[]).length,4);
   assert.match(finance,/href="#mis-numeros"/);
   assert.match(finance,/tool \? 'lazy' : 'eager'/);
   assert.match(finance,/className={`finance-page-hero\$\{tool \? ' finance-page-hero-tool'/);
-  assert.match(finance,/<Hero compact eyebrow="Finanzas personales/);
+  assert.match(finance,/<main>\s*<PlanPersonal\/>\s*<section className="finance-hub/);
+  assert.match(readFileSync('src/planPersonal.jsx','utf8'),/aria-pressed=\{vista===id\}/);
   assert.doesNotMatch(finance,/<Hero compact tool eyebrow=/);
 });
 

@@ -109,7 +109,7 @@ function Directory() {
     <button className="m6-more" type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'Ver menos −':'Ver las '+all.length+' herramientas de '+group.toLowerCase()+' +'}</button>
   </section>;
 }
-export function SiteFooterV5() {
+export function SiteFooterV5({ anioTarifaISR = null }) {
   return (
     <footer className="site-footer ml-footer-v5">
       <div className="ml-v5-wrap footer-inner">
@@ -149,7 +149,7 @@ export function SiteFooterV5() {
           </div>
         </div>
         <div className="ml-footer-bottom">
-          <span>Los cálculos son estimaciones informativas basadas en tarifas del SAT, LFT, CONASAMI e INEGI. No sustituyen asesoría fiscal o laboral.</span>
+          <span>Los cálculos son estimaciones informativas basadas en {anioTarifaISR ? `Anexo 8 RMF ${anioTarifaISR}` : 'tarifas del SAT'}, LFT, CONASAMI e INEGI. No sustituyen asesoría fiscal o laboral.</span>
           <span>MiLana © 2027 · Hecho en México</span>
         </div>
       </div>

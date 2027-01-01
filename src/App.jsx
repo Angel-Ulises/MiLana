@@ -16,6 +16,7 @@ import NetIncomeTransferActions from './netIncomeTransferActions.jsx';
 import CalcAguinaldoDirecta from './calcAguinaldo.jsx';
 import { CalcFiniquitoDirecta, CalcLiquidacionDirecta, CalcISRDirecta, CalcBrutoNetoDirecta, CalcRESICODirecta, CalcPTUDirecta, CalcVacacionesDirecta, CalcInfonavitDirecta, CalcPensionDirecta } from './calculadorasDirectas.jsx';
 
+import { ContextoPeriodoISR, ETIQUETAS_PERIODO_ISR, useAvisarPeriodoISR } from './periodoISR.jsx';
 import { CalculatorResultContext, ResultNextSteps } from './calculatorResultJourney.jsx';
 import './calculator-result-journey.css';
 
@@ -211,6 +212,7 @@ function CalcBrutoNeto() {
   const [sueldoBasicoISSSTE, setSueldoBasicoISSSTE] = useState('');
   const [minimo, setMinimo] = useState('');
   const [periodo, setPeriodo] = useState(() => periodoISRVigente().periodo);
+  useAvisarPeriodoISR(periodo);
   const [confirmado, setConfirmado] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -508,14 +510,14 @@ function Note({ children }) {
   );
 }
 
-function FichaConfianza({ id }) {
+function FichaConfianza({ id, periodoISR = null }) {
   const data = regulatoryData.calculators[id];
   if (!data) return null;
-  const primary = (data.sources || []).filter(s => s.url && s.document && s.reference);
+  const primary = (data.sources || []).filter(s => s.url && s.document && s.reference && (!periodoISR || !s.anio || String(s.anio) === periodoISR.slice(0, 4)));
   return <section className="calculator-trust" aria-label="Comprobación y fuentes">
     <div className="calculator-trust-head">
       <span className="calculator-trust-dot" aria-hidden="true"></span>
-      <div><strong>{data.publicLabel || 'Cálculo comprobado'}</strong><span> · {data.period}</span></div>
+      <div><strong>{data.publicLabel || 'Cálculo comprobado'}</strong><span> · {periodoISR ? `${nombreMes(periodoISR)}; mes completo ordinario` : data.period}</span></div>
     </div>
     <p>{data.reviewReason}</p>
     <Details summary="Alcance, comprobación y fuentes">
@@ -1134,15 +1136,14 @@ function situacionDeLaUrl() {
   return m ? (SITUACIONES_HUB.find((s) => s.slug === m[1]) || null) : null;
 }
 
-// H1 de cada calculadora: corto para celular y con la palabra que busca la gente.
+// ISR y bruto a neto muestran el periodo elegido en el encabezado y en sus fuentes.
+// ISR y bruto a neto llevan el mes calculado: ver ETIQUETAS_PERIODO_ISR en periodoISR.jsx.
 const H1_CALCULADORA = {
   finiquito: 'Calculadora de finiquito 2027',
   liquidacion: 'Calculadora de liquidación 2027',
   aguinaldo: 'Calculadora de aguinaldo 2026 y 2027',
-  isr: 'Calculadora de ISR mensual',
   resico: 'Impuesto si trabajas por tu cuenta: RESICO 2026',
   ptu: 'Reparto de utilidades: calculadora de PTU 2026',
-  'bruto-neto': 'De sueldo bruto a neto',
   vacaciones: 'Calculadora de vacaciones 2026',
   infonavit: 'Simulador de crédito Infonavit',
   pension: 'Requisitos de pensión IMSS 2027',
@@ -1240,6 +1241,14 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
   const Comp = activa ? CALCULADORAS.find(c => c.id === activa)?.comp : null;
   const calc = CALCULADORAS.find(c => c.id === activa);
 
+  // ISR y bruto a neto: las etiquetas de la página siguen al mes que calcula la herramienta.
+  const [periodoCalculado, setPeriodoCalculado] = useState(null);
+  const periodoISR = periodoCalculado || periodoISRVigente().periodo;
+  const etiquetasISR = ETIQUETAS_PERIODO_ISR[activa];
+  useEffect(() => {
+    if (etiquetasISR) document.title = etiquetasISR.titulo(periodoISR);
+  }, [etiquetasISR, periodoISR]);
+
   const [verTodas, setVerTodas] = useState(false);
   const [filtro, setFiltro] = useState(null); const calculadorasConSlug = CALCULADORAS.map((c) => { const pag = catalogoPaginas.paginas.find((p) => p.id === c.id); return { ...c, slug: pag ? pag.slug : c.id }; });
 
@@ -1278,7 +1287,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
                     {CALC_META[calc.id]?.tag || calc.desc}
                   </span>
                 </div>
-                <h1>{H1_CALCULADORA[calc.id] || calc.nombre}</h1>
+                <h1>{etiquetasISR ? etiquetasISR.h1(periodoISR) : H1_CALCULADORA[calc.id] || calc.nombre}</h1>
                 <Proposito id={calc.id} />
               </div>
 
@@ -1298,15 +1307,17 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
           </header>
 
           <main className="shell calculator-main" style={{maxWidth:720, paddingBottom:64}}>
-            <CalculatorResultContext.Provider value={calc.id}>
-              <Comp />
-            </CalculatorResultContext.Provider>
+            <ContextoPeriodoISR.Provider value={setPeriodoCalculado}>
+              <CalculatorResultContext.Provider value={calc.id}>
+                <Comp />
+              </CalculatorResultContext.Provider>
+            </ContextoPeriodoISR.Provider>
             {/* Página limpia (2026-11-14): arriba solo el formulario y el resultado. Ejemplo, glosario,
                 explicación, fuentes y preguntas quedan en un solo desplegable cerrado. */}
             <details className="calc-mas-info" data-mas-info>
               <summary>Ejemplo, cómo se calcula y fuentes</summary>
               <div className="calc-mas-info-cuerpo" data-mas-info-cuerpo>
-                <FichaConfianza id={calc.id} />
+                <FichaConfianza id={calc.id} periodoISR={etiquetasISR ? periodoISR : null} />
                 <Articulo id={calc.id} />
                 <ContenidoCalculadora id={calc.id} ir={setActiva} />
               </div>
@@ -1322,7 +1333,7 @@ export default function App({ rutaSSR } = {}) { // Las páginas institucionales 
         <HomeV5 calculadoras={calculadorasConSlug} calcMeta={CALC_META} situaciones={SITUACIONES} lecturas={LECTURAS} onSelectCalculadora={(id) => setActiva(id)} onSelectSituacion={(slug) => irASituacion(slug)} />
       )}
 
-      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 /> : null}</>
+      <>{activa !== 'pension' && <AdReserve size="970x90" />}{(situacion || activa || cerrando) ? <SiteFooterV5 anioTarifaISR={etiquetasISR ? periodoISR.slice(0, 4) : null} /> : null}</>
     </>
   );
 }

@@ -1,7 +1,7 @@
 const INDEX_URL = 'https://www.gob.mx/shf/documentos/indice-shf-de-precios-de-la-vivienda-en-mexico-2025-a-2026';
-const CURRENT_PERIOD = '2026-T2';
-const NEXT_PERIOD = '2026-T3';
-const NOT_BEFORE = '2026-10-26';
+const CURRENT_PERIOD = '2026-T3';
+const NEXT_PERIOD = '2026-T4';
+const NOT_BEFORE = '2027-01-26';
 const ALLOWED_HOSTS = new Set(['www.gob.mx', 'gob.mx']);
 
 function limpiarHtml(html = '') {
@@ -18,13 +18,13 @@ function limpiarHtml(html = '') {
     .trim();
 }
 
-export function detectarT3(html = '') {
+export function detectarT4(html = '') {
   const texto = limpiarHtml(html);
   const patrones = [
-    /Índice\s+SHF(?:\s+datos\s+abiertos)?\s+T3\s+2026/i,
-    /Indice\s+SHF(?:\s+datos\s+abiertos)?\s+T3\s+2026/i,
-    /Índice\s+SHF[^.]{0,80}(?:tercer|3er)\s+trimestre\s+(?:de\s+)?2026/i,
-    /Indice_SHF[^"'\s<>]{0,100}(?:3[_-]?trim|T3)[^"'\s<>]{0,100}2026/i,
+    /Índice\s+SHF(?:\s+datos\s+abiertos)?\s+T4\s+2026/i,
+    /Indice\s+SHF(?:\s+datos\s+abiertos)?\s+T4\s+2026/i,
+    /Índice\s+SHF[^.]{0,80}(?:cuarto|4o)\s+trimestre\s+(?:de\s+)?2026/i,
+    /Indice_SHF[^"'\s<>]{0,100}(?:4[_-]?trim|T4)[^"'\s<>]{0,100}2026/i,
   ];
   return patrones.some((re) => re.test(texto) || re.test(String(html)));
 }
@@ -85,8 +85,8 @@ export async function revisar({ hoy = new Date(), force = false, html = null } =
 
   if (typeof html === 'string') {
     return {
-      nuevaPublicacion: detectarT3(html),
-      estado: detectarT3(html) ? 'nuevo-shf-disponible' : 'sin-publicacion-nueva',
+      nuevaPublicacion: detectarT4(html),
+      estado: detectarT4(html) ? 'nuevo-shf-disponible' : 'sin-publicacion-nueva',
       periodoActual: CURRENT_PERIOD,
       proximoPeriodo: NEXT_PERIOD,
       revisarDesde: NOT_BEFORE,
@@ -108,7 +108,7 @@ export async function revisar({ hoy = new Date(), force = false, html = null } =
     };
   }
 
-  const disponible = detectarT3(remoto.html);
+  const disponible = detectarT4(remoto.html);
   return {
     nuevaPublicacion: disponible,
     estado: disponible ? 'nuevo-shf-disponible' : 'sin-publicacion-nueva',

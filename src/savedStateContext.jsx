@@ -40,7 +40,7 @@ export default function SavedStateContext(){
 
   return createPortal(<aside className="saved-state-context" aria-label={`Contexto guardado de ${estado.estado}`}>
     <div className="saved-state-context-head"><div><span>Contexto estatal guardado</span><strong>{estado.estado}</strong></div><div><a href={`/estados/${estado.slug}`}>Abrir ficha →</a><button type="button" onClick={quitar}>Quitar</button></div></div>
-    <div className="saved-state-context-grid"><div><span>Ingreso profesional promedio</span><strong>{dinero(estado.ingreso)}</strong></div><div><span>Desocupación</span><strong>{mercado.desocupacion.toFixed(1)}%</strong></div><div><span>Informalidad</span><strong>{mercado.informalidad.toFixed(1)}%</strong></div><div><span>Mediana avalúo hipotecario</span><strong>{dinero(casa.mediana)}</strong></div><div><span>Apreciación vivienda 2026-II</span><strong>{casa.apreciacion.toFixed(1)}%</strong></div></div>
+    <div className="saved-state-context-grid"><div><span>Ingreso profesional promedio</span><strong>{dinero(estado.ingreso)}</strong></div><div><span>Desocupación</span><strong>{mercado.desocupacion.toFixed(1)}%</strong></div><div><span>Informalidad</span><strong>{mercado.informalidad.toFixed(1)}%</strong></div><div><span>Mediana avalúo hipotecario</span><strong>{dinero(casa.mediana)}</strong></div><div><span>Apreciación vivienda {vivienda.trimestreCorto}</span><strong>{casa.apreciacion.toFixed(1)}%</strong></div></div>
     <p>Este contexto viene del estado que elegiste guardar en este dispositivo. No cambia tus fórmulas, no rellena tus campos y no convierte cifras estatales en recomendaciones personales.</p>
   </aside>,target);
 }

@@ -33,7 +33,7 @@ test('comparador muestra métricas homogéneas y no fabrica un ganador', () => {
   assert.match(pagina, /Desocupación/);
   assert.match(pagina, /Informalidad laboral/);
   assert.match(pagina, /Mediana de avalúo/);
-  assert.match(pagina, /Apreciación interanual 2026-II/);
+  assert.match(pagina, /Apreciación interanual \$\{viviendaData\.trimestreCorto\}/);
   assert.match(pagina, /sin declarar ganador/i);
   assert.match(pagina, /no las combina en un puntaje/i);
   assert.doesNotMatch(pagina, /ganador:\s*|mejor estado|peor estado|score|puntaje total/i);
